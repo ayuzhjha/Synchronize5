@@ -1,0 +1,193 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Skranji:wght@400;700&display=swap');
+
+@font-face {
+  font-family: 'ITC Benguiat Condensed Bold';
+  src: url('/fonts/ITC%20Benguiat%20Condensed%20Bold.otf') format('opentype'),
+    url('/fonts/ITC Benguiat Condensed Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.main-page {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: clamp(1.5rem, 4vh, 3.5rem);
+  overflow: hidden;
+  --reveal-radius: clamp(240px, 30vw, 360px);
+}
+
+/* Background layers */
+.bg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.bg-base {
+  background-image: url('/bg3.png');
+  z-index: 0;
+}
+
+.bg-reveal {
+  background-image: url('/bgx.png');
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mouse-x, -9999px) var(--mouse-y, -9999px),
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.95) 55%,
+      rgba(0, 0, 0, 0.4) 80%,
+      transparent 100%);
+  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mouse-x, -9999px) var(--mouse-y, -9999px),
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.95) 55%,
+      rgba(0, 0, 0, 0.4) 80%,
+      transparent 100%);
+}
+
+.bg-reveal.is-visible {
+  opacity: 1;
+}
+
+.poster-container {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 96%;
+  max-width: 96vw;
+}
+
+/* 1. XIM UNIVERSITY - Netflix style (straight top, arched bottom) */
+.netflix-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  user-select: none;
+  line-height: 0.88;
+}
+
+.netflix-word {
+  display: inline-flex;
+  align-items: flex-start;
+}
+
+.netflix-char {
+  display: inline-block;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.2rem, 4.4vw, 3.4rem);
+  font-weight: 700;
+  color: #ff2c02;
+  letter-spacing: clamp(2px, 0.45vw, 6px);
+  transform-origin: top center;
+  line-height: 0.88;
+}
+
+.netflix-space {
+  display: inline-block;
+  width: clamp(14px, 2vw, 24px);
+}
+
+/* 2. Subtitle: A SCSE ORIGINAL FEST */
+.fest-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(11px, 1.1vw, 15px);
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  margin-top: 10px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+/* 3. SYNCHRONIZE title (Style-STHollow effect) */
+.title-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 980px;
+}
+
+.st-title {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: 'ITC Benguiat Condensed Bold', serif;
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-stroke: clamp(1.8px, 0.25vw, 3px) #E52905;
+  text-stroke: clamp(1.8px, 0.25vw, 3px) #E52905;
+  filter: drop-shadow(0 0 8px rgba(229, 41, 5, 0.9)) drop-shadow(0 0 24px rgba(229, 41, 5, 0.6));
+  line-height: 0.92;
+  user-select: none;
+}
+
+.tall-letter {
+  font-size: clamp(5.2rem, 11.5vw, 10.5rem);
+}
+
+.mid-letters {
+  font-size: clamp(3.5rem, 9.6vw, 8.8rem);
+  letter-spacing: clamp(1px, 0.25vw, 4px);
+}
+
+/* Stranger Things framing double lines */
+.st-bar {
+  width: 100%;
+  height: clamp(3px, 0.45vw, 5px);
+  border-top: clamp(1.5px, 0.2vw, 2.5px) solid #E52905;
+  border-bottom: clamp(1.5px, 0.2vw, 2.5px) solid #E52905;
+  box-shadow: 0 0 8px #E52905, 0 0 20px rgba(229, 41, 5, 0.75);
+}
+
+.st-bar-top {
+  margin-bottom: clamp(4px, 0.6vw, 8px);
+}
+
+.st-bar-bottom {
+  margin-top: clamp(4px, 0.6vw, 8px);
+}
+
+/* 4. Season 5 subtitle */
+.season-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(1rem, 3.2vw, 2rem);
+  font-weight: 700;
+  color: #ffffff6e;
+  letter-spacing: clamp(1px, 0.6vw, 10px);
+  text-transform: uppercase;
+  margin-top: clamp(14px, 2vw, 26px);
+  text-align: center;
+  user-select: none;
+}
+
+.coming-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(1rem, 3.2vw, 2rem);
+  font-weight: 700;
+  color: #b2b2b294;
+  letter-spacing: clamp(3px, 2.6vw, 12px);
+  text-transform: uppercase;
+  margin-top: clamp(14px, 2vw, 26px);
+  text-shadow: 2px 2px rgb(255, 0, 0);
+  text-align: center;
+  user-select: none;
+}
