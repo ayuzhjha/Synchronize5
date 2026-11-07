@@ -138,7 +138,9 @@ export default function MainPage() {
         <div className="coming-text">
           COMING SOON
         </div>
-
+        <div className="construction-text">
+          WEBSITE UNDER CONSTRUCTION
+        </div>
 
       </div>
     </main>
