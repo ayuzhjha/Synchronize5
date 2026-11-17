@@ -1,11 +1,17 @@
 import { useState } from 'react'
 import LoadingScreen from './components/LoadingScreen'
 import MainPage from './components/MainPage'
+import AdminPage from './components/AdminPage'
 import './App.css'
 
 function App() {
+  const isAdminPage = window.location.pathname.replace(/\/+$/, '') === '/admin'
   const [loading, setLoading] = useState(() => {
-    return typeof window !== 'undefined' && !window.location.search.includes('skip')
+    return (
+      typeof window !== 'undefined' &&
+      !isAdminPage &&
+      !window.location.search.includes('skip')
+    )
   })
 
   return (
@@ -18,7 +24,7 @@ function App() {
         />
       )}
 
-      <MainPage />
+      {isAdminPage ? <AdminPage /> : <MainPage />}
     </div>
   )
 }
