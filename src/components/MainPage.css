@@ -10,25 +10,17 @@
 }
 
 .main-page {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
   background-color: #000000;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding-top: clamp(1.5rem, 4vh, 3.5rem);
-  overflow: hidden;
+  overflow: clip;
   --reveal-radius: clamp(240px, 30vw, 360px);
 }
 
-/* Background layers */
 .bg-layer {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -68,11 +60,20 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  width: 96%;
-  max-width: 96vw;
+  width: min(96%, 1200px);
+  padding: clamp(1.5rem, 4vh, 3.5rem) 0 2rem;
 }
 
-/* 1. XIM UNIVERSITY - Netflix style (straight top, arched bottom) */
+.hero-section {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
 .netflix-title-wrap {
   display: flex;
   align-items: flex-start;
@@ -102,7 +103,6 @@
   width: clamp(14px, 2vw, 24px);
 }
 
-/* 2. Subtitle: A SCSE ORIGINAL FEST */
 .fest-subtitle {
   font-family: 'Montserrat', sans-serif;
   font-size: clamp(11px, 1.1vw, 15px);
@@ -115,7 +115,6 @@
   text-align: center;
 }
 
-/* 3. SYNCHRONIZE title (Style-STHollow effect) */
 .title-wrapper {
   display: flex;
   flex-direction: column;
@@ -149,7 +148,6 @@
   letter-spacing: clamp(1px, 0.25vw, 4px);
 }
 
-/* Stranger Things framing double lines */
 .st-bar {
   width: 100%;
   height: clamp(3px, 0.45vw, 5px);
@@ -166,7 +164,6 @@
   margin-top: clamp(4px, 0.6vw, 8px);
 }
 
-/* 4. Season 5 subtitle */
 .season-text {
   font-family: 'Montserrat', sans-serif;
   font-size: clamp(1rem, 3.2vw, 2rem);
@@ -179,27 +176,310 @@
   user-select: none;
 }
 
-.coming-text {
+.scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
   font-family: 'Montserrat', sans-serif;
-  font-size: clamp(1rem, 3.2vw, 2rem);
-  font-weight: 700;
-  color: #b2b2b2c6;
-  letter-spacing: clamp(3px, 2.6vw, 12px);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #ffffff9e;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  margin-top: clamp(14px, 2vw, 26px);
-  text-shadow: 2px 2px rgb(255, 0, 0);
+  margin-top: clamp(2rem, 7vh, 5rem);
   text-align: center;
-  user-select: none;
+  text-decoration: none;
+  animation: cue-pulse 2s ease-in-out infinite;
 }
 
-.construction-text {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(1rem, 3.2vw, 2rem);
-  font-weight: 700;
-  color: #5c3a9bc6;
-  letter-spacing: clamp(3px, 2.6vw, 12px);
-  text-transform: uppercase;
-  margin-top: clamp(14px, 2vw, 26px);
+.scroll-cue span {
+  color: #e52905;
+  font-size: 1.5rem;
+}
+
+@keyframes cue-pulse {
+  50% { opacity: 0.55; }
+}
+
+.ambassador-section,
+.application-page {
+  position: relative;
+  z-index: 3;
+  width: min(100% - 2rem, 920px);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 9vw, 7rem) 0;
+  color: #fff;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.ambassador-section {
+  min-height: 90vh;
   text-align: center;
-  user-select: none;
+}
+
+.section-eyebrow,
+.application-kicker {
+  color: #ff563e;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.section-title,
+.application-title {
+  margin-top: 0.85rem;
+  color: #fff;
+  font-family: 'ITC Benguiat Condensed Bold', serif;
+  font-size: clamp(2.4rem, 7vw, 4.8rem);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 22px #e5290566;
+}
+
+.section-intro,
+.application-intro {
+  max-width: 650px;
+  margin: 1.2rem auto 0;
+  color: #d3c8c7;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  line-height: 1.8;
+}
+
+.benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2.8rem 0;
+  text-align: left;
+}
+
+.benefit-card {
+  min-height: 170px;
+  padding: 1.45rem;
+  border: 1px solid #e5290552;
+  background: linear-gradient(135deg, #180a0be8, #080808e8);
+  box-shadow: inset 0 0 30px #e529050d, 0 0 18px #e5290512;
+}
+
+.benefit-number {
+  color: #ff563e;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+}
+
+.benefit-card h3 {
+  margin-top: 0.55rem;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.benefit-card p {
+  margin-top: 0.55rem;
+  color: #c4b8b8;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.apply-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 52px;
+  padding: 0.85rem 1.5rem;
+  border: 1px solid #ff563e;
+  background: #d82612;
+  box-shadow: 0 0 16px #e5290566;
+  color: #fff;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.apply-button:hover {
+  transform: translateY(-2px);
+  background: #f03620;
+  box-shadow: 0 0 26px #e5290599;
+}
+
+.apply-button:focus-visible,
+.back-button:focus-visible,
+.scroll-cue:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.section-footnote {
+  margin-top: 1.2rem;
+  color: #ffffff87;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.application-page {
+  max-width: 760px;
+  min-height: 100vh;
+  padding-top: 2rem;
+}
+
+.back-button {
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: #d8caca;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.back-button span {
+  margin-right: 0.35rem;
+  color: #ff563e;
+}
+
+.application-heading {
+  margin: 2.3rem 0;
+  text-align: center;
+}
+
+.application-heading .netflix-title-wrap {
+  align-items: center;
+  line-height: 1;
+}
+
+.application-heading .netflix-char {
+  font-size: clamp(1.2rem, 4vw, 2rem);
+}
+
+.application-heading .fest-subtitle {
+  margin: 0.45rem 0 2rem;
+  font-size: 0.58rem;
+}
+
+.application-title {
+  font-size: clamp(2.1rem, 6vw, 3.7rem);
+}
+
+.application-intro {
+  margin-top: 0.8rem;
+}
+
+.application-form {
+  padding: clamp(1.1rem, 4vw, 2rem);
+  border: 1px solid #e5290552;
+  background: #080808e8;
+  box-shadow: inset 0 0 40px #e529050c, 0 0 24px #e5290518;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  color: #eee2e0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.form-field > span,
+.form-note span {
+  color: #ff563e;
+}
+
+.form-field-wide {
+  grid-column: 1 / -1;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 0.75rem;
+  border: 1px solid #72504c;
+  border-radius: 0;
+  background: #100d0d;
+  color: #fff;
+  font: 400 0.85rem 'Montserrat', sans-serif;
+}
+
+.form-field textarea {
+  min-height: auto;
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: #ff563e;
+  outline: 1px solid #ff563e;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: #8d7f7e;
+}
+
+.form-note {
+  margin: 1.3rem 0;
+  color: #c4b8b8;
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+
+.form-submit {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .fest-subtitle {
+    letter-spacing: 0.25em;
+  }
+
+  .tall-letter {
+    font-size: clamp(4rem, 14vw, 5.2rem);
+  }
+
+  .mid-letters {
+    font-size: clamp(2.8rem, 10vw, 3.8rem);
+    letter-spacing: 0;
+  }
+
+  .benefit-grid,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .benefit-card {
+    min-height: 0;
+  }
+
+  .form-field-wide {
+    grid-column: auto;
+  }
+
+  .application-heading .netflix-title-wrap {
+    transform: scale(0.86);
+  }
+}
+
+.form-status {
+  margin-top: 1rem;
+  color: #ffb1a6;
+  font-size: 0.75rem;
+  line-height: 1.6;
 }
