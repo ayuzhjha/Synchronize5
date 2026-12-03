@@ -24,7 +24,7 @@ function App() {
         />
       )}
 
-      {isAdminPage ? <AdminPage /> : <MainPage />}
+      {isAdminPage ? <AdminPage /> : <MainPage heroReady={!loading} />}
     </div>
   )
 }

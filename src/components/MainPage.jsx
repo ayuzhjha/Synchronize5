@@ -1,96 +1,116 @@
 import { useEffect, useRef, useState } from 'react'
+import HeroSection from './HeroSection'
+import AboutSection from './AboutSection'
+import EventsSection from './EventsSection'
+import SectionsBackdrop from './SectionsBackdrop'
+import NetflixNavbar from './NetflixNavbar'
+import SectionStepper from './SectionStepper'
 import './MainPage.css'
 
-const XIM_LETTERS = [
-  { char: 'X', scale: 1.0 },
-  { char: 'I', scale: 0.943 },
-  { char: 'M', scale: 0.896 },
+const PAGE_SECTIONS = [
+  { id: 'hero', navId: 'home', num: '01', label: 'Hero' },
+  { id: 'about', navId: 'about', num: '02', label: 'About' },
+  { id: 'events', navId: 'events', num: '03', label: 'Events' },
+  { id: 'schedule', navId: 'schedule', num: '04', label: 'Schedule' },
+  { id: 'sponsors', navId: 'sponsors', num: '05', label: 'Sponsors' },
 ]
 
-const UNIVERSITY_LETTERS = [
-  { char: 'U', scale: 0.83 },
-  { char: 'N', scale: 0.811 },
-  { char: 'I', scale: 0.801 },
-  { char: 'V', scale: 0.801 },
-  { char: 'E', scale: 0.811 },
-  { char: 'R', scale: 0.83 },
-  { char: 'S', scale: 0.858 },
-  { char: 'I', scale: 0.896 },
-  { char: 'T', scale: 0.943 },
-  { char: 'Y', scale: 1.0 },
-]
+function scrollToSection(id) {
+  if (id === 'hero') {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+  const el = document.getElementById(id)
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
 
-export default function MainPage() {
+export default function MainPage({ heroReady = true }) {
   const containerRef = useRef(null)
-  const [isHovered, setIsHovered] = useState(false)
+  const pageSectionsRef = useRef(null)
+  const [hasOpenedApplication, setHasOpenedApplication] = useState(false)
   const [showApplication, setShowApplication] = useState(false)
   const [applicationStatus, setApplicationStatus] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const visibleRef = useRef(false)
-
-  useEffect(() => {
-    const container = containerRef.current
-    if (!container) return
-
-    let rafId = null
-    let targetX = -9999
-    let targetY = -9999
-    let currentX = -9999
-    let currentY = -9999
-
-    const tick = () => {
-      if (visibleRef.current) {
-        currentX += (targetX - currentX) * 0.35
-        currentY += (targetY - currentY) * 0.35
-
-        container.style.setProperty('--mouse-x', `${currentX.toFixed(1)}px`)
-        container.style.setProperty('--mouse-y', `${currentY.toFixed(1)}px`)
-      }
-      rafId = requestAnimationFrame(tick)
-    }
-
-    const handlePointerMove = (e) => {
-      targetX = e.clientX
-      targetY = e.clientY
-
-      if (!visibleRef.current) {
-        visibleRef.current = true
-        currentX = targetX
-        currentY = targetY
-        container.style.setProperty('--mouse-x', `${currentX}px`)
-        container.style.setProperty('--mouse-y', `${currentY}px`)
-        setIsHovered(true)
-      }
-    }
-
-    const handlePointerLeave = () => {
-      visibleRef.current = false
-      setIsHovered(false)
-    }
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-    document.addEventListener('mouseleave', handlePointerLeave)
-    window.addEventListener('blur', handlePointerLeave)
-
-    rafId = requestAnimationFrame(tick)
-
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove)
-      document.removeEventListener('mouseleave', handlePointerLeave)
-      window.removeEventListener('blur', handlePointerLeave)
-      if (rafId) cancelAnimationFrame(rafId)
-    }
-  }, [])
+  const [activeSectionId, setActiveSectionId] = useState('hero')
+  const [hudNotice, setHudNotice] = useState(null)
+  const [isHeroTimerHovered, setIsHeroTimerHovered] = useState(false)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [showApplication])
 
-  return (
-    <main ref={containerRef} className="main-page">
-      <div className="bg-layer bg-base" />
-      <div className={`bg-layer bg-reveal ${isHovered ? 'is-visible' : ''}`} />
+  useEffect(() => {
+    if (!hudNotice) return undefined
+    const timer = window.setTimeout(() => setHudNotice(null), 4200)
+    return () => window.clearTimeout(timer)
+  }, [hudNotice])
 
+  // Sync active section across Hero, About, Events, Schedule, and Sponsors
+  useEffect(() => {
+    if (showApplication) return undefined
+
+    const updateActiveFromScroll = () => {
+      const vh = window.innerHeight || 900
+      if (window.scrollY < vh * 0.45) {
+        setActiveSectionId('hero')
+        return
+      }
+      const probeY = vh * 0.42
+      let current = 'hero'
+      for (const sec of PAGE_SECTIONS) {
+        if (sec.id === 'hero') continue
+        const el = document.getElementById(sec.id)
+        if (!el) continue
+        const rect = el.getBoundingClientRect()
+        if (rect.top <= probeY) {
+          current = sec.id
+        }
+      }
+      setActiveSectionId(current)
+    }
+
+    updateActiveFromScroll()
+    window.addEventListener('scroll', updateActiveFromScroll, { passive: true })
+    window.addEventListener('resize', updateActiveFromScroll)
+    return () => {
+      window.removeEventListener('scroll', updateActiveFromScroll)
+      window.removeEventListener('resize', updateActiveFromScroll)
+    }
+  }, [showApplication])
+
+  const activeNavId =
+    PAGE_SECTIONS.find((s) => s.id === activeSectionId)?.navId || 'home'
+
+  const openApplication = () => {
+    setIsHeroTimerHovered(false)
+    setHasOpenedApplication(true)
+    setShowApplication(true)
+  }
+
+  const handleNavSelect = (navId) => {
+    if (navId === 'register') {
+      openApplication()
+      return
+    }
+    if (navId === 'search') {
+      setHudNotice({
+        kicker: 'SECTIONS // SYNCHRONIZE S5',
+        title: 'JUMP TO A SECTION',
+        detail: 'Use the left rail or right counter (01–05) to move between Home, About, Events, Schedule, and Sponsors.',
+      })
+      return
+    }
+    const target = PAGE_SECTIONS.find((s) => s.navId === navId)
+    if (target) {
+      setActiveSectionId(target.id)
+      scrollToSection(target.id)
+    }
+  }
+
+  return (
+    <main ref={containerRef} className={`main-page ${isHeroTimerHovered ? 'is-timer-hovered' : ''}`}>
       {showApplication ? (
         <section className="application-page" aria-labelledby="application-title">
           <button
@@ -107,7 +127,7 @@ export default function MainPage() {
               <span className="netflix-space" />
               <span className="netflix-char">UNIVERSITY</span>
             </div>
-            <p className="fest-subtitle">A SCSE ORIGINAL FEST</p>
+            <p className="fest-subtitle">A SCSE ORIGINAL TECH FEST</p>
             <div className="application-kicker">Join the Hawkins crew</div>
             <h1 id="application-title" className="application-title">Campus Ambassador</h1>
             <p className="application-intro">
@@ -213,97 +233,75 @@ export default function MainPage() {
         </section>
       ) : (
         <>
-          <section className="hero-section" aria-label="Synchronize Season 5">
-            <div className="poster-container">
-              <div className="netflix-title-wrap" aria-label="XIM UNIVERSITY">
-                <div className="netflix-word">
-                  {XIM_LETTERS.map(({ char, scale }, idx) => (
-                    <span
-                      key={idx}
-                      className="netflix-char"
-                      style={{ transform: `scaleY(${scale})` }}
-                    >
-                      {char}
-                    </span>
-                  ))}
+          <SectionsBackdrop boundsRef={pageSectionsRef} />
+          <NetflixNavbar activeId={activeNavId} onSelect={handleNavSelect} />
+          <SectionStepper
+            items={PAGE_SECTIONS}
+            activeId={activeSectionId}
+            onSelect={(item) => {
+              setActiveSectionId(item.id)
+              scrollToSection(item.id)
+            }}
+          />
+
+          <HeroSection
+            playIntroOnLoad={heroReady && !hasOpenedApplication}
+            onOpenRegister={openApplication}
+            onTimerHoverChange={setIsHeroTimerHovered}
+            onInspectBrick={(brick) =>
+              setHudNotice({
+                kicker: 'TRACK MODULE DETECTED',
+                title: brick.title.toUpperCase(),
+                detail: brick.detail,
+              })
+            }
+          />
+
+          <div ref={pageSectionsRef} className="page-sections">
+            <AboutSection />
+
+            <EventsSection />
+
+            <section id="sponsors" className="site-section" aria-label="Sponsors">
+              <span className="section-placeholder-tag">05 // SPONSORS</span>
+            </section>
+
+            <footer id="footer" className="site-footer" aria-label="Footer">
+              <span className="section-placeholder-tag">FOOTER</span>
+            </footer>
+          </div>
+
+          {hudNotice && (
+            <div className="hero-hud-toast" role="status" aria-live="polite">
+              <div className="hero-hud-toast-inner">
+                <div className="toast-copy">
+                  <span className="toast-kicker">{hudNotice.kicker}</span>
+                  <strong className="toast-title">{hudNotice.title}</strong>
+                  <p className="toast-detail">{hudNotice.detail}</p>
                 </div>
-                <span className="netflix-space" />
-                <div className="netflix-word">
-                  {UNIVERSITY_LETTERS.map(({ char, scale }, idx) => (
-                    <span
-                      key={idx}
-                      className="netflix-char"
-                      style={{ transform: `scaleY(${scale})` }}
-                    >
-                      {char}
-                    </span>
-                  ))}
+                <div className="toast-actions">
+                  <button
+                    type="button"
+                    className="toast-cta"
+                    onClick={() => {
+                      setHudNotice(null)
+                      openApplication()
+                    }}
+                  >
+                    Apply Now
+                  </button>
+                  <button
+                    type="button"
+                    className="toast-close"
+                    aria-label="Dismiss notification"
+                    onClick={() => setHudNotice(null)}
+                  >
+                    &times;
+                  </button>
                 </div>
               </div>
-
-              <div className="fest-subtitle">A SCSE ORIGINAL FEST</div>
-
-              <div className="title-wrapper">
-                <div className="st-bar st-bar-top" />
-                <h1 className="st-title">
-                  <span className="tall-letter">S</span>
-                  <span className="mid-letters">YNCHRONIZ</span>
-                  <span className="tall-letter">E</span>
-                </h1>
-                <div className="st-bar st-bar-bottom" />
-              </div>
-
-              <div className="season-text">Season 5</div>
-              <a
-                className="scroll-cue"
-                href="#campus-ambassador"
-                aria-label="Discover the campus ambassador program"
-              >
-                <span aria-hidden="true">↓</span> Enter the upside down
-              </a>
             </div>
-          </section>
-
-          <section id="campus-ambassador" className="ambassador-section">
-            <p className="section-eyebrow">The signal is spreading</p>
-            <h2 className="section-title">Be the face of Synchronize</h2>
-            <p className="section-intro">
-              Bring the energy of our techfest to your campus. Rally your crew, share the word,
-              and help make this season unforgettable.
-            </p>
-
-            <div className="benefit-grid">
-              <article className="benefit-card">
-                <span className="benefit-number">01</span>
-                <h3>Front-row access</h3>
-                <p>Get closer to the action with priority updates and a first look at fest happenings.</p>
-              </article>
-              <article className="benefit-card">
-                <span className="benefit-number">02</span>
-                <h3>Build your network</h3>
-                <p>Connect with student creators, organizers, and tech enthusiasts across campuses.</p>
-              </article>
-              <article className="benefit-card">
-                <span className="benefit-number">03</span>
-                <h3>Level up your skills</h3>
-                <p>Grow your communication, outreach, and event-promotion experience.</p>
-              </article>
-              <article className="benefit-card">
-                <span className="benefit-number">04</span>
-                <h3>Get recognized</h3>
-                <p>Earn a certificate and exclusive ambassador rewards for your contribution.</p>
-              </article>
-            </div>
-
-            <button
-              type="button"
-              className="apply-button"
-              onClick={() => setShowApplication(true)}
-            >
-              Apply for Campus Ambassador <span aria-hidden="true">→</span>
-            </button>
-            <p className="section-footnote">Your campus. Your crew. One unforgettable season.</p>
-          </section>
+          )}
         </>
       )}
     </main>

@@ -1,0 +1,215 @@
+.netflix-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 50;
+  width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 20px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.72) 68%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background 260ms ease;
+  overflow: hidden;
+}
+
+.netflix-rail:hover,
+.netflix-rail:focus-within {
+  width: 224px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.96) 0%,
+    rgba(5, 3, 6, 0.9) 76%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.netflix-rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 224px;
+  padding: 4px 18px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.netflix-rail-logo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(255, 42, 20, 0.7));
+}
+
+.netflix-rail-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 200ms ease, transform 200ms ease;
+  white-space: nowrap;
+}
+
+.netflix-rail:hover .netflix-rail-brand-text,
+.netflix-rail:focus-within .netflix-rail-brand-text {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.rail-uni {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ff351d;
+}
+
+.rail-dept {
+  margin-top: 2px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(235, 238, 248, 0.72);
+}
+
+.netflix-rail-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1rem, 2.4vh, 1.85rem);
+  padding-bottom: 32px;
+}
+
+.netflix-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 224px;
+  padding: 6px 22px;
+  border: 0;
+  background: transparent;
+  color: rgba(240, 242, 248, 0.72);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.netflix-rail-item:hover {
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.netflix-rail-item.is-active {
+  color: #ffffff;
+}
+
+.netflix-rail-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+}
+
+.netflix-rail-icon-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.netflix-active-bar {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -8px;
+  height: 3px;
+  border-radius: 2px;
+  background: #e50914;
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.9);
+}
+
+.netflix-rail-label {
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.netflix-rail:hover .netflix-rail-label,
+.netflix-rail:focus-within .netflix-rail-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.netflix-rail-item:focus-visible,
+.netflix-rail-brand:focus-visible,
+.netflix-dock-item:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Mobile bottom Netflix bar */
+.netflix-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .netflix-rail {
+    display: none;
+  }
+
+  .netflix-mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    height: 58px;
+    padding: 0 8px 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(5, 4, 8, 0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .netflix-dock-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: rgba(240, 242, 248, 0.68);
+    cursor: pointer;
+  }
+
+  .netflix-dock-item.is-active {
+    color: #ffffff;
+  }
+
+  .netflix-dock-item .netflix-active-bar {
+    bottom: -6px;
+  }
+}
