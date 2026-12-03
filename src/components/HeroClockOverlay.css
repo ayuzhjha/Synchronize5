@@ -1,0 +1,362 @@
+.hero-clock-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(76vh, 76vw);
+  max-width: 720px;
+  aspect-ratio: 1;
+  z-index: 28;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.92);
+  transition:
+    opacity 380ms ease,
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.hero-clock-overlay.is-active {
+  opacity: clamp(0, calc(1 - var(--sp, 0) / 0.45), 1);
+  transform: translate3d(-50%, -50%, 0) scale(1);
+}
+
+.hero-clock-aura {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(68, 160, 255, 0.14) 0%,
+    rgba(36, 118, 224, 0.06) 44%,
+    transparent 74%
+  );
+  opacity: 0;
+  transition: opacity 420ms ease;
+  filter: blur(10px);
+}
+
+.hero-clock-overlay.is-active .hero-clock-aura {
+  opacity: 1;
+  animation: clock-aura-pulse 3.2s ease-in-out infinite;
+}
+
+.hero-clock-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter:
+    drop-shadow(0 0 8px rgba(84, 178, 255, 0.45))
+    drop-shadow(0 0 22px rgba(42, 128, 240, 0.25));
+}
+
+.clock-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition:
+    stroke-dashoffset 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 380ms ease;
+  opacity: 0;
+}
+
+.hero-clock-overlay.is-active .clock-draw {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.clock-line-bright {
+  stroke: rgba(154, 214, 255, 0.68);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+}
+
+.clock-line-soft {
+  stroke: rgba(114, 186, 255, 0.46);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.clock-line-dim {
+  stroke: rgba(94, 168, 246, 0.3);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.clock-line-hairline {
+  stroke: rgba(124, 194, 255, 0.18);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 5;
+}
+
+.clock-line-dashed {
+  stroke: rgba(132, 202, 255, 0.36);
+  stroke-width: 0.95;
+  stroke-dasharray: 3 4;
+  stroke-dashoffset: 0;
+}
+
+.clock-line-hand {
+  stroke: rgba(190, 232, 255, 0.82);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.clock-line-accent {
+  stroke: rgba(255, 114, 96, 0.76);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+
+/* Staggered line-sketch entrance by layer */
+.clock-layer-frame .clock-draw {
+  transition-duration: 920ms, 420ms;
+  transition-delay: 80ms;
+}
+
+.clock-layer-rings .clock-draw {
+  transition-duration: 840ms, 380ms;
+  transition-delay: 40ms;
+}
+
+.clock-layer-inner .clock-draw {
+  transition-duration: 760ms, 380ms;
+  transition-delay: 180ms;
+}
+
+.clock-layer-hands .clock-draw {
+  transition-duration: 680ms, 340ms;
+  transition-delay: 260ms;
+}
+
+.clock-roman-numeral {
+  font-family: 'Times New Roman', Georgia, serif;
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  fill: none;
+  stroke: rgba(164, 220, 255, 0.72);
+  stroke-width: 0.95px;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.hero-clock-overlay.is-active .clock-roman-numeral {
+  opacity: 1;
+}
+
+/* Clock hand & ring motions when hovered */
+.clock-orbit-cw,
+.clock-subdial-hand-wrap,
+.clock-hand-hour,
+.clock-hand-minute,
+.clock-hand-second {
+  transform-box: view-box;
+}
+
+.clock-orbit-cw {
+  transform-origin: 300px 300px;
+}
+
+.hero-clock-overlay.is-active .clock-orbit-cw {
+  animation: clock-spin 42s linear infinite;
+}
+
+.clock-subdial-hand-wrap {
+  transform-origin: 300px 212px;
+}
+
+.hero-clock-overlay.is-active .clock-subdial-hand-wrap {
+  animation: clock-spin 12s steps(24, end) infinite;
+}
+
+.clock-hand-hour {
+  transform-origin: 300px 300px;
+  transform: rotate(-42deg);
+}
+
+.hero-clock-overlay.is-active .clock-hand-hour {
+  animation: clock-hour-drift 48s linear infinite;
+}
+
+.clock-hand-minute {
+  transform-origin: 300px 300px;
+  transform: rotate(38deg);
+}
+
+.hero-clock-overlay.is-active .clock-hand-minute {
+  animation: clock-minute-drift 20s linear infinite;
+}
+
+.clock-hand-second {
+  transform-origin: 300px 300px;
+}
+
+.hero-clock-overlay.is-active .clock-hand-second {
+  animation: clock-second-tick 60s steps(60, end) infinite;
+}
+
+@keyframes clock-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes clock-hour-drift {
+  from {
+    transform: rotate(-42deg);
+  }
+  to {
+    transform: rotate(318deg);
+  }
+}
+
+@keyframes clock-minute-drift {
+  from {
+    transform: rotate(38deg);
+  }
+  to {
+    transform: rotate(398deg);
+  }
+}
+
+@keyframes clock-second-tick {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes clock-aura-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/* Large "12 DAYS REMAINING" text revealed 1.5s after clock render begins */
+.hero-clock-remaining {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1vh, 0.75rem);
+  width: max-content;
+  max-width: 92vw;
+  padding: 1.1rem 2.2rem;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(2, 4, 12, 0.82) 0%,
+    rgba(2, 4, 12, 0.45) 56%,
+    transparent 82%
+  );
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.92);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.hero-clock-overlay.is-active.has-days-text .hero-clock-remaining {
+  opacity: 1;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+}
+
+.clock-remaining-rule {
+  display: block;
+  width: 0%;
+  max-width: 340px;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(138, 210, 255, 0.88),
+    rgba(255, 72, 52, 0.75),
+    rgba(138, 210, 255, 0.88),
+    transparent
+  );
+  box-shadow: 0 0 12px rgba(108, 192, 255, 0.75);
+  transition: width 680ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+}
+
+.hero-clock-overlay.is-active.has-days-text .clock-remaining-rule {
+  width: 86%;
+}
+
+.clock-remaining-text {
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-size: clamp(2.1rem, 5.2vw, 4.45rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #eef7ff;
+  -webkit-text-stroke: 1px rgba(132, 206, 255, 0.75);
+  text-shadow:
+    0 0 14px rgba(108, 192, 255, 0.95),
+    0 0 36px rgba(42, 130, 245, 0.72),
+    0 0 64px rgba(255, 48, 28, 0.35),
+    0 3px 16px rgba(0, 0, 0, 0.95);
+  transition: letter-spacing 780ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-clock-overlay.is-active.has-days-text .clock-remaining-text {
+  letter-spacing: 0.11em;
+  text-indent: 0.11em;
+}
+
+@media (max-width: 860px) {
+  .hero-clock-overlay {
+    top: 42%;
+    width: min(86vw, 440px);
+  }
+
+  .clock-remaining-text {
+    font-size: clamp(1.45rem, 6.2vw, 2.5rem);
+    letter-spacing: 0.08em;
+    text-indent: 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-clock-overlay,
+  .hero-clock-aura,
+  .clock-draw,
+  .clock-roman-numeral,
+  .hero-clock-remaining,
+  .clock-remaining-rule,
+  .clock-remaining-text {
+    transition-duration: 180ms;
+    transition-delay: 0ms !important;
+  }
+
+  .hero-clock-overlay.is-active .hero-clock-aura,
+  .hero-clock-overlay.is-active .clock-orbit-cw,
+  .hero-clock-overlay.is-active .clock-subdial-hand-wrap,
+  .hero-clock-overlay.is-active .clock-hand-hour,
+  .hero-clock-overlay.is-active .clock-hand-minute,
+  .hero-clock-overlay.is-active .clock-hand-second {
+    animation: none !important;
+  }
+}

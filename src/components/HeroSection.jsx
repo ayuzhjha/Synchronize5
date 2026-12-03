@@ -1,0 +1,1007 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { SONGS_LIST } from 'virtual:public-songs'
+import PortalLightning from './PortalLightning'
+import HeroClockOverlay from './HeroClockOverlay'
+import {
+  ArrowUpRightIcon,
+  BrandMarkX,
+  CodeBrickIcon,
+  CulturalBrickIcon,
+  DoubleChevronIcon,
+  GamepadBrickIcon,
+  NextTrackIcon,
+  NonTechnicalBrickIcon,
+  PauseTrackIcon,
+  PlayTrackIcon,
+  PrevTrackIcon,
+  RobotArmBrickIcon,
+  SportsBrickIcon,
+  VolumeMuteIcon,
+  VolumeOnIcon,
+} from './HeroIcons'
+import {
+  createClockAudioController,
+  createScrollGlitchController,
+  playHeroIntroAudio,
+} from '../utils/heroAudio'
+import './HeroSection.css'
+
+// Set an explicit ISO timestamp (e.g. '2026-12-15T18:00:00+05:30') once the fest date is finalized.
+const FEST_TARGET_ISO = null
+const DEFAULT_OFFSET_MS = ((12 * 24 + 6) * 3600 + 34 * 60 + 27) * 1000
+const COUNTDOWN_STORAGE_KEY = 'sync5_hero_countdown_target'
+
+const FLOATING_BRICKS = [
+  {
+    id: 'technical',
+    title: 'Technical',
+    detail: 'Hackathons, coding duels, algorithms & system design.',
+    img: '/imgs/bricks/brick-4.png',
+    slotClass: 'brick-slot-technical',
+    side: 'left',
+    Icon: CodeBrickIcon,
+  },
+  {
+    id: 'robotics',
+    title: 'Robotics',
+    detail: 'Autonomous bots, combat rigs, AI & hardware builds.',
+    img: '/imgs/bricks/brick-2.png',
+    slotClass: 'brick-slot-robotics',
+    side: 'left',
+    Icon: RobotArmBrickIcon,
+  },
+  {
+    id: 'esports',
+    title: 'Esports',
+    detail: 'Competitive gaming arenas, tactical showdowns & finals.',
+    img: '/imgs/bricks/brick-1.png',
+    slotClass: 'brick-slot-esports',
+    side: 'left',
+    Icon: GamepadBrickIcon,
+  },
+  {
+    id: 'cultural',
+    title: 'Cultural',
+    detail: 'Music, dance battles, stage performances & showcases.',
+    img: '/imgs/bricks/brick-3.png',
+    slotClass: 'brick-slot-cultural',
+    side: 'right',
+    Icon: CulturalBrickIcon,
+  },
+  {
+    id: 'sports',
+    title: 'Sports',
+    detail: 'Outdoor turf clashes, athletics & high-energy team play.',
+    img: '/imgs/bricks/brick-5.png',
+    slotClass: 'brick-slot-sports',
+    side: 'right',
+    Icon: SportsBrickIcon,
+  },
+  {
+    id: 'non-technical',
+    title: 'Non Technical',
+    detail: 'Quizzes, treasure hunts, creative arts & mystery challenges.',
+    img: '/imgs/bricks/brick-2.png',
+    slotClass: 'brick-slot-nontech',
+    side: 'right',
+    Icon: NonTechnicalBrickIcon,
+  },
+]
+
+const AMBIENT_SHARDS = [
+  { src: '/imgs/bricks/brick-10.png', className: 'shard-1 shard-left' },
+  { src: '/imgs/bricks/brick-11.png', className: 'shard-2 shard-right' },
+  { src: '/imgs/bricks/brick-12.png', className: 'shard-3 shard-right' },
+]
+
+const CRT_SIGNALS = [
+  {
+    header: 'SYNC // S5',
+    line1: '> HOVER ITEMS',
+    alert: '> FIND SECRETS',
+  },
+  {
+    header: 'CH.011 // ?',
+    line1: '> HOVER ALL UI',
+    alert: '> RANDOM CLUES',
+  },
+  {
+    header: 'ANOMALY // 5',
+    line1: '> PROBE TIMER',
+    alert: '> GLITCHES ON',
+  },
+  {
+    header: 'SIGNAL // X',
+    line1: '> CURSOR SCANS',
+    alert: '> HIDDEN LORE_',
+  },
+]
+
+const GLITCH_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*!?/\\_'
+
+function scrambleLine(text, ratio) {
+  if (ratio <= 0) return text
+  let out = ''
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i]
+    if (ch === ' ' || ch === '>' || Math.random() > ratio) {
+      out += ch
+    } else {
+      out += GLITCH_GLYPHS[Math.floor(Math.random() * GLITCH_GLYPHS.length)]
+    }
+  }
+  return out
+}
+
+const EMBERS = Array.from({ length: 16 }, (_, idx) => ({
+  id: idx,
+  left: `${10 + ((idx * 19) % 82)}%`,
+  delay: `${(idx * 0.45).toFixed(2)}s`,
+  duration: `${4.6 + (idx % 4) * 1.1}s`,
+  size: `${2 + (idx % 3)}px`,
+}))
+
+function getCountdownTargetMs() {
+  if (FEST_TARGET_ISO) {
+    const parsed = Date.parse(FEST_TARGET_ISO)
+    if (!Number.isNaN(parsed)) return parsed
+  }
+
+  try {
+    const saved = window.sessionStorage.getItem(COUNTDOWN_STORAGE_KEY)
+    if (saved) {
+      const parsed = Number(saved)
+      if (!Number.isNaN(parsed) && parsed > Date.now()) {
+        return parsed
+      }
+    }
+    const next = Date.now() + DEFAULT_OFFSET_MS
+    window.sessionStorage.setItem(COUNTDOWN_STORAGE_KEY, String(next))
+    return next
+  } catch {
+    return Date.now() + DEFAULT_OFFSET_MS
+  }
+}
+
+function formatRemaining(targetMs) {
+  const diff = Math.max(0, targetMs - Date.now())
+  const totalSeconds = Math.floor(diff / 1000)
+  const days = Math.floor(totalSeconds / 86400)
+  const hours = Math.floor((totalSeconds % 86400) / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  const pad = (n) => String(n).padStart(2, '0')
+  return {
+    days: pad(days),
+    hours: pad(hours),
+    minutes: pad(minutes),
+    seconds: pad(seconds),
+  }
+}
+
+function scrollToTarget(selector) {
+  if (selector === '#hero') {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+  const target = document.querySelector(selector)
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+export default function HeroSection({
+  playIntroOnLoad = true,
+  onOpenRegister,
+  onInspectBrick,
+  onTimerHoverChange,
+}) {
+  const runwayRef = useRef(null)
+  const stageRef = useRef(null)
+  const bgPhotoRef = useRef(null)
+  const turbRef = useRef(null)
+  const dispRef = useRef(null)
+  const clockAudioRef = useRef(null)
+  const clockMessageTimerRef = useRef(0)
+  const brickPulseTimerRef = useRef(0)
+  const onTimerHoverChangeRef = useRef(onTimerHoverChange)
+
+  const targetMs = useMemo(() => getCountdownTargetMs(), [])
+  const [countdown, setCountdown] = useState(() => formatRemaining(targetMs))
+  const [crtSignalIndex, setCrtSignalIndex] = useState(0)
+  const [crtGlitchText, setCrtGlitchText] = useState(null)
+  const [isCrtGlitching, setIsCrtGlitching] = useState(false)
+  const [songQueue, setSongQueue] = useState(() => ({
+    history: SONGS_LIST.length > 0 ? [Math.floor(Math.random() * SONGS_LIST.length)] : [],
+    cursor: 0,
+  }))
+  const [isSongPlaying, setIsSongPlaying] = useState(false)
+  const [songVolume, setSongVolume] = useState(0.3)
+  const [isSongMuted, setIsSongMuted] = useState(false)
+  const [isHeroScrolledOut, setIsHeroScrolledOut] = useState(false)
+  const [isTimerHovered, setIsTimerHovered] = useState(false)
+  const [showClockMessage, setShowClockMessage] = useState(false)
+  const [pulsingBrickId, setPulsingBrickId] = useState(null)
+  const crtIndexRef = useRef(0)
+  const crtTimersRef = useRef({ scrambleInterval: 0, settleTimer: 0 })
+  const tvAudioRef = useRef(null)
+  const autoPlayNextSrcRef = useRef(false)
+  const manualSongOverrideRef = useRef(false)
+  const heroScrolledOutRef = useRef(false)
+
+  const currentTrackIndex = songQueue.history[songQueue.cursor] ?? 0
+  const currentSong = SONGS_LIST[currentTrackIndex] || null
+  const effectiveSongVolume = isHeroScrolledOut ? Math.min(0.15, songVolume * 0.5) : songVolume
+
+  const pickRandomSongIndex = useCallback((excludeIdx) => {
+    if (SONGS_LIST.length <= 1) return 0
+    let candidate = Math.floor(Math.random() * SONGS_LIST.length)
+    if (candidate === excludeIdx) {
+      candidate =
+        (excludeIdx + 1 + Math.floor(Math.random() * (SONGS_LIST.length - 1))) % SONGS_LIST.length
+    }
+    return candidate
+  }, [])
+
+  const triggerCrtCycle = useCallback((forceRandom = true) => {
+    window.clearInterval(crtTimersRef.current.scrambleInterval)
+    window.clearTimeout(crtTimersRef.current.settleTimer)
+
+    const prevIdx = crtIndexRef.current
+    const nextIdx = forceRandom
+      ? (prevIdx + 1 + Math.floor(Math.random() * (CRT_SIGNALS.length - 1))) % CRT_SIGNALS.length
+      : (prevIdx + 1) % CRT_SIGNALS.length
+    crtIndexRef.current = nextIdx
+    const nextSignal = CRT_SIGNALS[nextIdx]
+
+    setIsCrtGlitching(true)
+    setCrtSignalIndex(nextIdx)
+
+    crtTimersRef.current.scrambleInterval = window.setInterval(() => {
+      setCrtGlitchText({
+        header: scrambleLine(nextSignal.header, 0.45),
+        line1: scrambleLine(nextSignal.line1, 0.38),
+        alert: scrambleLine(nextSignal.alert, 0.48),
+      })
+    }, 55)
+
+    crtTimersRef.current.settleTimer = window.setTimeout(() => {
+      window.clearInterval(crtTimersRef.current.scrambleInterval)
+      crtTimersRef.current.scrambleInterval = 0
+      setCrtGlitchText(null)
+      setIsCrtGlitching(false)
+    }, 320)
+  }, [])
+
+  useEffect(() => {
+    const crtTimers = crtTimersRef.current
+    const tvAudio = tvAudioRef.current
+    const autoCycle = window.setInterval(() => {
+      triggerCrtCycle(true)
+    }, 3800)
+
+    return () => {
+      window.clearInterval(autoCycle)
+      window.clearInterval(crtTimers.scrambleInterval)
+      window.clearTimeout(crtTimers.settleTimer)
+      window.clearTimeout(brickPulseTimerRef.current)
+      tvAudio?.pause()
+    }
+  }, [triggerCrtCycle])
+
+  useEffect(() => {
+    const audio = tvAudioRef.current
+    if (!audio) return
+    audio.volume = effectiveSongVolume
+    audio.muted = isSongMuted
+  }, [effectiveSongVolume, isSongMuted])
+
+  useEffect(() => {
+    const audio = tvAudioRef.current
+    if (!audio || !currentSong?.src) return
+    if (!autoPlayNextSrcRef.current) return
+    autoPlayNextSrcRef.current = false
+    audio.currentTime = 0
+    audio.play().catch(() => {})
+  }, [currentSong?.src])
+
+  const handleToggleSongPlay = useCallback(() => {
+    const audio = tvAudioRef.current
+    if (!audio || !currentSong) return
+    manualSongOverrideRef.current = true
+    if (!audio.paused) {
+      audio.pause()
+      return
+    }
+    audio.play().catch(() => {})
+  }, [currentSong])
+
+  const handleNextSong = useCallback(() => {
+    const audio = tvAudioRef.current
+    if (SONGS_LIST.length === 0) return
+
+    manualSongOverrideRef.current = true
+    triggerCrtCycle(true)
+    if (SONGS_LIST.length === 1) {
+      if (audio) {
+        audio.currentTime = 0
+        audio.play().catch(() => {})
+      }
+      return
+    }
+
+    autoPlayNextSrcRef.current = true
+    setSongQueue((prev) => {
+      if (prev.cursor < prev.history.length - 1) {
+        return { ...prev, cursor: prev.cursor + 1 }
+      }
+      const activeIdx = prev.history[prev.cursor] ?? 0
+      const nextIdx = pickRandomSongIndex(activeIdx)
+      const nextHistory = [...prev.history, nextIdx]
+      return { history: nextHistory, cursor: nextHistory.length - 1 }
+    })
+  }, [pickRandomSongIndex, triggerCrtCycle])
+
+  const handlePrevSong = useCallback(() => {
+    const audio = tvAudioRef.current
+    if (SONGS_LIST.length === 0) return
+
+    manualSongOverrideRef.current = true
+    triggerCrtCycle(true)
+    if (audio && audio.currentTime > 3) {
+      audio.currentTime = 0
+      audio.play().catch(() => {})
+      return
+    }
+
+    if (SONGS_LIST.length === 1) {
+      if (audio) {
+        audio.currentTime = 0
+        audio.play().catch(() => {})
+      }
+      return
+    }
+
+    autoPlayNextSrcRef.current = true
+    setSongQueue((prev) => {
+      if (prev.cursor > 0) {
+        return { ...prev, cursor: prev.cursor - 1 }
+      }
+      const activeIdx = prev.history[prev.cursor] ?? 0
+      const randomPrevIdx = pickRandomSongIndex(activeIdx)
+      return { history: [randomPrevIdx, ...prev.history], cursor: 0 }
+    })
+  }, [pickRandomSongIndex, triggerCrtCycle])
+
+  useEffect(() => {
+    onTimerHoverChangeRef.current = onTimerHoverChange
+  }, [onTimerHoverChange])
+
+  const setTimerHoverActive = useCallback((hovered) => {
+    window.clearTimeout(clockMessageTimerRef.current)
+    clockMessageTimerRef.current = 0
+
+    if (hovered) {
+      setIsTimerHovered(true)
+      onTimerHoverChangeRef.current?.(true)
+      clockMessageTimerRef.current = window.setTimeout(() => {
+        setShowClockMessage(true)
+        clockMessageTimerRef.current = 0
+      }, 4500)
+    } else {
+      setIsTimerHovered(false)
+      setShowClockMessage(false)
+      onTimerHoverChangeRef.current?.(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setCountdown(formatRemaining(targetMs))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [targetMs])
+
+  // Play /introaudio.mp3 once after the loader finishes, then auto-start random TV MP3
+  useEffect(() => {
+    if (!playIntroOnLoad) return undefined
+    return playHeroIntroAudio({
+      onEnded: () => {
+        if (manualSongOverrideRef.current) return
+        const audio = tvAudioRef.current
+        if (!audio || SONGS_LIST.length === 0) return
+        triggerCrtCycle(true)
+        audio.play().catch(() => {})
+      },
+    })
+  }, [playIntroOnLoad, triggerCrtCycle])
+
+  // Manage /clock.mp3 lifecycle and tab-blur safety for countdown hover
+  useEffect(() => {
+    const controller = createClockAudioController()
+    clockAudioRef.current = controller
+
+    const handleBlurOrHide = () => {
+      if (document.hidden || !document.hasFocus()) {
+        setTimerHoverActive(false)
+      }
+    }
+
+    window.addEventListener('blur', handleBlurOrHide)
+    document.addEventListener('visibilitychange', handleBlurOrHide)
+
+    return () => {
+      window.removeEventListener('blur', handleBlurOrHide)
+      document.removeEventListener('visibilitychange', handleBlurOrHide)
+      window.clearTimeout(clockMessageTimerRef.current)
+      clockMessageTimerRef.current = 0
+      onTimerHoverChangeRef.current?.(false)
+      controller.dispose()
+      clockAudioRef.current = null
+    }
+  }, [setTimerHoverActive])
+
+  useEffect(() => {
+    const controller = clockAudioRef.current
+    if (!controller) return
+    if (isTimerHovered) {
+      controller.start()
+    } else {
+      controller.stop()
+    }
+  }, [isTimerHovered])
+
+  // Scroll-driven choreography (water drift bg, left/right bricks/tv/timer split, portal glitch away)
+  useEffect(() => {
+    const runway = runwayRef.current
+    const stage = stageRef.current
+    const bgPhoto = bgPhotoRef.current
+    if (!runway || !stage || !bgPhoto) return undefined
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    const glitchAudio = createScrollGlitchController()
+
+    let targetP = 0
+    let currentP = 0
+    let rafId = 0
+    let initialized = false
+
+    const applyProgress = (p, nowMs, isSettled) => {
+      stage.style.setProperty('--sp', p.toFixed(4))
+
+      if (p <= 0.003) {
+        bgPhoto.style.filter = 'none'
+        stage.style.setProperty('--portal-op', '1')
+        stage.style.setProperty('--portal-sx', '1')
+        stage.style.setProperty('--portal-sy', '1')
+        stage.style.setProperty('--glitch-op', '0')
+        stage.style.setProperty('--glitch-x', '0px')
+        stage.style.setProperty('--glitch-skew', '0deg')
+        glitchAudio.update(0, nowMs, isSettled)
+        return
+      }
+
+      // Water drift displacement on background
+      if (!reduceMotion && dispRef.current && turbRef.current) {
+        const waterScale = 96 * Math.pow(p, 0.85)
+        const freqX = 0.007 + p * 0.011
+        const freqY = 0.019 + p * 0.028
+        dispRef.current.setAttribute('scale', waterScale.toFixed(1))
+        turbRef.current.setAttribute('baseFrequency', `${freqX.toFixed(4)} ${freqY.toFixed(4)}`)
+        bgPhoto.style.filter = 'url(#hero-water-drift)'
+      } else {
+        bgPhoto.style.filter = 'none'
+      }
+
+      // Portal dimensional glitch-out sequence (finishes before #about sweeps over center)
+      const gp = Math.min(1, Math.max(0, (p - 0.04) / 0.48))
+      glitchAudio.update(gp, nowMs, isSettled)
+
+      if (reduceMotion) {
+        stage.style.setProperty('--portal-op', Math.max(0, 1 - gp).toFixed(3))
+        stage.style.setProperty('--portal-sx', '1')
+        stage.style.setProperty('--portal-sy', '1')
+        stage.style.setProperty('--glitch-op', '0')
+        return
+      }
+
+      const burst = Math.sin(gp * 34) * Math.cos(gp * 83)
+      const jitterX = burst * (10 + gp * 38)
+      const skew = Math.sin(gp * 52) * (3.5 + gp * 14)
+      const glitchOp = gp < 0.88 ? Math.min(1, 0.25 + gp * 1.15) : Math.max(0, (1 - gp) * 8)
+
+      const flicker =
+        gp < 0.42
+          ? 1
+          : Math.max(0, 1 - (gp - 0.42) / 0.54) * (0.42 + 0.58 * Math.abs(Math.cos(gp * 48)))
+      const portalOp = gp >= 0.96 ? 0 : flicker
+
+      const collapse = Math.max(0, (gp - 0.62) / 0.38)
+      const portalSx = 1 + collapse * 0.48
+      const portalSy = Math.max(0.02, 1 - Math.pow(collapse, 1.35) * 0.97)
+
+      const sliceA = 16 + Math.floor((gp * 410) % 46)
+      const sliceB = 18 + Math.floor((gp * 290) % 44)
+
+      stage.style.setProperty('--glitch-x', `${jitterX.toFixed(1)}px`)
+      stage.style.setProperty('--glitch-skew', `${skew.toFixed(2)}deg`)
+      stage.style.setProperty('--glitch-op', glitchOp.toFixed(3))
+      stage.style.setProperty('--portal-op', portalOp.toFixed(3))
+      stage.style.setProperty('--portal-sx', portalSx.toFixed(3))
+      stage.style.setProperty('--portal-sy', portalSy.toFixed(3))
+      stage.style.setProperty('--slice-a-top', `${sliceA}%`)
+      stage.style.setProperty('--slice-a-bot', `${Math.max(10, 82 - sliceA - 18)}%`)
+      stage.style.setProperty('--slice-b-top', `${sliceB}%`)
+      stage.style.setProperty('--slice-b-bot', `${Math.max(10, 80 - sliceB - 16)}%`)
+    }
+
+    const tick = (now) => {
+      if (reduceMotion) {
+        currentP = targetP
+      } else {
+        currentP += (targetP - currentP) * 0.38
+      }
+
+      const isSettled = Math.abs(targetP - currentP) <= 0.0008
+      if (isSettled) {
+        currentP = targetP
+      }
+
+      applyProgress(currentP, now, isSettled)
+
+      if (!isSettled) {
+        rafId = window.requestAnimationFrame(tick)
+      } else {
+        rafId = 0
+      }
+    }
+
+    const updateTarget = () => {
+      const rect = runway.getBoundingClientRect()
+      const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight)
+      targetP = Math.min(1, Math.max(0, -rect.top / scrollable))
+
+      const scrolledOut =
+        scrollable > 40 ? targetP > 0.45 : -rect.top > (window.innerHeight || 900) * 0.42
+      if (scrolledOut !== heroScrolledOutRef.current) {
+        heroScrolledOutRef.current = scrolledOut
+        window.requestAnimationFrame(() => {
+          setIsHeroScrolledOut(heroScrolledOutRef.current)
+        })
+      }
+
+      if (targetP > 0.45) {
+        setTimerHoverActive(false)
+      }
+
+      if (!initialized) {
+        initialized = true
+        currentP = targetP
+        applyProgress(currentP, performance.now(), true)
+        return
+      }
+
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tick)
+      }
+    }
+
+    updateTarget()
+    window.addEventListener('scroll', updateTarget, { passive: true })
+    window.addEventListener('resize', updateTarget)
+
+    return () => {
+      window.removeEventListener('scroll', updateTarget)
+      window.removeEventListener('resize', updateTarget)
+      if (rafId) window.cancelAnimationFrame(rafId)
+      glitchAudio.dispose()
+    }
+  }, [setTimerHoverActive])
+
+  return (
+    <div id="hero" ref={runwayRef} className="hero-scroll-runway">
+      {/* SVG Displacement filter for water-drift background exit */}
+      <svg width="0" height="0" className="hero-svg-defs" aria-hidden="true">
+        <defs>
+          <filter id="hero-water-drift" x="-12%" y="-12%" width="124%" height="124%">
+            <feTurbulence
+              ref={turbRef}
+              type="fractalNoise"
+              baseFrequency="0.008 0.022"
+              numOctaves="2"
+              seed="7"
+              result="waterNoise"
+            />
+            <feDisplacementMap
+              ref={dispRef}
+              in="SourceGraphic"
+              in2="waterNoise"
+              scale="0"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
+      <section
+        ref={stageRef}
+        className={`hero-stage ${isTimerHovered ? 'is-timer-hovered' : ''}`}
+        aria-label="Synchronize Season 5"
+      >
+        <div ref={bgPhotoRef} className="hero-bg-photo" aria-hidden="true" />
+        <div className="hero-vignette" aria-hidden="true" />
+        <div className="hero-bottom-fade" aria-hidden="true" />
+        <div className="hero-hover-dimmer" aria-hidden="true" />
+
+        <div className="hero-embers" aria-hidden="true">
+          {EMBERS.map((ember) => (
+            <span
+              key={ember.id}
+              className="hero-ember"
+              style={{
+                left: ember.left,
+                width: ember.size,
+                height: ember.size,
+                animationDelay: ember.delay,
+                animationDuration: ember.duration,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Mobile Top-Left Brand + Top-Right Register Action */}
+        <a
+          href="#hero"
+          className="hero-mobile-brand"
+          onClick={(e) => {
+            e.preventDefault()
+            scrollToTarget('#hero')
+          }}
+        >
+          <BrandMarkX className="mobile-brand-icon" />
+          <span className="mobile-brand-text">
+            <span className="mobile-brand-uni">XIM UNIVERSITY</span>
+            <span className="mobile-brand-dept">SCSE</span>
+          </span>
+        </a>
+
+        <div className="hero-top-action">
+          <button
+            type="button"
+            className="hero-register-btn"
+            onClick={onOpenRegister}
+          >
+            <span className="chamfer-inner">
+              <span>REGISTER</span>
+              <ArrowUpRightIcon className="btn-arrow-icon" />
+            </span>
+          </button>
+        </div>
+
+        {/* Top-Left HUD Status (positioned clear of the Netflix rail) */}
+        <aside className="hero-status-hud" aria-label="System telemetry">
+          <div className="hero-status-inner">
+            <p className="hud-line">&gt; SCSE_ACK... OK</p>
+            <p className="hud-line">&gt; SYNCHRONIZE.S5...</p>
+            <p className="hud-line">
+              &gt; STATUS: <span className="hud-online">ONLINE</span>
+            </p>
+          </div>
+        </aside>
+
+        <div className="hero-center-stage">
+          {/* Center Header Typography */}
+          <div className="hero-title-cluster">
+            <p className="hero-uni-heading">XIM UNIVERSITY</p>
+            <p className="hero-fest-kicker">
+              <span className="kicker-rule" aria-hidden="true" />
+              <span>A SCSE ORIGINAL TECH FEST</span>
+              <span className="kicker-rule" aria-hidden="true" />
+            </p>
+
+            <div className="title-wrapper hero-st-wrap">
+              <div className="st-bar st-bar-top" />
+              <h1 className="st-title">
+                <span className="tall-letter">S</span>
+                <span className="mid-letters">YNCHRONIZ</span>
+                <span className="tall-letter">E</span>
+              </h1>
+              <div className="st-bar st-bar-bottom" />
+            </div>
+
+            <p className="hero-season-tag">SEASON 5</p>
+          </div>
+
+          {/* Central Portal Over Campus Building + Centered Main Logo + Glitch Layers */}
+          <div className="hero-portal-wrap" aria-hidden="true">
+            <div className="portal-glitch-stage">
+              <div className="portal-ground-glow" />
+              <img
+                src="/MAINLOGO.png"
+                alt=""
+                className="portal-main-logo"
+                draggable="false"
+              />
+              <div className="portal-inner-aura" />
+              <img
+                src="/imgs/portal.png"
+                alt=""
+                className="hero-portal-img"
+                draggable="false"
+              />
+              <div className="portal-electric-corona" />
+              <PortalLightning />
+              <img
+                src="/imgs/portal.png"
+                alt=""
+                className="portal-glitch-layer portal-glitch-r"
+                draggable="false"
+              />
+              <img
+                src="/imgs/portal.png"
+                alt=""
+                className="portal-glitch-layer portal-glitch-c"
+                draggable="false"
+              />
+            </div>
+          </div>
+
+          {/* Bottom-Center CTAs & Scroll Cue */}
+          <div className="hero-cta-cluster">
+            <div className="hero-cta-row">
+              <button
+                type="button"
+                className="hero-cta-primary"
+                onClick={() => scrollToTarget('#about')}
+              >
+                <span className="chamfer-inner">
+                  <span>ENTER THE FEST</span>
+                  <ArrowUpRightIcon className="btn-arrow-icon" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="hero-cta-secondary"
+                onClick={() => scrollToTarget('#events')}
+              >
+                <span className="chamfer-inner">
+                  <span>EXPLORE EVENTS</span>
+                </span>
+              </button>
+            </div>
+
+            <a
+              href="#about"
+              className="hero-scroll-cue"
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToTarget('#about')
+              }}
+            >
+              <span>SCROLL TO EXPLORE</span>
+              <DoubleChevronIcon className="scroll-chevron-icon" />
+            </a>
+          </div>
+        </div>
+
+        {/* Ghostly Wireframe Clock Apparition (visible on countdown hover) */}
+        <HeroClockOverlay
+          active={isTimerHovered}
+          showDaysText={isTimerHovered && showClockMessage}
+          daysRemaining={Number(countdown.days)}
+        />
+
+        {/* Floating Volcanic Bricks with Tech Icons */}
+        <div className="hero-bricks-layer">
+          {AMBIENT_SHARDS.map((shard) => (
+            <img
+              key={shard.className}
+              src={shard.src}
+              alt=""
+              aria-hidden="true"
+              className={`ambient-shard ${shard.className}`}
+              draggable="false"
+            />
+          ))}
+
+          {FLOATING_BRICKS.map((brick) => {
+            const { id, title, img, slotClass, side, Icon } = brick
+            const isPulsing = pulsingBrickId === id
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`floating-brick ${slotClass} brick-side-${side} ${isPulsing ? 'is-pulsing' : ''}`}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  if (!rect.width || !rect.height) return
+                  const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+                  const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+                  e.currentTarget.style.setProperty('--rx', `${(-dy * 12).toFixed(2)}deg`)
+                  e.currentTarget.style.setProperty('--ry', `${(dx * 14).toFixed(2)}deg`)
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.setProperty('--rx', '0deg')
+                  e.currentTarget.style.setProperty('--ry', '0deg')
+                }}
+                onClick={() => {
+                  window.clearTimeout(brickPulseTimerRef.current)
+                  setPulsingBrickId(id)
+                  brickPulseTimerRef.current = window.setTimeout(() => {
+                    setPulsingBrickId(null)
+                  }, 480)
+                  onInspectBrick?.(brick)
+                }}
+                aria-label={`Inspect ${title} track`}
+              >
+                <span className="brick-float-inner">
+                  <span className="brick-tilt-plane">
+                    <span className="brick-pulse-ring" aria-hidden="true" />
+                    <img src={img} alt="" className="brick-rock-img" draggable="false" />
+                    <span className="brick-icon-overlay" aria-hidden="true">
+                      <Icon />
+                    </span>
+                  </span>
+                </span>
+                <span className="brick-hover-label" aria-hidden="true">
+                  <span className="brick-hover-label-inner">{title}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Bottom-Left Retro CRT Screen: Larger Glitching Text + On-Screen Player */}
+        {(() => {
+          const activeSignal = crtGlitchText || CRT_SIGNALS[crtSignalIndex]
+          const volumePct = isSongMuted ? 0 : Math.round(songVolume * 100)
+          return (
+            <div className="hero-tv-wrap">
+              <audio
+                ref={tvAudioRef}
+                src={currentSong?.src || undefined}
+                preload="auto"
+                onPlay={() => setIsSongPlaying(true)}
+                onPause={() => setIsSongPlaying(false)}
+                onEnded={handleNextSong}
+              />
+
+              <img src="/imgs/tv.png" alt="Retro CRT terminal" className="hero-tv-img" draggable="false" />
+
+              <div className={`hero-crt-screen ${isCrtGlitching ? 'is-glitching' : ''}`}>
+                <span className="crt-scanlines" aria-hidden="true" />
+                <span className="crt-glitch-streak" aria-hidden="true" />
+
+                <div className="crt-terminal-content">
+                  <button
+                    type="button"
+                    className="crt-copy-trigger"
+                    onClick={() => triggerCrtCycle(true)}
+                    onMouseEnter={() => triggerCrtCycle(true)}
+                    aria-label="Synchronize field terminal — hover elements around the page to uncover hidden signals"
+                  >
+                    <span className="crt-header">{activeSignal.header}</span>
+                    <span className="crt-line">{activeSignal.line1}</span>
+                    <span className="crt-line crt-awaiting">{activeSignal.alert}</span>
+                  </button>
+
+                  {currentSong && (
+                    <div
+                      className="crt-player-zone"
+                      role="region"
+                      aria-label="TV radio MP3 player"
+                      style={{ '--vol-pct': `${volumePct}%` }}
+                    >
+                      <div className="crt-track-status">
+                        <span className={`crt-eq ${isSongPlaying ? 'is-playing' : ''}`} aria-hidden="true">
+                          <span />
+                          <span />
+                          <span />
+                        </span>
+                        <span className="crt-track-name">{currentSong.title}</span>
+                      </div>
+
+                      <div className="crt-player-transport">
+                        <button
+                          type="button"
+                          className="crt-deck-btn"
+                          onClick={handlePrevSong}
+                          title="Previous song"
+                          aria-label="Previous song"
+                        >
+                          <PrevTrackIcon />
+                        </button>
+                        <button
+                          type="button"
+                          className={`crt-deck-btn is-play ${isSongPlaying ? 'is-active' : ''}`}
+                          onClick={handleToggleSongPlay}
+                          title={isSongPlaying ? 'Pause' : 'Play'}
+                          aria-label={isSongPlaying ? `Pause ${currentSong.title}` : `Play ${currentSong.title}`}
+                        >
+                          {isSongPlaying ? <PauseTrackIcon /> : <PlayTrackIcon />}
+                        </button>
+                        <button
+                          type="button"
+                          className="crt-deck-btn"
+                          onClick={handleNextSong}
+                          title="Next random song"
+                          aria-label="Next random song"
+                        >
+                          <NextTrackIcon />
+                        </button>
+                      </div>
+
+                      <div className="crt-player-volume">
+                        <button
+                          type="button"
+                          className="crt-deck-btn is-mute"
+                          onClick={() => setIsSongMuted((m) => !m)}
+                          title={isSongMuted ? 'Unmute' : 'Mute'}
+                          aria-label={isSongMuted ? 'Unmute audio' : 'Mute audio'}
+                        >
+                          {isSongMuted || songVolume === 0 ? <VolumeMuteIcon /> : <VolumeOnIcon />}
+                        </button>
+                        <input
+                          type="range"
+                          min="0"
+                          max="1"
+                          step="0.01"
+                          value={isSongMuted ? 0 : songVolume}
+                          onChange={(e) => {
+                            const nextVal = Number(e.target.value)
+                            setSongVolume(nextVal)
+                            if (nextVal > 0 && isSongMuted) {
+                              setIsSongMuted(false)
+                            }
+                          }}
+                          className="crt-volume-slider"
+                          aria-label="TV player volume"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )
+        })()}
+
+        {/* Bottom-Right Countdown */}
+        <aside className="hero-countdown-wrap" aria-label="Countdown to Synchronize Season 5">
+          <div
+            className={`hero-countdown-box ${isTimerHovered ? 'is-hovered' : ''}`}
+            onMouseEnter={() => setTimerHoverActive(true)}
+            onMouseLeave={() => setTimerHoverActive(false)}
+          >
+            <div className="countdown-inner">
+              <p className="countdown-heading">FEST BEGINS IN</p>
+              <div className="countdown-grid" aria-live="off">
+                <div className="countdown-cell">
+                  <span className="countdown-val">{countdown.days}</span>
+                  <span className="countdown-unit">DAYS</span>
+                </div>
+                <span className="countdown-colon" aria-hidden="true">:</span>
+                <div className="countdown-cell">
+                  <span className="countdown-val">{countdown.hours}</span>
+                  <span className="countdown-unit">HRS</span>
+                </div>
+                <span className="countdown-colon" aria-hidden="true">:</span>
+                <div className="countdown-cell">
+                  <span className="countdown-val">{countdown.minutes}</span>
+                  <span className="countdown-unit">MIN</span>
+                </div>
+                <span className="countdown-colon" aria-hidden="true">:</span>
+                <div className="countdown-cell">
+                  <span className="countdown-val">{countdown.seconds}</span>
+                  <span className="countdown-unit">SEC</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  )
+}
