@@ -1,0 +1,394 @@
+.about-hud-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: radial-gradient(circle at 50% 50%, rgba(12, 4, 8, 0.78) 0%, rgba(2, 2, 6, 0.92) 85%);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 300ms ease,
+    visibility 300ms ease;
+}
+
+.about-hud-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.about-hud-modal {
+  position: relative;
+  width: min(92vw, 980px);
+  padding: clamp(1.15rem, 2.2vw, 1.75rem);
+  background: linear-gradient(180deg, rgba(12, 6, 10, 0.92), rgba(5, 4, 9, 0.96));
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.95),
+    0 0 36px rgba(255, 42, 20, 0.24);
+  clip-path: polygon(
+    26px 0,
+    calc(100% - 26px) 0,
+    100% 26px,
+    100% calc(100% - 26px),
+    calc(100% - 26px) 100%,
+    26px 100%,
+    0 calc(100% - 26px),
+    0 26px
+  );
+  transform: scale(0.94) translateY(14px);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-hud-backdrop.is-open .about-hud-modal {
+  transform: scale(1) translateY(0);
+}
+
+/* Vector Line Frame Overlay */
+.hud-vector-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.hud-vec-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-hud-backdrop.is-open .hud-vec-line {
+  stroke-dashoffset: 0;
+}
+
+.hud-vec-outer {
+  stroke: rgba(255, 68, 44, 0.48);
+  stroke-width: 1.5;
+}
+
+.hud-vec-accent {
+  stroke: #ff3a24;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 8px rgba(255, 48, 24, 0.9));
+  transition-delay: 110ms;
+}
+
+.hud-vec-dim {
+  stroke: rgba(154, 212, 255, 0.52);
+  stroke-width: 1.4;
+  transition-delay: 190ms;
+}
+
+/* Top HUD Header + Cancel X Button */
+.about-hud-header {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(0.7rem, 1.4vh, 1rem);
+  padding-inline: 0.35rem;
+}
+
+.about-hud-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hud-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff2e18;
+  box-shadow: 0 0 10px #ff2e18;
+  animation: hud-dot-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes hud-dot-blink {
+  50% { opacity: 0.35; }
+}
+
+.hud-stream-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #ffffff;
+}
+
+.hud-stream-file {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: rgba(186, 214, 246, 0.72);
+}
+
+.about-hud-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  padding: 0.36rem 0.78rem;
+  border: 1px solid rgba(255, 68, 44, 0.8);
+  background: rgba(34, 8, 12, 0.92);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.about-hud-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.about-hud-close:hover {
+  background: #e50914;
+  box-shadow: 0 0 16px rgba(229, 9, 20, 0.85);
+  transform: translateY(-1px);
+}
+
+.about-hud-close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Netflix-Style Video Player
+   ========================================================================== */
+.nf-player-frame {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+  overflow: hidden;
+  border: 1px solid rgba(255, 58, 34, 0.32);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.nf-video-el {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.nf-top-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.1rem 2rem;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, transparent 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.nf-player-frame:hover .nf-top-overlay {
+  opacity: 1;
+}
+
+.nf-series-mark {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: #e50914;
+  text-shadow: 0 0 10px rgba(229, 9, 20, 0.75);
+}
+
+.nf-series-tag {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgba(240, 244, 252, 0.88);
+}
+
+.nf-center-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  background: rgba(229, 9, 20, 0.9);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+  cursor: pointer;
+  box-shadow: 0 0 32px rgba(229, 9, 20, 0.8);
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.nf-center-play svg {
+  width: 30px;
+  height: 30px;
+}
+
+.nf-center-play:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: #f40612;
+}
+
+.nf-controls-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2.2rem 1rem 0.85rem;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 58%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  opacity: 0.92;
+  transition: opacity 220ms ease;
+}
+
+.nf-progress-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.26);
+  cursor: pointer;
+  transition: height 150ms ease;
+}
+
+.nf-progress-track:hover {
+  height: 8px;
+}
+
+.nf-progress-fill {
+  position: relative;
+  height: 100%;
+  background: #e50914;
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.85);
+}
+
+.nf-progress-thumb {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ff261b;
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.95);
+  transform: translateY(-50%) scale(0);
+  transition: transform 150ms ease;
+}
+
+.nf-progress-track:hover .nf-progress-thumb {
+  transform: translateY(-50%) scale(1);
+}
+
+.nf-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.nf-controls-left,
+.nf-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nf-ctrl-btn {
+  border: 0;
+  padding: 0.2rem;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.nf-ctrl-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nf-ctrl-btn:hover {
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+.nf-ctrl-btn.is-muted-alert {
+  color: #ff4c36;
+  filter: drop-shadow(0 0 8px rgba(255, 58, 34, 0.85));
+}
+
+.nf-time-readout {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: rgba(235, 240, 248, 0.85);
+  font-variant-numeric: tabular-nums;
+}
+
+.nf-title-pill {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+@media (max-width: 640px) {
+  .about-hud-modal {
+    width: 96vw;
+    padding: 0.85rem;
+  }
+
+  .hud-stream-file,
+  .nf-title-pill {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-hud-backdrop,
+  .about-hud-modal,
+  .hud-vec-line,
+  .hud-live-dot {
+    transition: none !important;
+    animation: none !important;
+  }
+}
