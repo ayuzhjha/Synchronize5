@@ -3,6 +3,9 @@
 
 let sharedAudioCtx = null
 let unlockBound = false
+let sfxMasterGain = null
+let otherAudioMuted = false
+const otherAudioElements = new Set()
 
 let glitchForwardBuffer = null
 let glitchReverseBuffer = null
@@ -41,9 +44,43 @@ export function ensureAudioContext() {
     const AudioCtx = getAudioContextClass()
     if (!AudioCtx) return null
     sharedAudioCtx = new AudioCtx()
+    sfxMasterGain = null
   }
 
   return sharedAudioCtx
+}
+
+function getSfxDestination(ctx) {
+  if (!ctx) return null
+  if (!sfxMasterGain || sfxMasterGain.context !== ctx) {
+    sfxMasterGain = ctx.createGain()
+    sfxMasterGain.gain.setValueAtTime(otherAudioMuted ? 0 : 1, ctx.currentTime)
+    sfxMasterGain.connect(ctx.destination)
+  }
+  return sfxMasterGain
+}
+
+/**
+ * Mutes or unmutes all non-clock hero audio (intro, TV glitch SFX, rock/smallglitch SFX).
+ */
+export function setOtherAudioMuted(muted) {
+  const nextMuted = Boolean(muted)
+  if (otherAudioMuted === nextMuted) return
+  otherAudioMuted = nextMuted
+
+  if (sharedAudioCtx && sfxMasterGain) {
+    const now = sharedAudioCtx.currentTime
+    sfxMasterGain.gain.cancelScheduledValues(now)
+    sfxMasterGain.gain.setTargetAtTime(nextMuted ? 0 : 1, now, 0.025)
+  }
+
+  for (const el of otherAudioElements) {
+    try {
+      el.muted = nextMuted
+    } catch {
+      // Ignore detached elements
+    }
+  }
 }
 
 function createReversedBuffer(ctx, sourceBuffer) {
@@ -101,11 +138,14 @@ export function playHeroIntroAudio({ volume = 0.9, onEnded } = {}) {
   const audio = new Audio('/introaudio.mp3')
   audio.preload = 'auto'
   audio.volume = volume
+  audio.muted = otherAudioMuted
+  otherAudioElements.add(audio)
 
   let cancelled = false
   let gestureListenerBound = false
 
   const handleEnded = () => {
+    otherAudioElements.delete(audio)
     if (cancelled) return
     onEnded?.()
   }
@@ -142,6 +182,7 @@ export function playHeroIntroAudio({ volume = 0.9, onEnded } = {}) {
 
   return () => {
     cancelled = true
+    otherAudioElements.delete(audio)
     audio.removeEventListener('ended', handleEnded)
     removeGestureListeners()
     audio.pause()
@@ -218,7 +259,7 @@ export function createScrollGlitchController() {
     gain.gain.linearRampToValueAtTime(0.85, now + 0.012)
 
     source.connect(gain)
-    gain.connect(ctx.destination)
+    gain.connect(getSfxDestination(ctx) || ctx.destination)
 
     source.onended = () => {
       if (activeSource === source) {
@@ -451,80 +492,113 @@ export function createClockAudioController({ targetVolume = 0.85 } = {}) {
   return { start, stop, dispose }
 }
 
-let smallGlitchBuffer = null
-let smallGlitchLoadPromise = null
+function createOneShotSfx(src) {
+  let buffer = null
+  let loadPromise = null
 
-export function preloadSmallGlitchAudio() {
-  const ctx = ensureAudioContext()
-  if (!ctx || smallGlitchBuffer) return Promise.resolve()
+  const preload = () => {
+    const ctx = ensureAudioContext()
+    if (!ctx || buffer) return Promise.resolve()
 
-  if (!smallGlitchLoadPromise) {
-    smallGlitchLoadPromise = fetch('/smallglitch.wav')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.arrayBuffer()
-      })
-      .then((bytes) => ctx.decodeAudioData(bytes))
-      .then((decoded) => {
-        smallGlitchBuffer = decoded
-      })
-      .catch(() => {
-        smallGlitchLoadPromise = null
-      })
+    if (!loadPromise) {
+      loadPromise = fetch(src)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`)
+          return res.arrayBuffer()
+        })
+        .then((bytes) => ctx.decodeAudioData(bytes))
+        .then((decoded) => {
+          buffer = decoded
+        })
+        .catch(() => {
+          loadPromise = null
+        })
+    }
+
+    return loadPromise
   }
 
-  return smallGlitchLoadPromise
+  const play = ({ volume = 0.75, offset = 0, duration } = {}) => {
+    if (typeof window === 'undefined') return () => {}
+
+    const ctx = ensureAudioContext()
+    if (ctx && buffer) {
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {})
+      }
+      const source = ctx.createBufferSource()
+      source.buffer = buffer
+      const gain = ctx.createGain()
+      const now = ctx.currentTime
+      const clampedOffset = Math.min(offset, Math.max(0, buffer.duration - 0.1))
+      const maxRemaining = Math.max(0.1, buffer.duration - clampedOffset)
+      const playDur = duration ? Math.min(duration, maxRemaining) : maxRemaining
+
+      gain.gain.setValueAtTime(volume, now)
+      if (duration) {
+        gain.gain.linearRampToValueAtTime(0.001, now + playDur)
+      }
+      source.connect(gain)
+      gain.connect(getSfxDestination(ctx) || ctx.destination)
+      source.start(0, clampedOffset, playDur)
+      return () => {
+        try {
+          source.stop()
+        } catch {
+          // Ignore already stopped source
+        }
+      }
+    }
+
+    const audio = new Audio(src)
+    audio.volume = volume
+    audio.muted = otherAudioMuted
+    otherAudioElements.add(audio)
+    const cleanupAudio = () => {
+      otherAudioElements.delete(audio)
+    }
+    audio.addEventListener('ended', cleanupAudio, { once: true })
+    const startPlayback = () => {
+      if (offset > 0) {
+        try {
+          audio.currentTime = offset
+        } catch {
+          // Ignore unseekable fallback
+        }
+      }
+      audio.play().catch(() => {})
+    }
+    if (audio.readyState >= 1) {
+      startPlayback()
+    } else {
+      audio.addEventListener('loadedmetadata', startPlayback, { once: true })
+    }
+    return () => {
+      otherAudioElements.delete(audio)
+      audio.removeEventListener('ended', cleanupAudio)
+      audio.removeEventListener('loadedmetadata', startPlayback)
+      audio.pause()
+    }
+  }
+
+  return { preload, play }
 }
+
+const smallGlitchSfx = createOneShotSfx('/smallglitch.wav')
+const rockHoverSfx = createOneShotSfx('/rock.mp3')
+
+export const preloadSmallGlitchAudio = smallGlitchSfx.preload
 
 /**
  * Plays /smallglitch.wav starting right at the audible crackle onset (0.68s)
  * synced to the left-stand glitch morph.
  */
 export function playSmallGlitchAudio({ volume = 0.8, offset = 0.68, duration = 0.85 } = {}) {
-  if (typeof window === 'undefined') return () => {}
+  return smallGlitchSfx.play({ volume, offset, duration })
+}
 
-  const ctx = ensureAudioContext()
-  if (ctx && smallGlitchBuffer) {
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {})
-    }
-    const source = ctx.createBufferSource()
-    source.buffer = smallGlitchBuffer
-    const gain = ctx.createGain()
-    const now = ctx.currentTime
-    gain.gain.setValueAtTime(volume, now)
-    gain.gain.linearRampToValueAtTime(0.001, now + duration)
-    source.connect(gain)
-    gain.connect(ctx.destination)
-    const clampedOffset = Math.min(offset, Math.max(0, smallGlitchBuffer.duration - 0.1))
-    const playDur = Math.min(duration, Math.max(0.1, smallGlitchBuffer.duration - clampedOffset))
-    source.start(0, clampedOffset, playDur)
-    return () => {
-      try {
-        source.stop()
-      } catch {
-        // Ignore already stopped source
-      }
-    }
-  }
+export const preloadRockAudio = rockHoverSfx.preload
 
-  const audio = new Audio('/smallglitch.wav')
-  audio.volume = volume
-  const startPlayback = () => {
-    try {
-      audio.currentTime = offset
-    } catch {
-      // Ignore unseekable fallback
-    }
-    audio.play().catch(() => {})
-  }
-  if (audio.readyState >= 1) {
-    startPlayback()
-  } else {
-    audio.addEventListener('loadedmetadata', startPlayback, { once: true })
-  }
-  return () => {
-    audio.removeEventListener('loadedmetadata', startPlayback)
-    audio.pause()
-  }
+export function playRockAudio({ volume = 0.65 } = {}) {
+  return rockHoverSfx.play({ volume })
 }

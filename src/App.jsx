@@ -13,6 +13,7 @@ function App() {
       !window.location.search.includes('skip')
     )
   })
+  const [mainMounted, setMainMounted] = useState(() => !loading)
 
   return (
     <div className="app-container">
@@ -20,11 +21,16 @@ function App() {
         <LoadingScreen
           text="XIM"
           duration={4200}
+          onFadeStart={() => setMainMounted(true)}
           onComplete={() => setLoading(false)}
         />
       )}
 
-      {isAdminPage ? <AdminPage /> : <MainPage heroReady={!loading} />}
+      {isAdminPage ? (
+        <AdminPage />
+      ) : (
+        mainMounted && <MainPage heroReady={!loading} />
+      )}
     </div>
   )
 }

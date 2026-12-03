@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { memo, useEffect, useState, useRef, useCallback } from 'react'
 import './LoadingScreen.css'
 
 const FUR_COUNT = 31
@@ -7,7 +7,7 @@ const LAMP_COUNT = 28
 const furIndices = Array.from({ length: FUR_COUNT }, (_, i) => FUR_COUNT - i)
 const lampIndices = Array.from({ length: LAMP_COUNT }, (_, i) => i + 1)
 
-function EffectBrush() {
+const EffectBrush = memo(function EffectBrush() {
   return (
     <div className="effect-brush">
       {furIndices.map((n) => (
@@ -15,9 +15,9 @@ function EffectBrush() {
       ))}
     </div>
   )
-}
+})
 
-function EffectLumieres() {
+const EffectLumieres = memo(function EffectLumieres() {
   return (
     <div className="effect-lumieres">
       {lampIndices.map((n) => (
@@ -25,9 +25,9 @@ function EffectLumieres() {
       ))}
     </div>
   )
-}
+})
 
-function LetterIntro({ letter }) {
+const LetterIntro = memo(function LetterIntro({ letter }) {
   return (
     <netflixintro letter={letter}>
       <div className="helper-1">
@@ -45,12 +45,13 @@ function LetterIntro({ letter }) {
       </div>
     </netflixintro>
   )
-}
+})
 
 export default function LoadingScreen({
   text = 'XIM',
   letter,
   duration = 4200,
+  onFadeStart,
   onComplete,
 }) {
   const [started, setStarted] = useState(false)
@@ -113,11 +114,18 @@ export default function LoadingScreen({
     }
   }, [getAudio, startIntro])
 
+  const onFadeStartRef = useRef(onFadeStart)
+
+  useEffect(() => {
+    onFadeStartRef.current = onFadeStart
+  }, [onFadeStart])
+
   // Countdown duration starts only once audio & animation actually start
   useEffect(() => {
     if (!started) return
 
     const timer = setTimeout(() => {
+      onFadeStartRef.current?.()
       setFading(true)
     }, duration)
 

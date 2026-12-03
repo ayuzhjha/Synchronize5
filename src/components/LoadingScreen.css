@@ -18,6 +18,8 @@ body {
   background-color: #000000;
   overflow: hidden;
   z-index: 9999;
+  contain: layout style;
+  will-change: opacity;
   transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
 }
 
@@ -32,6 +34,9 @@ body {
   width: 300px;
   height: 300px;
   overflow: hidden;
+  contain: layout style paint;
+  will-change: transform;
+  backface-visibility: hidden;
   animation-name: zoom-in;
   animation-delay: 0.5s;
   animation-duration: 3.5s;
@@ -61,14 +66,9 @@ body {
 #container netflixintro[letter=N] .helper-1 {
   width: 19.5%;
   height: 100%;
-  background-color: rgba(228, 9, 19, 0.5);
   left: 22.4%;
   top: 0;
   transform: rotate(180deg);
-  animation-name: fading-lumieres-box;
-  animation-duration: 2s;
-  animation-delay: 0.6s;
-  animation-fill-mode: forwards;
 }
 #container netflixintro[letter=N] .helper-1 .effect-brush {
   animation-name: brush-moving;
@@ -115,14 +115,9 @@ body {
 #container netflixintro[letter=E] .helper-1 {
   width: 19.5%;
   height: 100%;
-  background-color: rgba(228, 9, 19, 0.5);
   left: 22%;
   top: 0;
   transform: rotate(180deg);
-  animation-name: fading-lumieres-box;
-  animation-duration: 2s;
-  animation-delay: 0.6s;
-  animation-fill-mode: forwards;
 }
 #container netflixintro[letter=E] .helper-1 .effect-brush {
   animation-name: brush-moving;
@@ -188,14 +183,9 @@ body {
 #container netflixintro[letter=T] .helper-1 {
   width: 19.5%;
   height: 100%;
-  background-color: rgba(228, 9, 19, 0.5);
   left: 38%;
   top: 0;
   transform: rotate(180deg);
-  animation-name: fading-lumieres-box;
-  animation-duration: 2s;
-  animation-delay: 0.6s;
-  animation-fill-mode: forwards;
 }
 #container netflixintro[letter=T] .helper-1 .effect-brush {
   animation-name: brush-moving;
@@ -227,14 +217,9 @@ body {
 #container netflixintro[letter=F] .helper-1 {
   width: 19.5%;
   height: 100%;
-  background-color: rgba(228, 9, 19, 0.5);
   left: 22%;
   top: 0;
   transform: rotate(180deg);
-  animation-name: fading-lumieres-box;
-  animation-duration: 2s;
-  animation-delay: 0.6s;
-  animation-fill-mode: forwards;
 }
 #container netflixintro[letter=F] .helper-1 .effect-brush {
   animation-name: brush-moving;
@@ -285,14 +270,9 @@ body {
 #container netflixintro[letter=L] .helper-1 {
   width: 19.5%;
   height: 100%;
-  background-color: rgba(228, 9, 19, 0.5);
   left: 22%;
   top: 0;
   transform: rotate(180deg);
-  animation-name: fading-lumieres-box;
-  animation-duration: 2s;
-  animation-delay: 0.6s;
-  animation-fill-mode: forwards;
 }
 #container netflixintro[letter=L] .helper-1 .effect-brush {
   animation-name: brush-moving;
@@ -324,14 +304,9 @@ body {
 #container netflixintro[letter=I] .helper-1 {
   width: 19.5%;
   height: 100%;
-  background-color: rgba(228, 9, 19, 0.5);
   left: 38%;
   top: 0;
   transform: rotate(180deg);
-  animation-name: fading-lumieres-box;
-  animation-duration: 2s;
-  animation-delay: 0.6s;
-  animation-fill-mode: forwards;
 }
 #container netflixintro[letter=I] .helper-1 .effect-brush {
   animation-name: brush-moving;
@@ -352,10 +327,6 @@ body {
   left: 40.5%;
   top: -25%;
   transform: rotate(-19.5deg);
-  animation-name: fading-lumieres-box;
-  animation-duration: 2s;
-  animation-delay: 0.6s;
-  animation-fill-mode: forwards;
 }
 #container netflixintro[letter=X] .helper-1 .effect-brush {
   animation-name: brush-moving;
@@ -387,14 +358,9 @@ body {
 #container netflixintro[letter=M] .helper-1 {
   width: 17%;
   height: 100%;
-  background-color: rgba(228, 9, 19, 0.5);
   left: 12%;
   top: 0;
   transform: rotate(180deg);
-  animation-name: fading-lumieres-box;
-  animation-duration: 2s;
-  animation-delay: 0.6s;
-  animation-fill-mode: forwards;
 }
 #container netflixintro[letter=M] .helper-1 .effect-brush {
   animation-name: brush-moving;
@@ -457,6 +423,9 @@ body {
   align-items: center;
   gap: 0px;
   transform-origin: center center;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
   animation-name: zoom-in;
   animation-delay: 0.5s;
   animation-duration: 3.5s;
@@ -467,6 +436,16 @@ body {
   width: clamp(140px, 20vw, 260px) !important;
   height: clamp(140px, 20vw, 260px) !important;
   animation: none !important;
+  will-change: auto;
+}
+#container netflixintro .helper-1::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(228, 9, 19, 0.5);
+  pointer-events: none;
+  will-change: opacity;
+  animation: fading-lumieres-box 2s 0.6s forwards;
 }
 #container netflixintro [class*=helper-] {
   position: absolute;
@@ -477,6 +456,8 @@ body {
   height: 300%;
   top: 0;
   overflow: hidden;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 #container netflixintro [class*=helper-] .effect-brush::before {
   display: block;
@@ -653,6 +634,8 @@ body {
   width: 100%;
   height: 100%;
   opacity: 0;
+  contain: layout style;
+  will-change: opacity;
   animation-name: showing-lumieres;
   animation-duration: 2s;
   animation-delay: 1.6s;
@@ -662,7 +645,6 @@ body {
   position: absolute;
   display: block;
   height: 100%;
-  box-shadow: 0px 0px 10px 0px rgba(228, 9, 19, 0.75);
   background: var(--color);
 }
 #container netflixintro [class*=helper-] .effect-lumieres [class*=lamp-]::before {
@@ -672,7 +654,6 @@ body {
   width: 100%;
   height: 100%;
   background: var(--color);
-  box-shadow: 0px 0px 10px 0px rgba(228, 9, 19, 0.75);
 }
 #container netflixintro [class*=helper-] .effect-lumieres .lamp-1 {
   --color: #ff0100;
@@ -1088,10 +1069,10 @@ body {
 }
 @keyframes fading-lumieres-box {
   0% {
-    background-color: rgba(228, 9, 19, 0.5);
+    opacity: 1;
   }
   100% {
-    background-color: rgba(228, 9, 19, 0);
+    opacity: 0;
   }
 }
 

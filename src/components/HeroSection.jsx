@@ -23,6 +23,9 @@ import {
   createClockAudioController,
   createScrollGlitchController,
   playHeroIntroAudio,
+  playRockAudio,
+  preloadRockAudio,
+  setOtherAudioMuted,
 } from '../utils/heroAudio'
 import './HeroSection.css'
 
@@ -228,6 +231,7 @@ export default function HeroSection({
   const autoPlayNextSrcRef = useRef(false)
   const manualSongOverrideRef = useRef(false)
   const heroScrolledOutRef = useRef(false)
+  const stopRockAudioRef = useRef(null)
 
   const currentTrackIndex = songQueue.history[songQueue.cursor] ?? 0
   const currentSong = SONGS_LIST[currentTrackIndex] || null
@@ -274,6 +278,7 @@ export default function HeroSection({
   }, [])
 
   useEffect(() => {
+    preloadRockAudio()
     const crtTimers = crtTimersRef.current
     const tvAudio = tvAudioRef.current
     const autoCycle = window.setInterval(() => {
@@ -285,6 +290,7 @@ export default function HeroSection({
       window.clearInterval(crtTimers.scrambleInterval)
       window.clearTimeout(crtTimers.settleTimer)
       window.clearTimeout(brickPulseTimerRef.current)
+      stopRockAudioRef.current?.()
       tvAudio?.pause()
     }
   }, [triggerCrtCycle])
@@ -293,8 +299,8 @@ export default function HeroSection({
     const audio = tvAudioRef.current
     if (!audio) return
     audio.volume = effectiveSongVolume
-    audio.muted = isSongMuted
-  }, [effectiveSongVolume, isSongMuted])
+    audio.muted = isSongMuted || isTimerHovered
+  }, [effectiveSongVolume, isSongMuted, isTimerHovered])
 
   useEffect(() => {
     const audio = tvAudioRef.current
@@ -436,12 +442,14 @@ export default function HeroSection({
       window.clearTimeout(clockMessageTimerRef.current)
       clockMessageTimerRef.current = 0
       onTimerHoverChangeRef.current?.(false)
+      setOtherAudioMuted(false)
       controller.dispose()
       clockAudioRef.current = null
     }
   }, [setTimerHoverActive])
 
   useEffect(() => {
+    setOtherAudioMuted(isTimerHovered)
     const controller = clockAudioRef.current
     if (!controller) return
     if (isTimerHovered) {
@@ -814,6 +822,10 @@ export default function HeroSection({
                 key={id}
                 type="button"
                 className={`floating-brick ${slotClass} brick-side-${side} ${isPulsing ? 'is-pulsing' : ''}`}
+                onMouseEnter={() => {
+                  stopRockAudioRef.current?.()
+                  stopRockAudioRef.current = playRockAudio({ volume: 0.65 })
+                }}
                 onMouseMove={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect()
                   if (!rect.width || !rect.height) return

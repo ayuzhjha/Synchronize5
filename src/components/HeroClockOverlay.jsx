@@ -416,7 +416,7 @@ export default function HeroClockOverlay({
       <div className="hero-clock-remaining" aria-hidden="true">
         <span className="clock-remaining-rule" />
         <p className="clock-remaining-text">
-          {daysRemaining} {dayLabel} REMAINING
+          {/* {daysRemaining}  */} Bhot Zyada {dayLabel} REMAINING
         </p>
         <span className="clock-remaining-rule" />
       </div>
