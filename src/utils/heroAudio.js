@@ -6,10 +6,7 @@ let unlockBound = false
 let sfxMasterGain = null
 let otherAudioMuted = false
 const otherAudioElements = new Set()
-
-let glitchForwardBuffer = null
-let glitchReverseBuffer = null
-let glitchLoadPromise = null
+const unlockPreloaders = new Set()
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))
@@ -28,7 +25,9 @@ function bindGlobalUnlock() {
     if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
       sharedAudioCtx.resume().catch(() => {})
     }
-    preloadScrollGlitchAudio()
+    for (const preloadFn of unlockPreloaders) {
+      preloadFn()
+    }
   }
 
   window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
@@ -101,30 +100,184 @@ function createReversedBuffer(ctx, sourceBuffer) {
   return reversed
 }
 
-export function preloadScrollGlitchAudio() {
-  const ctx = ensureAudioContext()
-  if (!ctx || (glitchForwardBuffer && glitchReverseBuffer)) {
-    return Promise.resolve()
+function createScrollBufferPair(src) {
+  let forwardBuffer = null
+  let reverseBuffer = null
+  let loadPromise = null
+
+  const preload = () => {
+    const ctx = ensureAudioContext()
+    if (!ctx || (forwardBuffer && reverseBuffer)) {
+      return Promise.resolve()
+    }
+
+    if (!loadPromise) {
+      loadPromise = fetch(src)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`)
+          return res.arrayBuffer()
+        })
+        .then((bytes) => ctx.decodeAudioData(bytes))
+        .then((decoded) => {
+          forwardBuffer = decoded
+          reverseBuffer = createReversedBuffer(ctx, decoded)
+        })
+        .catch((err) => {
+          console.warn(`Scroll audio load error (${src}):`, err)
+          loadPromise = null
+        })
+    }
+
+    return loadPromise
   }
 
-  if (!glitchLoadPromise) {
-    glitchLoadPromise = fetch('/scrollglitch.mp3')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.arrayBuffer()
-      })
-      .then((bytes) => ctx.decodeAudioData(bytes))
-      .then((decoded) => {
-        glitchForwardBuffer = decoded
-        glitchReverseBuffer = createReversedBuffer(ctx, decoded)
-      })
-      .catch((err) => {
-        console.warn('Scroll glitch audio load error:', err)
-        glitchLoadPromise = null
-      })
+  unlockPreloaders.add(preload)
+
+  return {
+    preload,
+    getBuffers: () => ({ forwardBuffer, reverseBuffer }),
+  }
+}
+
+const scrollGlitchBuffers = createScrollBufferPair('/scrollglitch.mp3')
+const scrollRocksBuffers = createScrollBufferPair('/rocksinout.mp3')
+
+export const preloadScrollGlitchAudio = scrollGlitchBuffers.preload
+export const preloadScrollRocksAudio = scrollRocksBuffers.preload
+
+const ACTIVE_TABS_KEY = 'sync5_active_tabs_v1'
+const INTRO_PLAYED_KEY = 'sync5_intro_audio_played_v1'
+const SESSION_TAB_ID_KEY = 'sync5_tab_id_v1'
+const SESSION_INTRO_PLAYED_KEY = 'sync5_intro_played_session_v1'
+const TAB_TTL_MS = 4500
+
+let trackerInitialized = false
+let currentTabId = null
+let inMemoryIntroPlayed = false
+
+function readActiveTabs() {
+  try {
+    const raw = window.localStorage.getItem(ACTIVE_TABS_KEY)
+    const parsed = raw ? JSON.parse(raw) : {}
+    if (!parsed || typeof parsed !== 'object') return {}
+    const now = Date.now()
+    const live = {}
+    for (const [id, ts] of Object.entries(parsed)) {
+      if (typeof ts === 'number' && now - ts <= TAB_TTL_MS) {
+        live[id] = ts
+      }
+    }
+    return live
+  } catch {
+    return {}
+  }
+}
+
+function writeActiveTabs(tabs) {
+  try {
+    if (Object.keys(tabs).length === 0) {
+      window.localStorage.removeItem(ACTIVE_TABS_KEY)
+    } else {
+      window.localStorage.setItem(ACTIVE_TABS_KEY, JSON.stringify(tabs))
+    }
+  } catch {
+    // Ignore storage quota/privacy errors
+  }
+}
+
+function getOrCreateTabId() {
+  if (currentTabId) return currentTabId
+  try {
+    let id = window.sessionStorage.getItem(SESSION_TAB_ID_KEY)
+    if (!id) {
+      id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`
+      window.sessionStorage.setItem(SESSION_TAB_ID_KEY, id)
+    }
+    currentTabId = id
+    return id
+  } catch {
+    currentTabId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`
+    return currentTabId
+  }
+}
+
+/**
+ * Registers this tab as active across the site and resets the intro-played flag
+ * only when all tabs of the website were previously closed.
+ */
+export function initIntroSessionTracker() {
+  if (typeof window === 'undefined' || trackerInitialized) return
+  trackerInitialized = true
+
+  const tabId = getOrCreateTabId()
+  const liveTabs = readActiveTabs()
+  const hasOtherLiveTabs = Object.keys(liveTabs).some((id) => id !== tabId)
+  let playedInTab = false
+  try {
+    playedInTab = window.sessionStorage.getItem(SESSION_INTRO_PLAYED_KEY) === '1'
+  } catch {
+    playedInTab = false
   }
 
-  return glitchLoadPromise
+  if (playedInTab) {
+    inMemoryIntroPlayed = true
+  } else if (!hasOtherLiveTabs) {
+    try {
+      window.localStorage.removeItem(INTRO_PLAYED_KEY)
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const touchTab = () => {
+    const nextTabs = readActiveTabs()
+    nextTabs[tabId] = Date.now()
+    writeActiveTabs(nextTabs)
+  }
+
+  const removeTab = () => {
+    const nextTabs = readActiveTabs()
+    delete nextTabs[tabId]
+    writeActiveTabs(nextTabs)
+  }
+
+  touchTab()
+  window.setInterval(touchTab, 1500)
+  window.addEventListener('visibilitychange', touchTab)
+  window.addEventListener('focus', touchTab)
+  window.addEventListener('pageshow', touchTab)
+  window.addEventListener('pagehide', removeTab)
+  window.addEventListener('beforeunload', removeTab)
+}
+
+export function shouldPlayHeroIntro() {
+  if (typeof window === 'undefined') return false
+  initIntroSessionTracker()
+  if (inMemoryIntroPlayed) return false
+
+  try {
+    if (window.sessionStorage.getItem(SESSION_INTRO_PLAYED_KEY) === '1') {
+      inMemoryIntroPlayed = true
+      return false
+    }
+    if (window.localStorage.getItem(INTRO_PLAYED_KEY) === '1') {
+      return false
+    }
+  } catch {
+    return !inMemoryIntroPlayed
+  }
+  return true
+}
+
+export function markHeroIntroPlayed() {
+  inMemoryIntroPlayed = true
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage.setItem(SESSION_INTRO_PLAYED_KEY, '1')
+    window.localStorage.setItem(INTRO_PLAYED_KEY, '1')
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 /**
@@ -132,7 +285,7 @@ export function preloadScrollGlitchAudio() {
  * If browser autoplay blocks playback (e.g. ?skip without prior interaction),
  * waits for the first user gesture unless cancelled.
  */
-export function playHeroIntroAudio({ volume = 0.9, onEnded } = {}) {
+export function playHeroIntroAudio({ volume = 0.9, onPlay, onEnded } = {}) {
   if (typeof window === 'undefined') return () => {}
 
   const audio = new Audio('/introaudio.mp3')
@@ -169,16 +322,23 @@ export function playHeroIntroAudio({ volume = 0.9, onEnded } = {}) {
       .play()
       .then(() => {
         removeGestureListeners()
+        if (!cancelled) onPlay?.()
       })
       .catch(() => {})
   }
 
-  audio.play().catch(() => {
-    if (cancelled) return
-    gestureListenerBound = true
-    window.addEventListener('pointerdown', retryOnGesture, { capture: true, passive: true })
-    window.addEventListener('keydown', retryOnGesture, { capture: true, passive: true })
-  })
+  audio
+    .play()
+    .then(() => {
+      if (cancelled) return
+      onPlay?.()
+    })
+    .catch(() => {
+      if (cancelled) return
+      gestureListenerBound = true
+      window.addEventListener('pointerdown', retryOnGesture, { capture: true, passive: true })
+      window.addEventListener('keydown', retryOnGesture, { capture: true, passive: true })
+    })
 
   return () => {
     cancelled = true
@@ -191,11 +351,11 @@ export function playHeroIntroAudio({ volume = 0.9, onEnded } = {}) {
 }
 
 /**
- * Creates a bidirectional Web Audio controller synced to the hero portal glitch progress [0..1].
+ * Creates a bidirectional Web Audio controller synced to a normalized [0..1] scroll progress.
  * Plays forward when scrolling forward, reverses when scrolling backward, and stops cleanly on idle.
  */
-export function createScrollGlitchController() {
-  preloadScrollGlitchAudio()
+function createScrollSyncedAudioController(bufferPair, { maxGain = 0.85 } = {}) {
+  bufferPair.preload()
 
   let activeSource = null
   let activeGain = null
@@ -237,14 +397,15 @@ export function createScrollGlitchController() {
   const startVoice = (dir, normalizedPos, rate) => {
     const ctx = ensureAudioContext()
     if (!ctx || ctx.state !== 'running') return
-    if (!glitchForwardBuffer || !glitchReverseBuffer) return
+    const { forwardBuffer, reverseBuffer } = bufferPair.getBuffers()
+    if (!forwardBuffer || !reverseBuffer) return
 
     stopVoice()
 
-    const duration = glitchForwardBuffer.duration
+    const duration = forwardBuffer.duration
     if (!duration || duration <= 0) return
 
-    const buffer = dir === 1 ? glitchForwardBuffer : glitchReverseBuffer
+    const buffer = dir === 1 ? forwardBuffer : reverseBuffer
     const clampedPos = clamp(normalizedPos, 0, 0.992)
     const offsetSec =
       dir === 1 ? clampedPos * duration : clamp(1 - normalizedPos, 0, 0.992) * duration
@@ -256,7 +417,7 @@ export function createScrollGlitchController() {
     const gain = ctx.createGain()
     const now = ctx.currentTime
     gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.linearRampToValueAtTime(0.85, now + 0.012)
+    gain.gain.linearRampToValueAtTime(maxGain, now + 0.012)
 
     source.connect(gain)
     gain.connect(getSfxDestination(ctx) || ctx.destination)
@@ -287,11 +448,12 @@ export function createScrollGlitchController() {
 
   const update = (gp, nowMs, isSettled = false) => {
     const ctx = ensureAudioContext()
+    const { forwardBuffer, reverseBuffer } = bufferPair.getBuffers()
 
-    if (activeDir !== 0 && activeSource && ctx && glitchForwardBuffer) {
+    if (activeDir !== 0 && activeSource && ctx && forwardBuffer) {
       const dtAudio = Math.max(0, ctx.currentTime - lastCtxTime)
       lastAudioPos = clamp(
-        lastAudioPos + activeDir * ((dtAudio * voiceRate) / glitchForwardBuffer.duration),
+        lastAudioPos + activeDir * ((dtAudio * voiceRate) / forwardBuffer.duration),
         0,
         1
       )
@@ -331,7 +493,7 @@ export function createScrollGlitchController() {
       return
     }
 
-    if (!ctx || !glitchForwardBuffer || !glitchReverseBuffer) {
+    if (!ctx || !forwardBuffer || !reverseBuffer) {
       lastAudioPos = gp
       return
     }
@@ -347,7 +509,7 @@ export function createScrollGlitchController() {
       return
     }
 
-    const duration = glitchForwardBuffer.duration
+    const duration = forwardBuffer.duration
     const velRate = (Math.abs(dgp) / dtSec) * duration
     const posError = desiredDir === 1 ? gp - lastAudioPos : lastAudioPos - gp
     const targetRate = clamp(velRate + posError * 4.5, 0.25, 1.85)
@@ -367,6 +529,20 @@ export function createScrollGlitchController() {
   }
 
   return { update, stop: stopVoice, dispose }
+}
+
+/**
+ * Bidirectional Web Audio controller synced to the hero portal glitch progress [0..1].
+ */
+export function createScrollGlitchController() {
+  return createScrollSyncedAudioController(scrollGlitchBuffers, { maxGain: 0.85 })
+}
+
+/**
+ * Bidirectional Web Audio controller synced to the hero rocks coming in/out [0..1].
+ */
+export function createScrollRocksAudioController() {
+  return createScrollSyncedAudioController(scrollRocksBuffers, { maxGain: 0.8 })
 }
 
 /**
@@ -586,6 +762,9 @@ function createOneShotSfx(src) {
 
 const smallGlitchSfx = createOneShotSfx('/smallglitch.wav')
 const rockHoverSfx = createOneShotSfx('/rock.mp3')
+const portalJumpSfx = createOneShotSfx('/portaljump.mp3')
+
+unlockPreloaders.add(portalJumpSfx.preload)
 
 export const preloadSmallGlitchAudio = smallGlitchSfx.preload
 
@@ -601,4 +780,156 @@ export const preloadRockAudio = rockHoverSfx.preload
 
 export function playRockAudio({ volume = 0.65 } = {}) {
   return rockHoverSfx.play({ volume })
+}
+
+export const preloadPortalJumpAudio = portalJumpSfx.preload
+
+export function playPortalJumpAudio({ volume = 0.9 } = {}) {
+  return portalJumpSfx.play({ volume })
+}
+
+let magneticBuffer = null
+let magneticLoadPromise = null
+
+export function preloadMagneticPullAudio() {
+  const ctx = ensureAudioContext()
+  if (!ctx || magneticBuffer) return Promise.resolve()
+
+  if (!magneticLoadPromise) {
+    magneticLoadPromise = fetch('/magneticpulling.mp3')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.arrayBuffer()
+      })
+      .then((bytes) => ctx.decodeAudioData(bytes))
+      .then((decoded) => {
+        magneticBuffer = decoded
+      })
+      .catch((err) => {
+        console.warn('Magnetic pull audio load error:', err)
+        magneticLoadPromise = null
+      })
+  }
+
+  return magneticLoadPromise
+}
+
+unlockPreloaders.add(preloadMagneticPullAudio)
+
+/**
+ * Looping Web Audio controller for /magneticpulling.mp3 whose volume, pitch/rate,
+ * and low-pass brightness scale with proximity [0..1] to the portal.
+ */
+export function createMagneticPullController() {
+  preloadMagneticPullAudio()
+
+  let activeSource = null
+  let activeGain = null
+  let activeFilter = null
+  let currentStrength = 0
+
+  const stop = () => {
+    currentStrength = 0
+    const ctx = sharedAudioCtx
+    const source = activeSource
+    const gain = activeGain
+    const filter = activeFilter
+
+    activeSource = null
+    activeGain = null
+    activeFilter = null
+
+    if (!source || !gain || !ctx) return
+
+    try {
+      const now = ctx.currentTime
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08)
+      source.stop(now + 0.09)
+    } catch {
+      try {
+        source.stop()
+      } catch {
+        // Ignore already stopped source
+      }
+    }
+
+    window.setTimeout(() => {
+      try {
+        source.disconnect()
+        filter?.disconnect()
+        gain.disconnect()
+      } catch {
+        // Ignore cleanup errors
+      }
+    }, 120)
+  }
+
+  const startLoop = (strength) => {
+    const ctx = ensureAudioContext()
+    if (!ctx || !magneticBuffer) return
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {})
+    }
+    if (ctx.state !== 'running') return
+
+    const source = ctx.createBufferSource()
+    source.buffer = magneticBuffer
+    source.loop = true
+    source.playbackRate.value = 0.78 + strength * 0.68
+
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = 650 + strength * 4200
+
+    const gain = ctx.createGain()
+    const now = ctx.currentTime
+    const targetGain = 0.14 + strength * 0.8
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(targetGain, now + 0.05)
+
+    source.connect(filter)
+    filter.connect(gain)
+    gain.connect(getSfxDestination(ctx) || ctx.destination)
+    source.start(0)
+
+    activeSource = source
+    activeFilter = filter
+    activeGain = gain
+  }
+
+  const setPull = (rawStrength) => {
+    const strength = clamp(rawStrength, 0, 1)
+    if (strength <= 0.01) {
+      if (activeSource || currentStrength > 0) {
+        stop()
+      }
+      return
+    }
+
+    currentStrength = strength
+    const ctx = ensureAudioContext()
+    if (!ctx || !magneticBuffer) return
+
+    if (!activeSource) {
+      startLoop(strength)
+      return
+    }
+
+    const now = ctx.currentTime
+    const targetGain = 0.14 + strength * 0.8
+    const targetRate = 0.78 + strength * 0.68
+    const targetFreq = 650 + strength * 4200
+
+    activeGain.gain.setTargetAtTime(targetGain, now, 0.035)
+    activeSource.playbackRate.setTargetAtTime(targetRate, now, 0.04)
+    activeFilter.frequency.setTargetAtTime(targetFreq, now, 0.04)
+  }
+
+  const dispose = () => {
+    stop()
+  }
+
+  return { setPull, stop, dispose }
 }

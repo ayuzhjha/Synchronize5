@@ -5,6 +5,7 @@ import EventsSection from './EventsSection'
 import SectionsBackdrop from './SectionsBackdrop'
 import NetflixNavbar from './NetflixNavbar'
 import SectionStepper from './SectionStepper'
+import TrackPage from './TrackPage'
 import './MainPage.css'
 
 const PAGE_SECTIONS = [
@@ -26,7 +27,11 @@ function scrollToSection(id) {
   }
 }
 
-export default function MainPage({ heroReady = true }) {
+export default function MainPage({
+  heroReady = true,
+  eventCategorySlug = null,
+  onNavigate,
+}) {
   const containerRef = useRef(null)
   const pageSectionsRef = useRef(null)
   const [hasOpenedApplication, setHasOpenedApplication] = useState(false)
@@ -36,6 +41,7 @@ export default function MainPage({ heroReady = true }) {
   const [activeSectionId, setActiveSectionId] = useState('hero')
   const [hudNotice, setHudNotice] = useState(null)
   const [isHeroTimerHovered, setIsHeroTimerHovered] = useState(false)
+  const [isPortalJumping, setIsPortalJumping] = useState(false)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -85,6 +91,10 @@ export default function MainPage({ heroReady = true }) {
 
   const openApplication = () => {
     setIsHeroTimerHovered(false)
+    setIsPortalJumping(false)
+    if (eventCategorySlug) {
+      onNavigate?.('/')
+    }
     setHasOpenedApplication(true)
     setShowApplication(true)
   }
@@ -104,13 +114,27 @@ export default function MainPage({ heroReady = true }) {
     }
     const target = PAGE_SECTIONS.find((s) => s.navId === navId)
     if (target) {
+      const wasCategoryOpen = Boolean(eventCategorySlug)
+      setIsPortalJumping(false)
+      if (wasCategoryOpen) {
+        onNavigate?.('/')
+      }
       setActiveSectionId(target.id)
-      scrollToSection(target.id)
+      if (wasCategoryOpen) {
+        window.requestAnimationFrame(() => scrollToSection(target.id))
+      } else {
+        scrollToSection(target.id)
+      }
     }
   }
 
   return (
-    <main ref={containerRef} className={`main-page ${isHeroTimerHovered ? 'is-timer-hovered' : ''}`}>
+    <main
+      ref={containerRef}
+      className={`main-page ${isHeroTimerHovered ? 'is-timer-hovered' : ''} ${
+        isPortalJumping ? 'is-portal-jumping' : ''
+      }`}
+    >
       {showApplication ? (
         <section className="application-page" aria-labelledby="application-title">
           <button
@@ -234,42 +258,64 @@ export default function MainPage({ heroReady = true }) {
       ) : (
         <>
           <SectionsBackdrop boundsRef={pageSectionsRef} />
-          <NetflixNavbar activeId={activeNavId} onSelect={handleNavSelect} />
-          <SectionStepper
-            items={PAGE_SECTIONS}
-            activeId={activeSectionId}
-            onSelect={(item) => {
-              setActiveSectionId(item.id)
-              scrollToSection(item.id)
-            }}
+          <NetflixNavbar
+            activeId={eventCategorySlug ? 'events' : activeNavId}
+            onSelect={handleNavSelect}
           />
 
-          <HeroSection
-            playIntroOnLoad={heroReady && !hasOpenedApplication}
-            onOpenRegister={openApplication}
-            onTimerHoverChange={setIsHeroTimerHovered}
-            onInspectBrick={(brick) =>
-              setHudNotice({
-                kicker: 'TRACK MODULE DETECTED',
-                title: brick.title.toUpperCase(),
-                detail: brick.detail,
-              })
-            }
-          />
+          {eventCategorySlug ? (
+            <TrackPage
+              category={eventCategorySlug}
+              onBack={() => onNavigate?.('/')}
+            />
+          ) : (
+            <>
+              <SectionStepper
+                items={PAGE_SECTIONS}
+                activeId={activeSectionId}
+                onSelect={(item) => {
+                  setActiveSectionId(item.id)
+                  scrollToSection(item.id)
+                }}
+              />
 
-          <div ref={pageSectionsRef} className="page-sections">
-            <AboutSection />
+              <HeroSection
+                playIntroOnLoad={heroReady && !hasOpenedApplication}
+                onOpenRegister={openApplication}
+                onTimerHoverChange={setIsHeroTimerHovered}
+                onPortalJumpStart={() => {
+                  setHudNotice(null)
+                  setIsPortalJumping(true)
+                }}
+                onOpenBrickLink={(brick) => {
+                  setIsPortalJumping(false)
+                  setHudNotice(null)
+                  onNavigate?.(`/events/${brick.id}`)
+                }}
+                onInspectBrick={(brick) =>
+                  setHudNotice({
+                    kicker: 'TRACK MODULE DETECTED',
+                    title: brick.title.toUpperCase(),
+                    detail: brick.detail,
+                  })
+                }
+              />
 
-            <EventsSection />
+              <div ref={pageSectionsRef} className="page-sections">
+                <AboutSection />
 
-            <section id="sponsors" className="site-section" aria-label="Sponsors">
-              <span className="section-placeholder-tag">05 // SPONSORS</span>
-            </section>
+                <EventsSection />
 
-            <footer id="footer" className="site-footer" aria-label="Footer">
-              <span className="section-placeholder-tag">FOOTER</span>
-            </footer>
-          </div>
+                <section id="sponsors" className="site-section" aria-label="Sponsors">
+                  <span className="section-placeholder-tag">05 // SPONSORS</span>
+                </section>
+
+                <footer id="footer" className="site-footer" aria-label="Footer">
+                  <span className="section-placeholder-tag">FOOTER</span>
+                </footer>
+              </div>
+            </>
+          )}
 
           {hudNotice && (
             <div className="hero-hud-toast" role="status" aria-live="polite">

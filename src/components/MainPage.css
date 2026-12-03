@@ -381,3 +381,11 @@
     transform: scale(0.86);
   }
 }
+
+.main-page.is-portal-jumping .page-sections,
+.main-page.is-portal-jumping .section-stepper,
+.main-page.is-portal-jumping .sections-backdrop {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity 0.45s ease-out;
+}

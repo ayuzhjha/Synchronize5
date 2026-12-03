@@ -1,0 +1,78 @@
+.track-portal-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: clamp(32px, 6vw, 64px) clamp(24px, 5vw, 72px) 96px clamp(96px, 9vw, 144px);
+  background: #060304;
+  color: #f4ecea;
+  display: flex;
+  align-items: flex-start;
+  animation: trackPageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes trackPageEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.track-portal-inner {
+  width: 100%;
+  max-width: 960px;
+}
+
+.track-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  margin-bottom: 40px;
+  border: 1px solid rgba(255, 78, 50, 0.45);
+  background: rgba(16, 7, 9, 0.8);
+  color: #f6e7e4;
+  font-family: 'Courier New', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.track-back-btn:hover {
+  border-color: rgba(255, 92, 62, 0.9);
+}
+
+.track-dummy-box {
+  padding: 36px;
+  border: 1px dashed rgba(255, 82, 54, 0.32);
+  background: rgba(14, 6, 8, 0.55);
+}
+
+.track-kicker {
+  display: block;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  color: #ff674d;
+  margin-bottom: 10px;
+}
+
+.track-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: 0.08em;
+  color: #fff5f3;
+}
+
+.track-detail {
+  margin: 0;
+  color: rgba(244, 228, 224, 0.65);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+  .track-portal-page {
+    padding: 28px 20px 88px;
+  }
+}

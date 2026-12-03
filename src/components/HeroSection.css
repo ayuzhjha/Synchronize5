@@ -648,24 +648,47 @@
 .floating-brick {
   --rx: 0deg;
   --ry: 0deg;
+  --drag-x: 0px;
+  --drag-y: 0px;
+  --stone-pull: 0;
   position: absolute;
   border: 0;
   padding: 0;
   background: transparent;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   overflow: visible;
   will-change: transform, opacity;
   transition: filter 240ms ease;
 }
 
+.floating-brick.is-dragging {
+  cursor: grabbing;
+  z-index: 60;
+}
+
+.floating-brick.is-dragging .brick-float-inner {
+  animation-play-state: paused;
+  transform: scale(calc(1 - var(--stone-pull, 0) * 0.24));
+  filter: drop-shadow(0 0 calc(12px + var(--stone-pull, 0) * 24px) rgba(255, 62, 34, 0.85));
+}
+
+.floating-brick.is-jumping-in {
+  pointer-events: none;
+  opacity: 0 !important;
+  transform: scale(0.08) !important;
+  transition: transform 260ms ease-in, opacity 240ms ease-in;
+}
+
 .brick-side-left {
-  transform: translate3d(calc(var(--sp) * -46vw), calc(var(--sp) * -6vh), 0) rotate(calc(var(--sp) * -22deg));
+  transform: translate3d(calc(var(--sp) * -46vw + var(--drag-x, 0px)), calc(var(--sp) * -6vh + var(--drag-y, 0px)), 0) rotate(calc(var(--sp) * -22deg));
   opacity: clamp(0, calc(1 - (var(--sp) - 0.16) / 0.56), 1);
 }
 
 .brick-side-right {
-  transform: translate3d(calc(var(--sp) * 46vw), calc(var(--sp) * -6vh), 0) rotate(calc(var(--sp) * 22deg));
+  transform: translate3d(calc(var(--sp) * 46vw + var(--drag-x, 0px)), calc(var(--sp) * -6vh + var(--drag-y, 0px)), 0) rotate(calc(var(--sp) * 22deg));
   opacity: clamp(0, calc(1 - (var(--sp) - 0.16) / 0.56), 1);
 }
 
@@ -2110,4 +2133,124 @@
   .floating-brick.is-pulsing .brick-tilt-plane {
     animation: none !important;
   }
+}
+
+.hero-stage.is-magnet-active .hero-portal-img {
+  filter:
+    brightness(calc(1.06 + var(--magnet-pull, 0) * 0.45))
+    contrast(calc(1.02 + var(--magnet-pull, 0) * 0.18))
+    drop-shadow(0 0 calc(26px + var(--magnet-pull, 0) * 34px) rgba(255, 42, 20, calc(0.55 + var(--magnet-pull, 0) * 0.42)));
+}
+
+.hero-stage.is-magnet-active .portal-inner-aura {
+  transform: translate(-50%, -50%) scale(calc(1 + var(--magnet-pull, 0) * 0.22));
+  filter: brightness(calc(1.1 + var(--magnet-pull, 0) * 0.75));
+}
+
+.hero-stage.is-magnet-active .portal-electric-corona {
+  transform: translate(-50%, -50%) scale(calc(1 + var(--magnet-pull, 0) * 0.26));
+  opacity: calc(0.65 + var(--magnet-pull, 0) * 0.35);
+}
+
+.hero-stage.is-magnet-active .portal-main-logo {
+  filter:
+    brightness(calc(1.08 + var(--magnet-pull, 0) * 0.5))
+    drop-shadow(0 0 calc(18px + var(--magnet-pull, 0) * 28px) rgba(255, 54, 24, 0.92));
+}
+
+.portal-magnet-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 26;
+}
+
+.portal-magnet-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.brick-drag-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  white-space: nowrap;
+  font-family: 'Courier New', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fff3f0;
+  background: rgba(14, 5, 7, 0.92);
+  border: 1px solid rgba(255, 78, 50, 0.85);
+  box-shadow: 0 0 18px rgba(255, 48, 24, 0.55);
+  pointer-events: none;
+  z-index: 70;
+  animation: dragHintPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dragHintPop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* Portal jump transition (glitch -> portal expands -> rest of page fades away) */
+.hero-stage.is-portal-jumping .hero-portal-wrap {
+  z-index: 44;
+  transition: transform 0.72s cubic-bezier(0.72, 0, 0.25, 1), opacity 0.45s ease-out;
+}
+
+.hero-stage.is-jump-glitch .portal-glitch-stage {
+  animation: portalJumpGlitch 280ms steps(2, end) infinite;
+}
+
+@keyframes portalJumpGlitch {
+  0% {
+    transform: translate3d(-4px, 2px, 0) skewX(-5deg) scale(1.03);
+    filter: hue-rotate(-14deg) brightness(1.35) contrast(1.25);
+  }
+  33% {
+    transform: translate3d(5px, -3px, 0) skewX(6deg) scale(0.98);
+    filter: hue-rotate(18deg) brightness(1.55) contrast(1.4);
+  }
+  66% {
+    transform: translate3d(-3px, -2px, 0) skewX(-3deg) scale(1.06);
+    filter: brightness(1.4) saturate(1.8);
+  }
+  100% {
+    transform: translate3d(2px, 3px, 0) skewX(4deg) scale(1.02);
+    filter: brightness(1.25);
+  }
+}
+
+.hero-stage.is-jump-expand .hero-portal-wrap {
+  transform: scale(13);
+  opacity: 0;
+}
+
+.hero-stage.is-jump-expand .hero-bg-photo,
+.hero-stage.is-jump-expand .hero-vignette,
+.hero-stage.is-jump-expand .hero-bottom-fade,
+.hero-stage.is-jump-expand .hero-embers,
+.hero-stage.is-jump-expand .hero-title-cluster,
+.hero-stage.is-jump-expand .hero-cta-cluster,
+.hero-stage.is-jump-expand .hero-bricks-layer,
+.hero-stage.is-jump-expand .hero-tv-wrap,
+.hero-stage.is-jump-expand .hero-countdown-box,
+.hero-stage.is-jump-expand .hero-audio-dock {
+  opacity: 0 !important;
+  transition: opacity 0.42s ease-out !important;
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SONGS_LIST } from 'virtual:public-songs'
 import PortalLightning from './PortalLightning'
+import PortalPlasmaTether from './PortalPlasmaTether'
 import HeroClockOverlay from './HeroClockOverlay'
 import {
   ArrowUpRightIcon,
@@ -21,11 +22,18 @@ import {
 } from './HeroIcons'
 import {
   createClockAudioController,
+  createMagneticPullController,
   createScrollGlitchController,
+  createScrollRocksAudioController,
+  markHeroIntroPlayed,
   playHeroIntroAudio,
+  playPortalJumpAudio,
   playRockAudio,
+  preloadMagneticPullAudio,
+  preloadPortalJumpAudio,
   preloadRockAudio,
   setOtherAudioMuted,
+  shouldPlayHeroIntro,
 } from '../utils/heroAudio'
 import './HeroSection.css'
 
@@ -37,6 +45,7 @@ const COUNTDOWN_STORAGE_KEY = 'sync5_hero_countdown_target'
 const FLOATING_BRICKS = [
   {
     id: 'technical',
+    category: 'TECHNICAL',
     title: 'Technical',
     detail: 'Hackathons, coding duels, algorithms & system design.',
     img: '/imgs/bricks/brick-4.png',
@@ -46,6 +55,7 @@ const FLOATING_BRICKS = [
   },
   {
     id: 'robotics',
+    category: 'ROBOTICS',
     title: 'Robotics',
     detail: 'Autonomous bots, combat rigs, AI & hardware builds.',
     img: '/imgs/bricks/brick-2.png',
@@ -55,6 +65,7 @@ const FLOATING_BRICKS = [
   },
   {
     id: 'esports',
+    category: 'ESPORTS',
     title: 'Esports',
     detail: 'Competitive gaming arenas, tactical showdowns & finals.',
     img: '/imgs/bricks/brick-1.png',
@@ -64,6 +75,7 @@ const FLOATING_BRICKS = [
   },
   {
     id: 'cultural',
+    category: 'CULTURAL',
     title: 'Cultural',
     detail: 'Music, dance battles, stage performances & showcases.',
     img: '/imgs/bricks/brick-3.png',
@@ -73,6 +85,7 @@ const FLOATING_BRICKS = [
   },
   {
     id: 'sports',
+    category: 'SPORTS',
     title: 'Sports',
     detail: 'Outdoor turf clashes, athletics & high-energy team play.',
     img: '/imgs/bricks/brick-5.png',
@@ -82,6 +95,7 @@ const FLOATING_BRICKS = [
   },
   {
     id: 'non-technical',
+    category: 'NON TECHNICAL',
     title: 'Non Technical',
     detail: 'Quizzes, treasure hunts, creative arts & mystery challenges.',
     img: '/imgs/bricks/brick-2.png',
@@ -197,17 +211,34 @@ export default function HeroSection({
   playIntroOnLoad = true,
   onOpenRegister,
   onInspectBrick,
+  onOpenBrickLink,
+  onPortalJumpStart,
   onTimerHoverChange,
 }) {
   const runwayRef = useRef(null)
   const stageRef = useRef(null)
   const bgPhotoRef = useRef(null)
+  const portalWrapRef = useRef(null)
+  const plasmaTetherRef = useRef(null)
+  const plasmaStateRef = useRef({
+    active: false,
+    pull: 0,
+    stoneX: 0,
+    stoneY: 0,
+    portalX: 0,
+    portalY: 0,
+  })
   const turbRef = useRef(null)
   const dispRef = useRef(null)
   const clockAudioRef = useRef(null)
+  const magneticAudioRef = useRef(null)
   const clockMessageTimerRef = useRef(0)
   const brickPulseTimerRef = useRef(0)
+  const dragHintTimerRef = useRef(0)
+  const jumpTimersRef = useRef({ expandTimer: 0, openTimer: 0 })
   const onTimerHoverChangeRef = useRef(onTimerHoverChange)
+  const onOpenBrickLinkRef = useRef(onOpenBrickLink)
+  const onPortalJumpStartRef = useRef(onPortalJumpStart)
 
   const targetMs = useMemo(() => getCountdownTargetMs(), [])
   const [countdown, setCountdown] = useState(() => formatRemaining(targetMs))
@@ -225,6 +256,8 @@ export default function HeroSection({
   const [isTimerHovered, setIsTimerHovered] = useState(false)
   const [showClockMessage, setShowClockMessage] = useState(false)
   const [pulsingBrickId, setPulsingBrickId] = useState(null)
+  const [dragHintBrickId, setDragHintBrickId] = useState(null)
+  const [portalJumpState, setPortalJumpState] = useState(null)
   const crtIndexRef = useRef(0)
   const crtTimersRef = useRef({ scrambleInterval: 0, settleTimer: 0 })
   const tvAudioRef = useRef(null)
@@ -232,6 +265,10 @@ export default function HeroSection({
   const manualSongOverrideRef = useRef(false)
   const heroScrolledOutRef = useRef(false)
   const stopRockAudioRef = useRef(null)
+  const brickOffsetsRef = useRef({})
+  const dragSessionRef = useRef(null)
+  const scrollProgressRef = useRef(0)
+  const magnetEffectsRafRef = useRef(0)
 
   const currentTrackIndex = songQueue.history[songQueue.cursor] ?? 0
   const currentSong = SONGS_LIST[currentTrackIndex] || null
@@ -279,7 +316,13 @@ export default function HeroSection({
 
   useEffect(() => {
     preloadRockAudio()
+    preloadMagneticPullAudio()
+    preloadPortalJumpAudio()
+    const magnetCtrl = createMagneticPullController()
+    magneticAudioRef.current = magnetCtrl
+
     const crtTimers = crtTimersRef.current
+    const jumpTimers = jumpTimersRef.current
     const tvAudio = tvAudioRef.current
     const autoCycle = window.setInterval(() => {
       triggerCrtCycle(true)
@@ -290,10 +333,275 @@ export default function HeroSection({
       window.clearInterval(crtTimers.scrambleInterval)
       window.clearTimeout(crtTimers.settleTimer)
       window.clearTimeout(brickPulseTimerRef.current)
+      window.clearTimeout(dragHintTimerRef.current)
+      window.clearTimeout(jumpTimers.expandTimer)
+      window.clearTimeout(jumpTimers.openTimer)
+      if (magnetEffectsRafRef.current) {
+        window.cancelAnimationFrame(magnetEffectsRafRef.current)
+        magnetEffectsRafRef.current = 0
+      }
+      magnetCtrl.dispose()
+      magneticAudioRef.current = null
       stopRockAudioRef.current?.()
       tvAudio?.pause()
     }
   }, [triggerCrtCycle])
+
+  useEffect(() => {
+    onOpenBrickLinkRef.current = onOpenBrickLink
+    onPortalJumpStartRef.current = onPortalJumpStart
+  }, [onOpenBrickLink, onPortalJumpStart])
+
+  const stopMagnetEffects = useCallback(() => {
+    if (magnetEffectsRafRef.current) {
+      window.cancelAnimationFrame(magnetEffectsRafRef.current)
+      magnetEffectsRafRef.current = 0
+    }
+    const stage = stageRef.current
+    const bgPhoto = bgPhotoRef.current
+    if (stage) {
+      stage.classList.remove('is-magnet-active')
+      stage.style.setProperty('--magnet-pull', '0')
+      if (scrollProgressRef.current <= 0.003) {
+        stage.style.setProperty('--glitch-op', '0')
+        stage.style.setProperty('--glitch-x', '0px')
+        stage.style.setProperty('--glitch-skew', '0deg')
+      }
+    }
+    if (bgPhoto && scrollProgressRef.current <= 0.003) {
+      bgPhoto.style.filter = 'none'
+    }
+  }, [])
+
+  const startMagnetEffects = useCallback(() => {
+    if (magnetEffectsRafRef.current) return
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+    const step = (now) => {
+      const pState = plasmaStateRef.current
+      const stage = stageRef.current
+      const bgPhoto = bgPhotoRef.current
+
+      if (!pState.active || pState.pull <= 0.01 || !stage) {
+        magnetEffectsRafRef.current = 0
+        stopMagnetEffects()
+        return
+      }
+
+      const pull = pState.pull
+      const t = now * 0.001
+      stage.classList.add('is-magnet-active')
+      stage.style.setProperty('--magnet-pull', pull.toFixed(3))
+
+      // Water-like displacement on background synced with stone distance
+      if (!reduceMotion && scrollProgressRef.current <= 0.04 && bgPhoto && dispRef.current && turbRef.current) {
+        const waterScale = 82 * Math.pow(pull, 0.85)
+        const freqX = 0.008 + pull * 0.012 + Math.sin(t * 2.1) * 0.0018
+        const freqY = 0.02 + pull * 0.025 + Math.cos(t * 1.7) * 0.0024
+        dispRef.current.setAttribute('scale', waterScale.toFixed(1))
+        turbRef.current.setAttribute('baseFrequency', `${freqX.toFixed(4)} ${freqY.toFixed(4)}`)
+        bgPhoto.style.filter = 'url(#hero-water-drift)'
+      }
+
+      // Glowing portal glitch effects synced with distance from rock
+      if (!reduceMotion && scrollProgressRef.current <= 0.04) {
+        const burst = Math.sin(t * 24) * Math.cos(t * 53)
+        const jitterX = burst * (3 + pull * 28)
+        const skew = Math.sin(t * 36) * (0.8 + pull * 9.5)
+        const glitchOp = Math.min(1, 0.14 + pull * 0.92)
+        const sliceA = 14 + Math.floor((t * 180 + pull * 310) % 48)
+        const sliceB = 18 + Math.floor((t * 145 + pull * 235) % 46)
+
+        stage.style.setProperty('--glitch-x', `${jitterX.toFixed(1)}px`)
+        stage.style.setProperty('--glitch-skew', `${skew.toFixed(2)}deg`)
+        stage.style.setProperty('--glitch-op', glitchOp.toFixed(3))
+        stage.style.setProperty('--slice-a-top', `${sliceA}%`)
+        stage.style.setProperty('--slice-a-bot', `${Math.max(10, 82 - sliceA - 18)}%`)
+        stage.style.setProperty('--slice-b-top', `${sliceB}%`)
+        stage.style.setProperty('--slice-b-bot', `${Math.max(10, 80 - sliceB - 16)}%`)
+      }
+
+      magnetEffectsRafRef.current = window.requestAnimationFrame(step)
+    }
+
+    magnetEffectsRafRef.current = window.requestAnimationFrame(step)
+  }, [stopMagnetEffects])
+
+  const triggerPortalJump = useCallback((brick) => {
+    window.clearTimeout(jumpTimersRef.current.expandTimer)
+    window.clearTimeout(jumpTimersRef.current.openTimer)
+
+    stopMagnetEffects()
+    magneticAudioRef.current?.stop()
+    playPortalJumpAudio({ volume: 0.92 })
+    onPortalJumpStartRef.current?.(brick)
+    setDragHintBrickId(null)
+    setPortalJumpState({ brickId: brick.id, phase: 'glitch' })
+
+    jumpTimersRef.current.expandTimer = window.setTimeout(() => {
+      setPortalJumpState({ brickId: brick.id, phase: 'expand' })
+    }, 280)
+
+    jumpTimersRef.current.openTimer = window.setTimeout(() => {
+      onOpenBrickLinkRef.current?.(brick)
+      setPortalJumpState(null)
+    }, 960)
+  }, [stopMagnetEffects])
+
+  const handleBrickPointerDown = useCallback(
+    (e, brick) => {
+      if (e.button !== 0 || portalJumpState) return
+      e.preventDefault()
+
+      const el = e.currentTarget
+      const stage = stageRef.current
+      if (!stage) return
+
+      const saved = brickOffsetsRef.current[brick.id] || { x: 0, y: 0 }
+      const session = {
+        id: brick.id,
+        brick,
+        el,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        baseX: saved.x,
+        baseY: saved.y,
+        curX: saved.x,
+        curY: saved.y,
+        moved: false,
+        pull: 0,
+        dropReady: false,
+        stoneX: 0,
+        stoneY: 0,
+        portalX: 0,
+        portalY: 0,
+      }
+      dragSessionRef.current = session
+      el.classList.add('is-dragging')
+
+      const onPointerMove = (moveEvent) => {
+        const s = dragSessionRef.current
+        if (!s || s.id !== brick.id) return
+
+        const rawDx = moveEvent.clientX - s.startClientX
+        const rawDy = moveEvent.clientY - s.startClientY
+        if (!s.moved && Math.hypot(rawDx, rawDy) > 6) {
+          s.moved = true
+          setDragHintBrickId(null)
+        }
+
+        const stageRect = stage.getBoundingClientRect()
+        const maxX = Math.max(120, stageRect.width * 0.44)
+        const maxY = Math.max(120, stageRect.height * 0.42)
+        const nextX = Math.min(maxX, Math.max(-maxX, s.baseX + rawDx))
+        const nextY = Math.min(maxY, Math.max(-maxY, s.baseY + rawDy))
+        s.curX = nextX
+        s.curY = nextY
+
+        el.style.setProperty('--drag-x', `${nextX.toFixed(1)}px`)
+        el.style.setProperty('--drag-y', `${nextY.toFixed(1)}px`)
+
+        const portalEl = portalWrapRef.current
+        if (portalEl) {
+          const stoneRect = el.getBoundingClientRect()
+          const portalRect = portalEl.getBoundingClientRect()
+          const stoneCx = stoneRect.left + stoneRect.width * 0.5
+          const stoneCy = stoneRect.top + stoneRect.height * 0.5
+          const portalCx = portalRect.left + portalRect.width * 0.5
+          const portalCy = portalRect.top + portalRect.height * 0.5
+
+          const dist = Math.hypot(portalCx - stoneCx, portalCy - stoneCy)
+          const portalRadius = Math.max(portalRect.width, portalRect.height) * 0.5
+          const dropRadius = Math.max(58, portalRadius * 0.68)
+          const magnetRange = Math.max(360, portalRadius * 2.6)
+
+          const pull =
+            dist <= magnetRange
+              ? Math.min(
+                  1,
+                  Math.max(0, 1 - (dist - dropRadius) / Math.max(1, magnetRange - dropRadius))
+                )
+              : 0
+
+          s.pull = pull
+          s.dropReady = s.moved && dist <= dropRadius
+          const sx = stoneCx - stageRect.left
+          const sy = stoneCy - stageRect.top
+          const px = portalCx - stageRect.left
+          const py = portalCy - stageRect.top
+
+          plasmaStateRef.current = {
+            active: pull > 0.01,
+            pull,
+            stoneX: sx,
+            stoneY: sy,
+            portalX: px,
+            portalY: py,
+          }
+
+          el.style.setProperty('--stone-pull', pull.toFixed(3))
+          magneticAudioRef.current?.setPull(pull)
+
+          if (pull > 0.01) {
+            plasmaTetherRef.current?.wake()
+            startMagnetEffects()
+          } else {
+            stopMagnetEffects()
+          }
+        }
+      }
+
+      const endDrag = () => {
+        window.removeEventListener('pointermove', onPointerMove)
+        window.removeEventListener('pointerup', endDrag)
+        window.removeEventListener('pointercancel', endDrag)
+
+        const s = dragSessionRef.current
+        dragSessionRef.current = null
+        el.classList.remove('is-dragging')
+        el.style.setProperty('--stone-pull', '0')
+        magneticAudioRef.current?.setPull(0)
+        plasmaStateRef.current.active = false
+        plasmaStateRef.current.pull = 0
+        stopMagnetEffects()
+
+        if (!s) return
+
+        if (!s.moved) {
+          window.clearTimeout(brickPulseTimerRef.current)
+          window.clearTimeout(dragHintTimerRef.current)
+          setPulsingBrickId(brick.id)
+          setDragHintBrickId(brick.id)
+          brickPulseTimerRef.current = window.setTimeout(() => {
+            setPulsingBrickId(null)
+          }, 480)
+          dragHintTimerRef.current = window.setTimeout(() => {
+            setDragHintBrickId((prev) => (prev === brick.id ? null : prev))
+          }, 2400)
+          onInspectBrick?.({
+            ...brick,
+            detail: 'Drag me into the portal',
+          })
+          return
+        }
+
+        if (s.dropReady) {
+          brickOffsetsRef.current[brick.id] = { x: 0, y: 0 }
+          el.style.setProperty('--drag-x', '0px')
+          el.style.setProperty('--drag-y', '0px')
+          triggerPortalJump(brick)
+          return
+        }
+
+        brickOffsetsRef.current[brick.id] = { x: s.curX, y: s.curY }
+      }
+
+      window.addEventListener('pointermove', onPointerMove)
+      window.addEventListener('pointerup', endDrag)
+      window.addEventListener('pointercancel', endDrag)
+    },
+    [onInspectBrick, portalJumpState, startMagnetEffects, stopMagnetEffects, triggerPortalJump]
+  )
 
   useEffect(() => {
     const audio = tvAudioRef.current
@@ -408,19 +716,15 @@ export default function HeroSection({
     return () => window.clearInterval(timer)
   }, [targetMs])
 
-  // Play /introaudio.mp3 once after the loader finishes, then auto-start random TV MP3
+  // Play /introaudio.mp3 only on first load until all tabs are closed (TV songs only play when triggered from TV)
   useEffect(() => {
-    if (!playIntroOnLoad) return undefined
+    if (!playIntroOnLoad || !shouldPlayHeroIntro()) return undefined
     return playHeroIntroAudio({
-      onEnded: () => {
-        if (manualSongOverrideRef.current) return
-        const audio = tvAudioRef.current
-        if (!audio || SONGS_LIST.length === 0) return
-        triggerCrtCycle(true)
-        audio.play().catch(() => {})
+      onPlay: () => {
+        markHeroIntroPlayed()
       },
     })
-  }, [playIntroOnLoad, triggerCrtCycle])
+  }, [playIntroOnLoad])
 
   // Manage /clock.mp3 lifecycle and tab-blur safety for countdown hover
   useEffect(() => {
@@ -468,6 +772,7 @@ export default function HeroSection({
 
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
     const glitchAudio = createScrollGlitchController()
+    const rocksAudio = createScrollRocksAudioController()
 
     let targetP = 0
     let currentP = 0
@@ -475,17 +780,21 @@ export default function HeroSection({
     let initialized = false
 
     const applyProgress = (p, nowMs, isSettled) => {
+      scrollProgressRef.current = p
       stage.style.setProperty('--sp', p.toFixed(4))
 
       if (p <= 0.003) {
-        bgPhoto.style.filter = 'none'
+        if (!plasmaStateRef.current.active) {
+          bgPhoto.style.filter = 'none'
+          stage.style.setProperty('--glitch-op', '0')
+          stage.style.setProperty('--glitch-x', '0px')
+          stage.style.setProperty('--glitch-skew', '0deg')
+        }
         stage.style.setProperty('--portal-op', '1')
         stage.style.setProperty('--portal-sx', '1')
         stage.style.setProperty('--portal-sy', '1')
-        stage.style.setProperty('--glitch-op', '0')
-        stage.style.setProperty('--glitch-x', '0px')
-        stage.style.setProperty('--glitch-skew', '0deg')
         glitchAudio.update(0, nowMs, isSettled)
+        rocksAudio.update(0, nowMs, isSettled)
         return
       }
 
@@ -504,6 +813,10 @@ export default function HeroSection({
       // Portal dimensional glitch-out sequence (finishes before #about sweeps over center)
       const gp = Math.min(1, Math.max(0, (p - 0.04) / 0.48))
       glitchAudio.update(gp, nowMs, isSettled)
+
+      // Floating rocks/shards split out & come back in across --sp [0..0.72]
+      const rp = Math.min(1, Math.max(0, p / 0.72))
+      rocksAudio.update(rp, nowMs, isSettled)
 
       if (reduceMotion) {
         stage.style.setProperty('--portal-op', Math.max(0, 1 - gp).toFixed(3))
@@ -603,6 +916,7 @@ export default function HeroSection({
       window.removeEventListener('resize', updateTarget)
       if (rafId) window.cancelAnimationFrame(rafId)
       glitchAudio.dispose()
+      rocksAudio.dispose()
     }
   }, [setTimerHoverActive])
 
@@ -634,7 +948,9 @@ export default function HeroSection({
 
       <section
         ref={stageRef}
-        className={`hero-stage ${isTimerHovered ? 'is-timer-hovered' : ''}`}
+        className={`hero-stage ${isTimerHovered ? 'is-timer-hovered' : ''} ${
+          portalJumpState ? `is-portal-jumping is-jump-${portalJumpState.phase}` : ''
+        }`}
         aria-label="Synchronize Season 5"
       >
         <div ref={bgPhotoRef} className="hero-bg-photo" aria-hidden="true" />
@@ -722,7 +1038,7 @@ export default function HeroSection({
           </div>
 
           {/* Central Portal Over Campus Building + Centered Main Logo + Glitch Layers */}
-          <div className="hero-portal-wrap" aria-hidden="true">
+          <div ref={portalWrapRef} className="hero-portal-wrap" aria-hidden="true">
             <div className="portal-glitch-stage">
               <div className="portal-ground-glow" />
               <img
@@ -794,6 +1110,8 @@ export default function HeroSection({
           </div>
         </div>
 
+        <PortalPlasmaTether ref={plasmaTetherRef} stateRef={plasmaStateRef} />
+
         {/* Ghostly Wireframe Clock Apparition (visible on countdown hover) */}
         <HeroClockOverlay
           active={isTimerHovered}
@@ -817,16 +1135,21 @@ export default function HeroSection({
           {FLOATING_BRICKS.map((brick) => {
             const { id, title, img, slotClass, side, Icon } = brick
             const isPulsing = pulsingBrickId === id
+            const showDragHint = dragHintBrickId === id
+            const isJumpingIn = portalJumpState?.brickId === id
             return (
               <button
                 key={id}
                 type="button"
-                className={`floating-brick ${slotClass} brick-side-${side} ${isPulsing ? 'is-pulsing' : ''}`}
+                className={`floating-brick ${slotClass} brick-side-${side} ${isPulsing ? 'is-pulsing' : ''} ${
+                  isJumpingIn ? 'is-jumping-in' : ''
+                }`}
                 onMouseEnter={() => {
                   stopRockAudioRef.current?.()
                   stopRockAudioRef.current = playRockAudio({ volume: 0.65 })
                 }}
                 onMouseMove={(e) => {
+                  if (dragSessionRef.current) return
                   const rect = e.currentTarget.getBoundingClientRect()
                   if (!rect.width || !rect.height) return
                   const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
@@ -838,16 +1161,19 @@ export default function HeroSection({
                   e.currentTarget.style.setProperty('--rx', '0deg')
                   e.currentTarget.style.setProperty('--ry', '0deg')
                 }}
-                onClick={() => {
-                  window.clearTimeout(brickPulseTimerRef.current)
-                  setPulsingBrickId(id)
-                  brickPulseTimerRef.current = window.setTimeout(() => {
-                    setPulsingBrickId(null)
-                  }, 480)
-                  onInspectBrick?.(brick)
+                onPointerDown={(e) => handleBrickPointerDown(e, brick)}
+                onContextMenu={(e) => {
+                  e.preventDefault()
+                  if (portalJumpState) return
+                  onOpenBrickLinkRef.current?.(brick)
                 }}
-                aria-label={`Inspect ${title} track`}
+                aria-label={`${title} track — left click or drag into portal, right click to open`}
               >
+                {showDragHint && (
+                  <span className="brick-drag-hint" role="status">
+                    DRAG ME INTO THE PORTAL
+                  </span>
+                )}
                 <span className="brick-float-inner">
                   <span className="brick-tilt-plane">
                     <span className="brick-pulse-ring" aria-hidden="true" />
