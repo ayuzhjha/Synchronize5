@@ -1,0 +1,806 @@
+.schedule-timeline-panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2.2vh, 1.85rem);
+  color: #f3f5fa;
+}
+
+/* ==========================================================================
+   Header: THE / — SYNCHRONIZE — / TIMELINE
+   ========================================================================== */
+.timeline-header {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  user-select: none;
+}
+
+.timeline-overline {
+  font-family: 'ITC Benguiat Condensed Bold', serif;
+  font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 0.9;
+  color: #ff442b;
+  text-shadow: 0 0 12px rgba(255, 48, 24, 0.72);
+}
+
+.timeline-title-lockup {
+  width: min(100%, 640px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 1.8vw, 1.5rem);
+  margin-top: 0.15rem;
+}
+
+.timeline-title-line {
+  flex: 1;
+  height: 1.5px;
+  max-width: 150px;
+  background: linear-gradient(90deg, transparent, rgba(255, 64, 40, 0.92), rgba(255, 195, 180, 0.85));
+  box-shadow: 0 0 10px rgba(255, 44, 20, 0.75);
+}
+
+.timeline-title-lockup .timeline-title-line:last-child {
+  background: linear-gradient(270deg, transparent, rgba(255, 64, 40, 0.92), rgba(255, 195, 180, 0.85));
+}
+
+.timeline-main-title {
+  margin: 0;
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-size: clamp(1.7rem, 2.85vw, 2.7rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 0.95;
+  color: #ff4730;
+  text-shadow:
+    0 0 14px rgba(255, 48, 24, 0.78),
+    0 0 32px rgba(229, 41, 5, 0.4);
+}
+
+.timeline-subtitle {
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-size: clamp(1.45rem, 2.35vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 0.94;
+  color: #ff4730;
+  text-shadow:
+    0 0 14px rgba(255, 48, 24, 0.72),
+    0 0 28px rgba(229, 41, 5, 0.35);
+}
+
+/* ==========================================================================
+   Timeline Body Grid: Rows Column (Left Spine + Plaques) + Right Rail
+   ========================================================================== */
+.timeline-body-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: stretch;
+  gap: clamp(0.65rem, 1.3vw, 1.25rem);
+}
+
+.timeline-rows-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.7rem, 1.35vh, 1.05rem);
+  padding-top: 0.55rem;
+}
+
+.timeline-overview-btn {
+  position: absolute;
+  left: 8px;
+  top: -18px;
+  z-index: 6;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 92, 68, 0.62);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.42;
+  transition: opacity 220ms ease, color 220ms ease, transform 220ms ease;
+}
+
+.timeline-overview-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.timeline-overview-btn.is-visible,
+.timeline-overview-btn:hover {
+  opacity: 1;
+  color: #ff5b42;
+  filter: drop-shadow(0 0 8px rgba(255, 48, 24, 0.85));
+}
+
+.timeline-overview-btn:hover {
+  transform: rotate(-28deg);
+}
+
+.timeline-vertical-spine {
+  position: absolute;
+  left: 19px;
+  top: 12px;
+  bottom: 24px;
+  width: 1.5px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 62, 42, 0.9) 0%,
+    rgba(255, 56, 36, 0.62) 70%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px rgba(255, 48, 24, 0.6);
+  pointer-events: none;
+}
+
+.timeline-episode-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+}
+
+.timeline-node-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.timeline-spine-node {
+  position: relative;
+  z-index: 3;
+  margin-left: 9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 78, 56, 0.45);
+  background: rgba(12, 6, 10, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.timeline-node-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 198, 186, 0.78);
+  transition: background 240ms ease, transform 240ms ease, box-shadow 240ms ease;
+}
+
+.timeline-spine-node.is-active,
+.timeline-episode-row:hover .timeline-spine-node {
+  transform: scale(1.16);
+  border-color: #ff5b42;
+  box-shadow: 0 0 16px rgba(255, 52, 24, 0.88);
+}
+
+.timeline-spine-node.is-active .timeline-node-dot,
+.timeline-episode-row:hover .timeline-node-dot {
+  background: #ffffff;
+  transform: scale(1.12);
+  box-shadow: 0 0 10px #ffffff, 0 0 18px #ff3e22;
+}
+
+.timeline-node-branch {
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 62, 42, 0.65), rgba(255, 62, 42, 0.25));
+  transition: background 240ms ease;
+}
+
+.timeline-episode-row.is-lit .timeline-node-branch,
+.timeline-episode-row.is-selected .timeline-node-branch {
+  background: linear-gradient(90deg, #ff5b42, rgba(255, 92, 66, 0.85));
+  box-shadow: 0 0 8px rgba(255, 48, 24, 0.72);
+}
+
+/* ==========================================================================
+   Weathered 3D Episode Card Plaques
+   ========================================================================== */
+.episode-plaque {
+  position: relative;
+  border-radius: 10px;
+  border: 1.5px solid rgba(155, 130, 134, 0.26);
+  background: linear-gradient(
+    115deg,
+    rgba(16, 12, 16, 0.88) 0%,
+    rgba(11, 8, 12, 0.9) 56%,
+    rgba(18, 11, 16, 0.78) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform-origin: left center;
+  transform: perspective(1000px) rotateY(-3.5deg) rotateX(1deg);
+  transition:
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease,
+    box-shadow 340ms ease,
+    opacity 320ms ease,
+    filter 320ms ease;
+  overflow: hidden;
+}
+
+.episode-plaque:hover,
+.episode-plaque.is-lit {
+  border-color: rgba(255, 72, 48, 0.92);
+  transform: perspective(1000px) rotateY(-1.2deg) rotateX(0.3deg) translateY(-2px) scale(1.008);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.82),
+    0 0 24px rgba(255, 46, 20, 0.54),
+    inset 0 0 24px rgba(229, 41, 5, 0.24),
+    inset 0 1px 0 rgba(255, 210, 198, 0.35);
+}
+
+.episode-plaque.is-selected {
+  z-index: 4;
+  border-color: #ff5138;
+  transform: perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1.016);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.9),
+    0 0 34px rgba(255, 44, 18, 0.68),
+    inset 0 0 34px rgba(229, 41, 5, 0.3),
+    inset 0 1px 0 rgba(255, 232, 224, 0.45);
+}
+
+.episode-plaque.is-collapsed {
+  opacity: 0.62;
+  filter: saturate(0.45) brightness(0.86);
+  transform: perspective(1000px) rotateY(-2deg) scale(0.99);
+}
+
+.episode-plaque.is-collapsed:hover {
+  opacity: 0.95;
+  filter: saturate(0.95) brightness(1);
+  border-color: rgba(255, 68, 44, 0.72);
+  transform: perspective(1000px) rotateY(-0.5deg) scale(1);
+}
+
+.episode-card-trigger {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: block;
+}
+
+.episode-art-backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.episode-art-backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.76;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.68) 38%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.68) 38%, #000 100%);
+  transition: transform 420ms ease, opacity 320ms ease;
+}
+
+.episode-plaque:hover .episode-art-backdrop img,
+.episode-plaque.is-selected .episode-art-backdrop img {
+  opacity: 0.88;
+  transform: scale(1.04);
+}
+
+.episode-plaque.is-collapsed .episode-art-backdrop {
+  width: 44%;
+}
+
+.episode-plaque.is-collapsed .episode-art-backdrop img {
+  opacity: 0.46;
+}
+
+.episode-edge-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(255, 92, 66, 0.28), transparent 34%),
+    radial-gradient(circle at 92% 88%, rgba(255, 68, 44, 0.24), transparent 36%);
+  transition: opacity 280ms ease;
+}
+
+.episode-plaque.is-lit .episode-edge-aura,
+.episode-plaque.is-selected .episode-edge-aura,
+.episode-plaque:hover .episode-edge-aura {
+  opacity: 1;
+}
+
+.episode-main-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.85rem, 1.5vw, 1.35rem);
+  padding: clamp(0.75rem, 1.45vh, 1.05rem) clamp(0.9rem, 1.5vw, 1.35rem);
+  transition: padding 320ms ease;
+}
+
+.episode-plaque.is-collapsed .episode-main-row {
+  padding-block: 0.58rem;
+}
+
+/* Ripped Weathered Left Patch (EP. 01 / EP. 02 / EP. 03) */
+.episode-patch {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(82px, 8.2vw, 108px);
+  height: clamp(68px, 8vh, 84px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(64, 52, 54, 0.72), rgba(26, 20, 24, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  clip-path: polygon(
+    2% 4%,
+    96% 0%,
+    100% 94%,
+    74% 100%,
+    38% 96%,
+    4% 100%,
+    0% 56%
+  );
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85);
+  transition:
+    width 320ms ease,
+    height 320ms ease,
+    background 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.episode-patch-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 2px,
+    rgba(0, 0, 0, 0.25) 2px,
+    rgba(0, 0, 0, 0.25) 14px
+  );
+}
+
+.episode-patch-code {
+  position: relative;
+  z-index: 2;
+  font-family: 'ITC Benguiat Condensed Bold', serif;
+  font-style: italic;
+  font-size: clamp(1.02rem, 1.35vw, 1.32rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 92, 68, 0.9);
+  text-shadow: 0 0 10px rgba(255, 44, 20, 0.65);
+  transition: color 280ms ease, text-shadow 280ms ease;
+}
+
+.episode-plaque.is-selected .episode-patch {
+  border-color: rgba(255, 92, 66, 0.8);
+  background: linear-gradient(150deg, rgba(168, 22, 14, 0.62), rgba(34, 10, 14, 0.94));
+  box-shadow:
+    inset 0 0 20px rgba(255, 48, 24, 0.35),
+    0 0 18px rgba(255, 48, 24, 0.36);
+}
+
+.episode-plaque.is-selected .episode-patch-code,
+.episode-plaque.is-lit .episode-patch-code {
+  color: #ffedea;
+  text-shadow: 0 0 14px rgba(255, 52, 24, 0.95);
+}
+
+.episode-plaque.is-collapsed .episode-patch {
+  width: clamp(68px, 6.4vw, 84px);
+  height: 44px;
+}
+
+.episode-plaque.is-collapsed .episode-patch-code {
+  font-size: 0.92rem;
+  color: rgba(226, 232, 244, 0.66);
+  text-shadow: none;
+}
+
+/* Main Text Copy */
+.episode-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.episode-day-eyebrow {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(0.68rem, 0.82vw, 0.84rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(212, 218, 232, 0.78);
+  text-transform: uppercase;
+}
+
+.episode-plaque.is-selected .episode-day-eyebrow {
+  color: rgba(255, 228, 222, 0.92);
+}
+
+.episode-title {
+  margin: 0;
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-size: clamp(1.38rem, 2.15vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.02;
+  color: #ff4730;
+  text-shadow:
+    0 0 14px rgba(255, 44, 20, 0.75),
+    0 2px 10px rgba(0, 0, 0, 0.95);
+  transition: font-size 320ms ease, color 280ms ease;
+}
+
+.episode-plaque.is-selected .episode-title {
+  font-size: clamp(1.55rem, 2.4vw, 2.45rem);
+  color: #ff5840;
+  text-shadow:
+    0 0 18px rgba(255, 54, 28, 0.92),
+    0 3px 14px rgba(0, 0, 0, 0.95);
+}
+
+.episode-plaque.is-collapsed .episode-title {
+  font-size: clamp(1.08rem, 1.45vw, 1.45rem);
+  color: rgba(220, 198, 198, 0.62);
+  text-shadow: none;
+}
+
+.episode-meta-row {
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.05rem;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(0.66rem, 0.78vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(235, 240, 248, 0.9);
+}
+
+.episode-plaque.is-selected .episode-meta-row {
+  gap: 0.45rem 0.7rem;
+}
+
+.episode-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.episode-meta-item svg {
+  width: 14px;
+  height: 14px;
+  color: #ff563c;
+  flex-shrink: 0;
+}
+
+.episode-meta-sep {
+  color: rgba(255, 86, 62, 0.45);
+}
+
+/* Status Emblem inside Collapsed Cards (Check / Lock) */
+.episode-status-badge {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 10, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(232, 236, 246, 0.75);
+}
+
+.episode-status-badge svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ==========================================================================
+   Accordion Expanded 6-Node Horizontal Sub-Timeline
+   ========================================================================== */
+.episode-expand-shell {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.episode-plaque.is-selected .episode-expand-shell {
+  grid-template-rows: 1fr;
+}
+
+.episode-expand-inner {
+  overflow: hidden;
+}
+
+.subtimeline-wrap {
+  position: relative;
+  z-index: 2;
+  padding: 0.45rem clamp(1rem, 2vw, 1.75rem) 1.05rem;
+}
+
+.subtimeline-track-line {
+  position: absolute;
+  left: clamp(2rem, 4vw, 3.2rem);
+  right: clamp(2rem, 4vw, 3.2rem);
+  top: calc(0.45rem + 9px);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 64, 40, 0.35),
+    #ff4d32 16%,
+    #ff6f56 50%,
+    #ff4d32 84%,
+    rgba(255, 64, 40, 0.35)
+  );
+  box-shadow: 0 0 12px rgba(255, 48, 24, 0.85);
+  transform-origin: left center;
+  animation: subtimeline-line-draw 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.subtimeline-stops {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.subtimeline-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.32rem;
+  animation: subtimeline-stop-reveal 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(80ms + var(--stop-index, 0) * 55ms);
+}
+
+.subtimeline-node {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid #ff5c42;
+  background: rgba(14, 6, 10, 0.96);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px rgba(255, 48, 24, 0.85);
+}
+
+.subtimeline-node-core {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff;
+}
+
+.subtimeline-time {
+  margin-top: 0.15rem;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(0.62rem, 0.74vw, 0.78rem);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.subtimeline-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(0.56rem, 0.66vw, 0.72rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgba(232, 236, 246, 0.86);
+}
+
+@keyframes subtimeline-line-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes subtimeline-stop-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Right Vertical Rail Slider (^ --- pill --- v)
+   ========================================================================== */
+.timeline-right-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.25rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 76, 52, 0.22);
+  background: linear-gradient(180deg, rgba(16, 8, 14, 0.68), rgba(10, 6, 12, 0.74));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.rail-step-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #ff563c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+.rail-step-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rail-step-btn:hover:not(:disabled) {
+  color: #ffffff;
+  filter: drop-shadow(0 0 10px rgba(255, 58, 34, 0.9));
+  transform: scale(1.12);
+}
+
+.rail-step-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.rail-track-bar {
+  position: relative;
+  flex: 1;
+  width: 2px;
+  margin-block: 0.55rem;
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+}
+
+.rail-track-thumb {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 6px;
+  height: 33.333%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff7056, #ff331c);
+  box-shadow: 0 0 12px rgba(255, 48, 24, 0.95);
+  transform: translate(-50%, calc(var(--rail-active-idx, 0) * 100%));
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   Focus & Responsive Breakpoints
+   ========================================================================== */
+.timeline-overview-btn:focus-visible,
+.timeline-spine-node:focus-visible,
+.episode-card-trigger:focus-visible,
+.rail-step-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1120px) {
+  .subtimeline-stops {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.75rem;
+  }
+
+  .subtimeline-track-line {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .timeline-body-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-right-rail {
+    display: none;
+  }
+
+  .timeline-episode-row {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .timeline-vertical-spine {
+    left: 12px;
+  }
+
+  .timeline-overview-btn {
+    left: 1px;
+  }
+
+  .timeline-spine-node {
+    margin-left: 2px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .episode-main-row {
+    flex-wrap: wrap;
+  }
+
+  .episode-patch {
+    width: 70px;
+    height: 48px;
+  }
+
+  .subtimeline-stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .episode-plaque,
+  .episode-expand-shell,
+  .rail-track-thumb,
+  .subtimeline-track-line,
+  .subtimeline-stop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
