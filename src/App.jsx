@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import LoadingScreen from './components/LoadingScreen'
 import MainPage from './components/MainPage'
 import AdminPage from './components/AdminPage'
+import EventsPage from './components/EventsPage'
+import { EVENT_CATEGORY_LABELS, LEGACY_CATEGORY_ALIASES } from './data/eventsPageData'
 import { initIntroSessionTracker } from './utils/heroAudio'
 import './App.css'
 
@@ -32,7 +34,19 @@ function App() {
   const normalizedPath = currentPath.replace(/\/+$/, '') || '/'
   const isAdminPage = normalizedPath === '/admin'
   const eventsMatch = normalizedPath.match(/^\/events\/([^/]+)$/)
-  const eventCategorySlug = eventsMatch ? decodeURIComponent(eventsMatch[1]) : null
+  const eventsSlug = eventsMatch
+    ? decodeURIComponent(eventsMatch[1]).toLowerCase()
+    : null
+  // Known category slugs (plus legacy hero-brick aliases) open the real
+  // Events listing; anything else keeps the previous TrackPage dummy.
+  const eventsCategory =
+    eventsSlug && EVENT_CATEGORY_LABELS[eventsSlug]
+      ? eventsSlug
+      : eventsSlug && LEGACY_CATEGORY_ALIASES[eventsSlug]
+        ? LEGACY_CATEGORY_ALIASES[eventsSlug]
+        : null
+  const isEventsPage = normalizedPath === '/events' || Boolean(eventsCategory)
+  const trackSlug = eventsSlug && !eventsCategory ? eventsSlug : null
 
   const [loading, setLoading] = useState(() => {
     return (
@@ -56,11 +70,13 @@ function App() {
 
       {isAdminPage ? (
         <AdminPage />
+      ) : isEventsPage ? (
+        <EventsPage category={eventsCategory} onNavigate={navigate} />
       ) : (
-        (mainMounted || eventCategorySlug) && (
+        (mainMounted || trackSlug) && (
           <MainPage
             heroReady={!loading}
-            eventCategorySlug={eventCategorySlug}
+            eventCategorySlug={trackSlug}
             onNavigate={navigate}
           />
         )
