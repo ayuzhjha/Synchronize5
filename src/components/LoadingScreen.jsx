@@ -1,11 +1,65 @@
-import { memo, useEffect, useState, useRef, useCallback } from 'react'
+import { memo, useEffect, useState, useRef, useCallback, useMemo } from 'react'
+import LoaderCanvas from './LoaderCanvas'
+import {
+  LOADER_MESSAGES,
+  SLOW_NETWORK_MESSAGES,
+  VERY_SLOW_NETWORK_MESSAGE,
+} from '../data/loaderMessages'
+import {
+  formatMb,
+  getSitePreloadSnapshot,
+  startSitePreload,
+  subscribeToSitePreload,
+} from '../utils/sitePreloader'
 import './LoadingScreen.css'
 
 const FUR_COUNT = 31
 const LAMP_COUNT = 28
+const MIN_VISUAL_LOAD_MS = 1150
+const READY_TRANSITION_DELAY_MS = 420
+const PLAY_BACKDROP_GUARD_MS = 380
+const MESSAGE_ROTATE_MS = 3400
 
 const furIndices = Array.from({ length: FUR_COUNT }, (_, i) => FUR_COUNT - i)
 const lampIndices = Array.from({ length: LAMP_COUNT }, (_, i) => i + 1)
+
+function buildTaperedCrescentPath({
+  cx = 60,
+  cy = 60,
+  radius = 48,
+  startDeg = 180,
+  sweepDeg = 175,
+  headHalfWidth = 3.9,
+  tailHalfWidth = 0.08,
+  steps = 44,
+} = {}) {
+  const outer = []
+  const inner = []
+
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps
+    const angle = ((startDeg - t * sweepDeg) * Math.PI) / 180
+    const w = tailHalfWidth + (headHalfWidth - tailHalfWidth) * Math.pow(1 - t, 1.55)
+    const cos = Math.cos(angle)
+    const sin = Math.sin(angle)
+    outer.push([cx + (radius + w) * cos, cy + (radius + w) * sin])
+    inner.push([cx + (radius - w) * cos, cy + (radius - w) * sin])
+  }
+
+  const fmt = ([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`
+  const parts = [`M ${fmt(outer[0])}`]
+  for (let i = 1; i <= steps; i += 1) {
+    parts.push(`L ${fmt(outer[i])}`)
+  }
+  for (let i = steps; i >= 0; i -= 1) {
+    parts.push(`L ${fmt(inner[i])}`)
+  }
+  parts.push(
+    `A ${headHalfWidth.toFixed(2)} ${headHalfWidth.toFixed(2)} 0 0 0 ${fmt(outer[0])}`
+  )
+  parts.push('Z')
+  return parts.join(' ')
+}
 
 const EffectBrush = memo(function EffectBrush() {
   return (
@@ -54,12 +108,40 @@ export default function LoadingScreen({
   onFadeStart,
   onComplete,
 }) {
-  const [started, setStarted] = useState(false)
-  const [needsClick, setNeedsClick] = useState(false)
+  const [phase, setPhase] = useState('loading') // 'loading' | 'ready' | 'playing'
   const [fading, setFading] = useState(false)
+  const [preload, setPreload] = useState(() => getSitePreloadSnapshot())
+  const [displayProgress, setDisplayProgress] = useState(0)
+  const [messageIndex, setMessageIndex] = useState(0)
+  const [slowMsgIndex, setSlowMsgIndex] = useState(0)
+  const [isRingHovered, setIsRingHovered] = useState(false)
+  const [pulseCount, setPulseCount] = useState(0)
+  const [isGlitching, setIsGlitching] = useState(false)
 
   const audioRef = useRef(null)
+  const pulseCtxRef = useRef(null)
   const startedRef = useRef(false)
+  const readyEnteredAtRef = useRef(0)
+  const pointerRef = useRef({ x: -9999, y: -9999, active: false })
+  const pulseQueueRef = useRef([])
+  const isRingHoveredRef = useRef(false)
+  const isReadyRef = useRef(false)
+  const preloadRef = useRef(preload)
+  const glitchTimerRef = useRef(0)
+
+  const crescentPath = useMemo(() => buildTaperedCrescentPath(), [])
+
+  useEffect(() => {
+    preloadRef.current = preload
+  }, [preload])
+
+  useEffect(() => {
+    isRingHoveredRef.current = isRingHovered
+  }, [isRingHovered])
+
+  useEffect(() => {
+    isReadyRef.current = phase === 'ready'
+  }, [phase])
 
   const getAudio = useCallback(() => {
     if (!audioRef.current) {
@@ -71,48 +153,152 @@ export default function LoadingScreen({
     return audioRef.current
   }, [])
 
+  const playPulsePing = useCallback((boost = 0) => {
+    if (typeof window === 'undefined') return
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      if (!AudioCtx) return
+      if (!pulseCtxRef.current) {
+        pulseCtxRef.current = new AudioCtx()
+      }
+      const ctx = pulseCtxRef.current
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => { })
+      }
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const now = ctx.currentTime
+      const baseFreq = 190 + (boost % 6) * 32
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(baseFreq, now)
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.14)
+      gain.gain.setValueAtTime(0.045, now)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now)
+      osc.stop(now + 0.17)
+    } catch {
+      // Ignore Web Audio errors when blocked
+    }
+  }, [])
+
+  // Start real site-wide file preloading and prepare intro audio
+  useEffect(() => {
+    getAudio()
+    startSitePreload()
+    const unsubscribe = subscribeToSitePreload((snapshot) => {
+      setPreload(snapshot)
+    })
+
+    return () => {
+      unsubscribe()
+      if (audioRef.current) {
+        audioRef.current.pause()
+      }
+      if (pulseCtxRef.current) {
+        pulseCtxRef.current.close().catch(() => { })
+        pulseCtxRef.current = null
+      }
+      window.clearTimeout(glitchTimerRef.current)
+    }
+  }, [getAudio])
+
+  // Smoothly animate displayed percentage toward actual loaded byte ratio
+  useEffect(() => {
+    if (phase !== 'loading') return undefined
+
+    let rafId = 0
+    let lastTime = performance.now()
+    let current = 0
+    const maxStepRate = 1 / (MIN_VISUAL_LOAD_MS / 1000)
+
+    const step = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
+      lastTime = now
+
+      const snap = preloadRef.current
+      const target = snap.complete ? 1 : Math.min(0.99, snap.progress)
+      const diff = target - current
+
+      if (diff > 0) {
+        const desiredStep = Math.max(diff * Math.min(1, dt * 8.5), dt * 0.15)
+        const cappedStep = Math.min(diff, Math.min(desiredStep, dt * maxStepRate))
+        current = Math.min(target, current + cappedStep)
+      }
+
+      setDisplayProgress(current)
+
+      if (snap.complete && current >= 0.998) {
+        setDisplayProgress(1)
+        return
+      }
+      rafId = window.requestAnimationFrame(step)
+    }
+
+    rafId = window.requestAnimationFrame(step)
+    return () => window.cancelAnimationFrame(rafId)
+  }, [phase])
+
+  const displayPercent =
+    preload.complete && displayProgress >= 0.998
+      ? 100
+      : Math.min(99, Math.floor(displayProgress * 100))
+
+  // Transition to Play button page ONLY after all files are loaded (100%)
+  useEffect(() => {
+    if (phase !== 'loading' || !preload.complete || displayPercent < 100) {
+      return undefined
+    }
+
+    const timer = window.setTimeout(() => {
+      readyEnteredAtRef.current = performance.now()
+      setPhase('ready')
+    }, READY_TRANSITION_DELAY_MS)
+
+    return () => window.clearTimeout(timer)
+  }, [phase, preload.complete, displayPercent])
+
+  // Rotate interactive hints, Stranger Things quotes, and TechFest messages
+  useEffect(() => {
+    if (phase !== 'loading') return undefined
+
+    const timer = window.setInterval(() => {
+      setMessageIndex((prev) => (prev + 1) % LOADER_MESSAGES.length)
+      if (preloadRef.current.isSlowNetwork) {
+        setSlowMsgIndex((prev) => (prev + 1) % SLOW_NETWORK_MESSAGES.length)
+      }
+    }, MESSAGE_ROTATE_MS)
+
+    return () => window.clearInterval(timer)
+  }, [phase])
+
   const startIntro = useCallback(() => {
-    if (startedRef.current) return
+    if (startedRef.current || phase !== 'ready') return
     startedRef.current = true
-    setNeedsClick(false)
-    setStarted(true)
+    setPhase('playing')
 
     const audio = getAudio()
     audio.currentTime = 0
     audio.play().catch((err) => {
       console.warn('Audio play error:', err)
     })
-  }, [getAudio])
+  }, [getAudio, phase])
 
+  // Allow Enter or Space to start once the Play button page is visible
   useEffect(() => {
-    const audio = getAudio()
+    if (phase !== 'ready') return undefined
 
-    // Attempt autoplay immediately
-    audio
-      .play()
-      .then(() => {
-        // Autoplay succeeded without user gesture
-        startedRef.current = true
-        setStarted(true)
-      })
-      .catch(() => {
-        // Autoplay blocked by browser policy; wait for user click/tap
-        setNeedsClick(true)
-      })
-
-    const handleWindowGesture = () => {
-      startIntro()
+    const handleKeyDown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        startIntro()
+      }
     }
 
-    window.addEventListener('pointerdown', handleWindowGesture)
-    window.addEventListener('keydown', handleWindowGesture)
-
-    return () => {
-      window.removeEventListener('pointerdown', handleWindowGesture)
-      window.removeEventListener('keydown', handleWindowGesture)
-      audio.pause()
-    }
-  }, [getAudio, startIntro])
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [phase, startIntro])
 
   const onFadeStartRef = useRef(onFadeStart)
 
@@ -122,7 +308,7 @@ export default function LoadingScreen({
 
   // Countdown duration starts only once audio & animation actually start
   useEffect(() => {
-    if (!started) return
+    if (phase !== 'playing') return undefined
 
     const timer = setTimeout(() => {
       onFadeStartRef.current?.()
@@ -130,10 +316,10 @@ export default function LoadingScreen({
     }, duration)
 
     return () => clearTimeout(timer)
-  }, [started, duration])
+  }, [phase, duration])
 
   useEffect(() => {
-    if (!fading) return
+    if (!fading) return undefined
 
     const fadeTimer = setTimeout(() => {
       if (onComplete) {
@@ -144,29 +330,206 @@ export default function LoadingScreen({
     return () => clearTimeout(fadeTimer)
   }, [fading, onComplete])
 
+  const triggerInteractivePulse = useCallback(
+    (clientX, clientY) => {
+      pulseQueueRef.current.push({ x: clientX, y: clientY })
+      setPulseCount((prev) => {
+        const next = prev + 1
+        playPulsePing(next)
+        return next
+      })
+      setMessageIndex((prev) => (prev + 1) % LOADER_MESSAGES.length)
+      setIsGlitching(true)
+      window.clearTimeout(glitchTimerRef.current)
+      glitchTimerRef.current = window.setTimeout(() => {
+        setIsGlitching(false)
+      }, 240)
+    },
+    [playPulsePing]
+  )
+
+  const handleContainerPointerMove = useCallback((e) => {
+    pointerRef.current = { x: e.clientX, y: e.clientY, active: true }
+  }, [])
+
+  const handleContainerPointerLeave = useCallback(() => {
+    pointerRef.current = { x: -9999, y: -9999, active: false }
+  }, [])
+
+  const handleContainerClick = useCallback(
+    (e) => {
+      if (phase === 'loading') {
+        const x = e.clientX || (window.innerWidth || 1280) * 0.5
+        const y = e.clientY || (window.innerHeight || 720) * 0.5
+        triggerInteractivePulse(x, y)
+        return
+      }
+      if (phase === 'ready') {
+        if (performance.now() - readyEnteredAtRef.current >= PLAY_BACKDROP_GUARD_MS) {
+          startIntro()
+        }
+      }
+    },
+    [phase, startIntro, triggerInteractivePulse]
+  )
+
+  const activeMessage = LOADER_MESSAGES[messageIndex % LOADER_MESSAGES.length]
+  const slowNoticeText = preload.isVerySlowNetwork
+    ? VERY_SLOW_NETWORK_MESSAGE
+    : SLOW_NETWORK_MESSAGES[slowMsgIndex % SLOW_NETWORK_MESSAGES.length]
+
+  const isTelekineticBoost = pulseCount >= 5
   const characters = (text || letter || 'XIM').split('')
 
   return (
     <div
       id="container"
-      className={fading ? 'fade-out' : ''}
-      onClick={!started ? startIntro : undefined}
-      style={{ cursor: needsClick && !started ? 'pointer' : 'default' }}
+      className={`${fading ? 'fade-out' : ''} ${phase === 'loading' ? 'is-interactive-void' : ''}`}
+      onPointerMove={phase !== 'playing' ? handleContainerPointerMove : undefined}
+      onPointerLeave={phase !== 'playing' ? handleContainerPointerLeave : undefined}
+      onClick={phase !== 'playing' ? handleContainerClick : undefined}
+      style={{ cursor: phase === 'ready' ? 'pointer' : phase === 'loading' ? 'crosshair' : 'default' }}
     >
-      {needsClick && !started && (
-        <button
-          type="button"
-          className="intro-play-btn"
-          onClick={startIntro}
-          aria-label="Play"
-        >
-          <svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </button>
+      {phase !== 'playing' && (
+        <LoaderCanvas
+          pointerRef={pointerRef}
+          pulseQueueRef={pulseQueueRef}
+          isRingHoveredRef={isRingHoveredRef}
+          isReadyRef={isReadyRef}
+        />
       )}
 
-      {started && (
+      {phase === 'loading' && (
+        <div className="loader-stage">
+          <div
+            className={`loader-ring-wrap ${isRingHovered ? 'is-hovered' : ''} ${displayPercent === 100 ? 'is-complete' : ''
+              } ${isGlitching ? 'is-glitching' : ''}`}
+            role="progressbar"
+            aria-valuenow={displayPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Loading Synchronize Season 5 website files"
+            onMouseEnter={() => setIsRingHovered(true)}
+            onMouseLeave={() => setIsRingHovered(false)}
+          >
+            <div className="loader-ring-aura" aria-hidden="true" />
+            <svg
+              className="loader-orbit-svg"
+              viewBox="0 0 120 120"
+              aria-hidden="true"
+            >
+              <circle
+                className="loader-orbit-ring"
+                cx="60"
+                cy="60"
+                r="55"
+              />
+            </svg>
+            <svg
+              className="loader-arc-svg"
+              viewBox="0 0 120 120"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="loader-arc-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stopColor="#ff1e27" stopOpacity="1" />
+                  <stop offset="52%" stopColor="#e40913" stopOpacity="0.94" />
+                  <stop offset="100%" stopColor="#9d030a" stopOpacity="0.16" />
+                </linearGradient>
+              </defs>
+              <path d={crescentPath} fill="url(#loader-arc-grad)" />
+            </svg>
+            <span className="loader-percent-text" data-text={`${displayPercent}%`}>
+              {displayPercent}%
+            </span>
+          </div>
+
+          <div className="loader-telemetry-wrap" aria-live="polite">
+            <div className={`loader-file-status ${isRingHovered ? 'is-expanded' : ''}`}>
+              <span className="loader-file-count">
+                {preload.loadedCount} / {preload.totalCount} FILES
+              </span>
+              <span className="loader-file-sep" aria-hidden="true">
+                ·
+              </span>
+              <span className="loader-file-bytes">
+                {formatMb(preload.loadedBytes)} / {formatMb(preload.totalBytes)}
+              </span>
+            </div>
+
+            <p className="loader-active-file">
+              {isRingHovered
+                ? isTelekineticBoost
+                  ? 'ELEVEN LINK ACTIVE // ALL TELEMETRY LOCKED'
+                  : 'SIGNAL LOCKED // HOVER MAGIC WORKS SITE-WIDE'
+                : preload.currentFile}
+            </p>
+
+            {preload.isSlowNetwork && (
+              <div className="loader-slow-banner" role="status">
+                <span className="loader-slow-dot" aria-hidden="true" />
+                <span>{slowNoticeText}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className={`loader-message-card ${isGlitching ? 'is-glitching' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation()
+                triggerInteractivePulse(
+                  e.clientX || (window.innerWidth || 1280) * 0.5,
+                  e.clientY || (window.innerHeight || 720) * 0.65
+                )
+              }}
+              aria-label="Next transmission message"
+            >
+              <span className="loader-message-tag">
+                {isTelekineticBoost && pulseCount % 3 === 0
+                  ? 'TELEKINESIS'
+                  : activeMessage.tag}
+              </span>
+              <span key={messageIndex} className="loader-message-text">
+                {isTelekineticBoost && pulseCount % 3 === 0
+                  ? 'Curiosity door unlocked — hover & drag anything inside the portal!'
+                  : activeMessage.text}
+              </span>
+            </button>
+
+            <p className="loader-interaction-hint">
+              MOVE CURSOR TO STIR SPORES · HOVER RING TO INSPECT · CLICK FOR NEXT CLUE
+            </p>
+          </div>
+        </div>
+      )}
+
+      {phase === 'ready' && (
+        <div className="loader-ready-stage">
+          <div className="loader-play-wrap">
+            <button
+              type="button"
+              className="intro-play-btn"
+              onClick={(e) => {
+                e.stopPropagation()
+                startIntro()
+              }}
+              aria-label="Play Synchronize Season 5 intro"
+            >
+              <svg viewBox="0 0 24 24" width="46" height="46" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </button>
+          </div>
+          <div className="loader-ready-copy">
+            <span className="loader-ready-badge">
+              100% SYNCED · {preload.totalCount} / {preload.totalCount} FILES READY
+            </span>
+            <p className="loader-ready-prompt">CLICK PLAY TO ENTER SYNCHRONIZE SEASON 5</p>
+          </div>
+        </div>
+      )}
+
+      {phase === 'playing' && (
         characters.length > 1 ? (
           <div className="intro-word">
             {characters.map((char, idx) => (
