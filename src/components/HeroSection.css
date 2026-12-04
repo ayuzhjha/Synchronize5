@@ -656,7 +656,7 @@
   padding: 0;
   background: transparent;
   pointer-events: auto;
-  cursor: grab;
+  cursor: url('/hand.cur') 19 22, grab;
   touch-action: none;
   user-select: none;
   overflow: visible;
@@ -665,7 +665,7 @@
 }
 
 .floating-brick.is-dragging {
-  cursor: grabbing;
+  cursor: url('/grab.cur') 17 19, grabbing;
   z-index: 60;
 }
 

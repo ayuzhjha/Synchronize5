@@ -32,7 +32,7 @@ input[type='submit'],
 input[type='reset'],
 label[for],
 select {
-  cursor: url('/cursor.cur') 1 1, pointer;
+  cursor: url('/pointer.cur') 12 2, pointer;
 }
 
 html.has-custom-cursor,

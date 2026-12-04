@@ -2,20 +2,32 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import './GlitchCursor.css'
 
-const INTERACTIVE_SELECTOR = [
+const CURSORS = {
+  default: { src: '/cursor.cur', width: 40, height: 43, hx: 1, hy: 1 },
+  pointer: { src: '/pointer.cur', width: 33, height: 45, hx: 12, hy: 2 },
+  hand: { src: '/hand.cur', width: 38, height: 44, hx: 19, hy: 22 },
+  grab: { src: '/grab.cur', width: 35, height: 38, hx: 17, hy: 19 },
+}
+
+const GRAB_SELECTOR = '.floating-brick, [data-cursor="grab"]'
+const GRABBING_SELECTOR = '.floating-brick.is-dragging, [data-cursor="grabbing"]'
+
+const POINTER_SELECTOR = [
   'a[href]',
   'button',
   'summary',
   'select',
-  'input',
-  'textarea',
+  'input[type="button"]',
+  'input[type="submit"]',
+  'input[type="reset"]',
+  'input[type="checkbox"]',
+  'input[type="radio"]',
   'label[for]',
   '[role="button"]',
   '[role="link"]',
   '[role="tab"]',
   '[role="menuitem"]',
   '[tabindex]:not([tabindex="-1"])',
-  '.floating-brick',
   '.about-tv-wrap',
   '.event-tile-media',
   '.event-tile-view-all',
@@ -24,14 +36,30 @@ const INTERACTIVE_SELECTOR = [
   '[style*="cursor:pointer"]',
 ].join(', ')
 
-function isInteractiveElement(target) {
-  if (!(target instanceof Element)) return false
-  const match = target.closest(INTERACTIVE_SELECTOR)
-  if (!match) return false
-  if (match.hasAttribute('disabled') || match.getAttribute('aria-disabled') === 'true') {
-    return false
+function resolveCursorMode(target, isPressed) {
+  if (document.querySelector('.floating-brick.is-dragging')) {
+    return 'grab'
   }
-  return true
+  if (!(target instanceof Element)) return 'default'
+
+  if (target.closest(GRABBING_SELECTOR)) {
+    return 'grab'
+  }
+  const grabTarget = target.closest(GRAB_SELECTOR)
+  if (grabTarget && !grabTarget.hasAttribute('disabled')) {
+    return isPressed ? 'grab' : 'hand'
+  }
+
+  const pointerTarget = target.closest(POINTER_SELECTOR)
+  if (
+    pointerTarget &&
+    !pointerTarget.hasAttribute('disabled') &&
+    pointerTarget.getAttribute('aria-disabled') !== 'true'
+  ) {
+    return 'pointer'
+  }
+
+  return 'default'
 }
 
 function getCursorEligibility() {
@@ -49,6 +77,9 @@ export default function GlitchCursor() {
 
   const cursorRef = useRef(null)
   const pulseRef = useRef(null)
+  const coreImgRef = useRef(null)
+  const sliceAImgRef = useRef(null)
+  const sliceBImgRef = useRef(null)
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -80,11 +111,20 @@ export default function GlitchCursor() {
 
     html.classList.add('has-custom-cursor')
 
+    // Preload all cursor variants so switching between arrow/pointer/hand/grab is instant.
+    const preloaded = Object.values(CURSORS).map((spec) => {
+      const img = new Image()
+      img.src = spec.src
+      return img
+    })
+
     let glitchTimer = 0
     let streakTimer = 0
     let ambientTimer = 0
     let isDisposed = false
-    let wasHovering = false
+    let currentMode = 'default'
+    let isPressed = false
+    let lastTarget = null
     let lastX = 0
     let lastY = 0
     let hasMoved = false
@@ -93,6 +133,28 @@ export default function GlitchCursor() {
       const el = cursorRef.current
       if (el) {
         el.dataset[name] = value
+      }
+    }
+
+    const applyCursorMode = (nextMode, shouldGlitchOnChange = true) => {
+      const el = cursorRef.current
+      if (!el || nextMode === currentMode) return
+
+      const spec = CURSORS[nextMode] || CURSORS.default
+      currentMode = nextMode
+      el.dataset.mode = nextMode
+      el.dataset.hover = nextMode === 'pointer' ? 'true' : 'false'
+      el.style.setProperty('--gc-w', `${spec.width}px`)
+      el.style.setProperty('--gc-h', `${spec.height}px`)
+      el.style.setProperty('--gc-hx', `${spec.hx}px`)
+      el.style.setProperty('--gc-hy', `${spec.hy}px`)
+
+      if (coreImgRef.current) coreImgRef.current.src = spec.src
+      if (sliceAImgRef.current) sliceAImgRef.current.src = spec.src
+      if (sliceBImgRef.current) sliceBImgRef.current.src = spec.src
+
+      if (shouldGlitchOnChange) {
+        triggerGlitch(165)
       }
     }
 
@@ -123,8 +185,7 @@ export default function GlitchCursor() {
       const el = cursorRef.current
       if (!el) return
 
-      // Hotspot of /cursor.cur is (1, 1)
-      el.style.transform = `translate3d(${x - 1}px, ${y - 1}px, 0)`
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`
       el.dataset.visible = 'true'
 
       if (hasMoved) {
@@ -146,18 +207,17 @@ export default function GlitchCursor() {
       hasMoved = true
       lastX = x
       lastY = y
+      lastTarget = target
 
-      const hovering = isInteractiveElement(target)
-      el.dataset.hover = hovering ? 'true' : 'false'
-      if (hovering && !wasHovering) {
-        triggerGlitch(170)
-      }
-      wasHovering = hovering
+      const nextMode = resolveCursorMode(target, isPressed)
+      applyCursorMode(nextMode, true)
     }
 
     const hideCursor = () => {
       hasMoved = false
-      wasHovering = false
+      isPressed = false
+      lastTarget = null
+      applyCursorMode('default', false)
       setCursorAttr('visible', 'false')
       setCursorAttr('hover', 'false')
       setCursorAttr('pressed', 'false')
@@ -175,6 +235,7 @@ export default function GlitchCursor() {
 
     const handlePointerDown = (e) => {
       if (e.pointerType === 'touch') return
+      isPressed = true
       showAt(e.clientX, e.clientY, e.target)
       setCursorAttr('pressed', 'true')
       triggerGlitch(220)
@@ -189,7 +250,13 @@ export default function GlitchCursor() {
 
     const handlePointerUp = (e) => {
       if (e.pointerType === 'touch') return
+      isPressed = false
       setCursorAttr('pressed', 'false')
+      const underPointer =
+        typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(e.clientX, e.clientY)
+          : lastTarget
+      applyCursorMode(resolveCursorMode(underPointer || e.target, false), false)
     }
 
     const handleVisibilityChange = () => {
@@ -210,6 +277,7 @@ export default function GlitchCursor() {
 
     return () => {
       isDisposed = true
+      preloaded.length = 0
       html.classList.remove('has-custom-cursor')
       window.clearTimeout(glitchTimer)
       window.clearTimeout(streakTimer)
@@ -233,14 +301,15 @@ export default function GlitchCursor() {
       <div
         ref={cursorRef}
         className="glitch-cursor"
+        data-mode="default"
         data-visible="false"
         data-hover="false"
         data-pressed="false"
         data-glitch="false"
         data-streak="false"
       >
+        <span ref={pulseRef} className="glitch-cursor-pulse" />
         <div className="glitch-cursor-body">
-          <span ref={pulseRef} className="glitch-cursor-pulse" />
           <span className="glitch-cursor-aura" />
 
           <span className="glitch-cursor-bars">
@@ -267,18 +336,21 @@ export default function GlitchCursor() {
           </svg>
 
           <img
+            ref={sliceAImgRef}
             src="/cursor.cur"
             alt=""
             className="glitch-cursor-img glitch-cursor-slice is-slice-a"
             draggable={false}
           />
           <img
+            ref={sliceBImgRef}
             src="/cursor.cur"
             alt=""
             className="glitch-cursor-img glitch-cursor-slice is-slice-b"
             draggable={false}
           />
           <img
+            ref={coreImgRef}
             src="/cursor.cur"
             alt=""
             className="glitch-cursor-img glitch-cursor-core"
