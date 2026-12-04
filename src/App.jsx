@@ -3,6 +3,7 @@ import LoadingScreen from './components/LoadingScreen'
 import MainPage from './components/MainPage'
 import AdminPage from './components/AdminPage'
 import EventsPage from './components/EventsPage'
+import GlitchCursor from './components/GlitchCursor'
 import { EVENT_CATEGORY_LABELS, LEGACY_CATEGORY_ALIASES } from './data/eventsPageData'
 import { initIntroSessionTracker } from './utils/heroAudio'
 import './App.css'
@@ -59,6 +60,7 @@ function App() {
 
   return (
     <div className="app-container">
+      <GlitchCursor />
       {loading && (
         <LoadingScreen
           text="XIM"

@@ -17,3 +17,25 @@ body,
 body {
   background-color: #000000;
 }
+
+html,
+body,
+#root {
+  cursor: url('/cursor.cur') 1 1, auto;
+}
+
+a,
+button,
+[role='button'],
+input[type='button'],
+input[type='submit'],
+input[type='reset'],
+label[for],
+select {
+  cursor: url('/cursor.cur') 1 1, pointer;
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
