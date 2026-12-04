@@ -42,6 +42,7 @@ export default function MainPage({
   const [hudNotice, setHudNotice] = useState(null)
   const [isHeroTimerHovered, setIsHeroTimerHovered] = useState(false)
   const [isPortalJumping, setIsPortalJumping] = useState(false)
+  const [jumpscareMode, setJumpscareMode] = useState('idle') // 'idle' | 'catchup' | 'buildup' | 'blackout' | 'monster'
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -133,6 +134,12 @@ export default function MainPage({
       ref={containerRef}
       className={`main-page ${isHeroTimerHovered ? 'is-timer-hovered' : ''} ${
         isPortalJumping ? 'is-portal-jumping' : ''
+      } ${
+        jumpscareMode === 'blackout' || jumpscareMode === 'catchup'
+          ? 'is-jumpscare-blackout'
+          : jumpscareMode === 'monster'
+            ? 'is-jumpscare-red-blur'
+            : ''
       }`}
     >
       {showApplication ? (
@@ -280,9 +287,14 @@ export default function MainPage({
               />
 
               <HeroSection
+                heroReady={heroReady}
                 playIntroOnLoad={heroReady && !hasOpenedApplication}
                 onOpenRegister={openApplication}
                 onTimerHoverChange={setIsHeroTimerHovered}
+                onJumpscareModeChange={(mode) => {
+                  if (mode !== 'idle') setHudNotice(null)
+                  setJumpscareMode(mode)
+                }}
                 onPortalJumpStart={() => {
                   setHudNotice(null)
                   setIsPortalJumping(true)

@@ -37,7 +37,10 @@ function waitForFontsReady(timeoutMs = 4500) {
   if (typeof document.fonts.load === 'function') {
     tasks.push(
       document.fonts.load('700 1em "ITC Benguiat Condensed Bold"').catch(() => []),
-      document.fonts.load('700 1em "Montserrat"').catch(() => [])
+      document.fonts.load('700 1em "Montserrat"').catch(() => []),
+      document.fonts.load('400 1em "Black Ops One"').catch(() => []),
+      document.fonts.load('400 1em "Skranji"').catch(() => []),
+      document.fonts.load('700 1em "Skranji"').catch(() => [])
     )
   }
 

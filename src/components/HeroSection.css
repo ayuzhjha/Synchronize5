@@ -386,11 +386,91 @@
   margin-top: clamp(0.28rem, 0.75vh, 0.72rem);
   font-family: 'Montserrat', sans-serif;
   font-size: clamp(0.74rem, min(1.4vw, 2.05vh), 1.38rem);
-  font-weight: 500;
+  font-weight: 800;
   letter-spacing: clamp(0.42em, 0.72vw, 0.68em);
-  color: rgba(236, 244, 255, 0.92);
-  text-shadow: 0 0 14px rgba(180, 215, 255, 0.45);
+  color: rgba(236, 244, 255, 0.6);
+  text-shadow: 0 0 12px rgba(180, 215, 255, 0.25);
   text-indent: clamp(0.42em, 0.72vw, 0.68em);
+}
+
+.black-ops-one-regular {
+  font-family: 'Black Ops One', system-ui;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.hero-portal-quote {
+  margin-top: clamp(0.35rem, 1.05vh, 0.85rem);
+  max-width: min(92vw, 680px);
+  padding: 0.24rem 0.9rem;
+  font-family: 'Black Ops One', system-ui;
+  font-size: clamp(0.84rem, min(1.25vw, 1.8vh), 1.15rem);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: #ffcf87;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.94),
+    0 0 14px rgba(255, 148, 66, 0.45);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 7, 14, 0.56) 0%,
+    rgba(6, 7, 14, 0.18) 65%,
+    transparent 100%
+  );
+  transition:
+    color 180ms ease,
+    text-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.hero-portal-quote.is-warning-1 {
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  color: #ff563e;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.96),
+    0 0 16px rgba(255, 48, 24, 0.88);
+  animation: quote-warn-twitch 220ms steps(2, end) 2;
+}
+
+.hero-portal-quote.is-warning-2 {
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.11em;
+  color: #ff2c18;
+  text-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.98),
+    0 0 18px rgba(255, 32, 16, 0.95),
+    0 0 34px rgba(229, 41, 5, 0.85);
+  animation: quote-warn-urgent 0.32s steps(2, end) infinite;
+}
+
+@keyframes quote-warn-twitch {
+  0% {
+    transform: translateX(-3px) skewX(-6deg);
+  }
+  50% {
+    transform: translateX(3px) skewX(5deg);
+  }
+  100% {
+    transform: translateX(0) skewX(0deg);
+  }
+}
+
+@keyframes quote-warn-urgent {
+  0%,
+  100% {
+    transform: translateX(-1.5px);
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(1.5px);
+    opacity: 0.84;
+  }
 }
 
 /* ==========================================================================
@@ -564,6 +644,65 @@
   pointer-events: none;
 }
 
+.portal-ripple-canvas {
+  position: absolute;
+  left: 49.86%;
+  top: 46.56%;
+  width: 34.6%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  z-index: 4;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.portal-inner-trigger {
+  position: absolute;
+  left: 49.86%;
+  top: 46.56%;
+  width: 34.6%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  z-index: 6;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: url('/pointer.cur') 7 1, pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.portal-inner-trigger:disabled {
+  pointer-events: none;
+}
+
+.portal-inner-trigger:focus-visible {
+  box-shadow: inset 0 0 22px rgba(255, 62, 34, 0.7), 0 0 18px rgba(255, 48, 24, 0.65);
+}
+
+.hero-portal-wrap.is-portal-bothered .portal-glitch-stage {
+  transform:
+    translate3d(calc(var(--glitch-x) + var(--portal-bother-x, 0px)), var(--portal-bother-y, 0px), 0)
+    skewX(var(--glitch-skew))
+    scale(calc(var(--portal-sx) * var(--portal-bother-scale, 1)), calc(var(--portal-sy) * var(--portal-bother-scale, 1)));
+}
+
+.hero-portal-wrap.is-portal-bothered .hero-portal-img {
+  filter:
+    brightness(calc(1.06 + var(--portal-bother-glow, 0) * 0.28))
+    contrast(calc(1.02 + var(--portal-bother-glow, 0) * 0.14))
+    drop-shadow(0 0 calc(26px + var(--portal-bother-glow, 0) * 28px) rgba(255, 48, 24, 0.85));
+}
+
+.hero-portal-wrap.is-portal-bothered .portal-electric-corona {
+  opacity: calc(0.75 + var(--portal-bother-glow, 0) * 0.25);
+  filter: brightness(calc(1.1 + var(--portal-bother-glow, 0) * 0.55));
+}
+
 @keyframes corona-spin {
   to {
     transform: translate(-50%, -50%) rotate(360deg);
@@ -656,7 +795,7 @@
   padding: 0;
   background: transparent;
   pointer-events: auto;
-  cursor: url('/hand.cur') 19 22, grab;
+  cursor: url('/hand.cur') 11 13, grab;
   touch-action: none;
   user-select: none;
   overflow: visible;
@@ -665,7 +804,7 @@
 }
 
 .floating-brick.is-dragging {
-  cursor: url('/grab.cur') 17 19, grabbing;
+  cursor: url('/grab.cur') 10 11, grabbing;
   z-index: 60;
 }
 
@@ -1730,6 +1869,7 @@
   z-index: 60;
   width: min(92vw, 540px);
   padding: 1.5px;
+  font-family: 'Montserrat', sans-serif;
   filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.85));
 }
 
@@ -1781,15 +1921,21 @@
 }
 
 .toast-title {
-  font-size: 0.84rem;
-  letter-spacing: 0.08em;
+  font-family: 'Rajdhani', 'Montserrat', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
   color: #ffffff;
 }
 
 .toast-detail {
-  font-size: 0.72rem;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 500;
   line-height: 1.45;
-  color: rgba(220, 224, 236, 0.78);
+  letter-spacing: 0.01em;
+  color: rgba(220, 224, 236, 0.84);
 }
 
 .toast-actions {
@@ -2253,4 +2399,125 @@
 .hero-stage.is-jump-expand .hero-audio-dock {
   opacity: 0 !important;
   transition: opacity 0.42s ease-out !important;
+}
+
+/* 3s Buildup: Whole hero section glitching + portal shaking + BG water liquid */
+.hero-stage.is-jumpscare-buildup::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 34, 18, 0.08) 0px,
+      rgba(255, 34, 18, 0.08) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle at 50% 48%,
+      rgba(255, 38, 22, calc(0.08 + var(--buildup-p, 0) * 0.24)) 0%,
+      rgba(160, 12, 8, calc(0.14 + var(--buildup-p, 0) * 0.34)) 70%,
+      rgba(20, 0, 2, calc(0.24 + var(--buildup-p, 0) * 0.45)) 100%
+    );
+  opacity: calc(0.45 + var(--buildup-p, 0) * 0.55);
+  mix-blend-mode: screen;
+  animation: hero-buildup-flicker 110ms steps(2, end) infinite;
+}
+
+@keyframes hero-buildup-flicker {
+  0% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.84;
+  }
+}
+
+.hero-stage.is-jumpscare-buildup .hero-title-cluster,
+.hero-stage.is-jumpscare-buildup .hero-bricks-layer,
+.hero-stage.is-jumpscare-buildup .hero-tv-wrap,
+.hero-stage.is-jumpscare-buildup .hero-countdown-wrap,
+.hero-stage.is-jumpscare-buildup .hero-cta-cluster,
+.hero-stage.is-jumpscare-buildup .hero-status-hud,
+.hero-stage.is-jumpscare-buildup .hero-top-action {
+  transform:
+    translate3d(var(--hero-glitch-x, 0px), var(--hero-glitch-y, 0px), 0)
+    skewX(var(--hero-glitch-skew, 0deg));
+  filter:
+    drop-shadow(-3px 0 0 rgba(255, 28, 20, 0.75))
+    drop-shadow(3px 0 0 rgba(56, 228, 255, 0.55))
+    contrast(calc(1.06 + var(--buildup-p, 0) * 0.35));
+}
+
+.hero-stage.is-jumpscare-buildup .hero-portal-wrap {
+  transform:
+    translate3d(var(--portal-shake-x, 0px), var(--portal-shake-y, 0px), 0)
+    rotate(var(--portal-shake-rot, 0deg))
+    scale(var(--portal-shake-scale, 1));
+}
+
+.hero-stage.is-jumpscare-buildup .hero-portal-img {
+  filter:
+    brightness(calc(1.12 + var(--buildup-p, 0) * 0.45))
+    contrast(calc(1.1 + var(--buildup-p, 0) * 0.28))
+    drop-shadow(0 0 calc(30px + var(--buildup-p, 0) * 38px) rgba(255, 36, 18, 0.95));
+}
+
+.hero-stage.is-jumpscare-buildup .portal-electric-corona {
+  opacity: 1;
+  filter: brightness(calc(1.2 + var(--buildup-p, 0) * 0.65));
+}
+
+/* 2s Blackout between buildup and monster */
+.hero-stage.is-jumpscare-blackout .hero-bg-photo,
+.hero-stage.is-jumpscare-blackout .hero-vignette,
+.hero-stage.is-jumpscare-blackout .hero-bottom-fade,
+.hero-stage.is-jumpscare-blackout .hero-embers,
+.hero-stage.is-jumpscare-blackout .hero-mobile-brand,
+.hero-stage.is-jumpscare-blackout .hero-top-action,
+.hero-stage.is-jumpscare-blackout .hero-status-hud,
+.hero-stage.is-jumpscare-blackout .hero-title-cluster,
+.hero-stage.is-jumpscare-blackout .hero-portal-wrap,
+.hero-stage.is-jumpscare-blackout .hero-cta-cluster,
+.hero-stage.is-jumpscare-blackout .hero-bricks-layer,
+.hero-stage.is-jumpscare-blackout .hero-tv-wrap,
+.hero-stage.is-jumpscare-blackout .hero-countdown-wrap {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 70ms ease-out !important;
+}
+
+/* Monster jumpscare phase: keep BG visible with blur + red filter (NOT black), dim sharp UI chrome */
+.hero-stage.is-jumpscare-red-blur .hero-bg-photo,
+.hero-stage.is-jumpscare-red-blur .hero-portal-wrap,
+.hero-stage.is-jumpscare-red-blur .hero-bricks-layer,
+.hero-stage.is-jumpscare-red-blur .hero-embers {
+  filter: blur(5px) sepia(0.75) hue-rotate(-46deg) saturate(2.8) brightness(0.76) !important;
+  pointer-events: none !important;
+  transition: filter 110ms ease-out;
+}
+
+.hero-stage.is-jumpscare-red-blur .hero-mobile-brand,
+.hero-stage.is-jumpscare-red-blur .hero-top-action,
+.hero-stage.is-jumpscare-red-blur .hero-status-hud,
+.hero-stage.is-jumpscare-red-blur .hero-title-cluster,
+.hero-stage.is-jumpscare-red-blur .hero-cta-cluster,
+.hero-stage.is-jumpscare-red-blur .hero-tv-wrap,
+.hero-stage.is-jumpscare-red-blur .hero-countdown-wrap {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-portal-quote.is-warning-1,
+  .hero-portal-quote.is-warning-2,
+  .hero-stage.is-jumpscare-buildup::after {
+    animation: none !important;
+  }
 }

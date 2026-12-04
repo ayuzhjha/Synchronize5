@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Skranji:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Black+Ops+One&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Skranji:wght@400;700&display=swap');
 
 @font-face {
   font-family: 'ITC Benguiat Condensed Bold';
@@ -388,4 +388,30 @@
   opacity: 0 !important;
   pointer-events: none;
   transition: opacity 0.45s ease-out;
+}
+
+.main-page.is-jumpscare-blackout .netflix-rail,
+.main-page.is-jumpscare-blackout .netflix-mobile-dock,
+.main-page.is-jumpscare-blackout .section-stepper,
+.main-page.is-jumpscare-blackout .hero-hud-toast,
+.main-page.is-jumpscare-blackout .page-sections,
+.main-page.is-jumpscare-blackout .sections-fixed-backdrop {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 70ms ease-out !important;
+}
+
+.main-page.is-jumpscare-red-blur .netflix-rail,
+.main-page.is-jumpscare-red-blur .netflix-mobile-dock,
+.main-page.is-jumpscare-red-blur .section-stepper,
+.main-page.is-jumpscare-red-blur .hero-hud-toast {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 80ms ease-out !important;
+}
+
+.main-page.is-jumpscare-red-blur .page-sections,
+.main-page.is-jumpscare-red-blur .sections-fixed-backdrop {
+  filter: blur(8px) sepia(0.75) hue-rotate(-46deg) saturate(2.6) brightness(0.65);
+  pointer-events: none !important;
 }

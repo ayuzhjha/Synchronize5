@@ -8,8 +8,8 @@
 }
 
 .glitch-cursor {
-  --gc-w: 40px;
-  --gc-h: 43px;
+  --gc-w: 24px;
+  --gc-h: 26px;
   --gc-hx: 1px;
   --gc-hy: 1px;
   position: fixed;
@@ -54,7 +54,7 @@
 /* Soft crimson ambient aura behind the cursor */
 .glitch-cursor-aura {
   position: absolute;
-  inset: -10px -14px -10px -10px;
+  inset: -7px -10px -7px -7px;
   border-radius: 50%;
   background: radial-gradient(
     circle at 46% 48%,
@@ -151,53 +151,53 @@
 
 .gc-bar--l1 {
   top: 16%;
-  left: -9px;
-  width: 10px;
-  height: 2px;
+  left: -7px;
+  width: 7px;
+  height: 1.5px;
   background: linear-gradient(270deg, #ff1c24 0%, rgba(255, 28, 36, 0.15) 100%);
 }
 
 .gc-bar--l2 {
   top: 56%;
-  left: -13px;
-  width: 12px;
-  height: 2.5px;
+  left: -9px;
+  width: 8px;
+  height: 2px;
   background: linear-gradient(270deg, #ff1c24 0%, rgba(255, 28, 36, 0.2) 100%);
 }
 
 .gc-bar--l3 {
-  top: 65%;
-  left: -8px;
-  width: 8px;
+  top: 66%;
+  left: -6px;
+  width: 6px;
   height: 1.5px;
   background: linear-gradient(270deg, #ff3232 0%, rgba(255, 28, 36, 0.1) 100%);
 }
 
 .gc-bar--r1 {
   top: 14%;
-  left: 52%;
-  width: 18px;
-  height: 2px;
+  left: 54%;
+  width: 12px;
+  height: 1.5px;
 }
 
 .gc-bar--r2 {
-  top: 35%;
-  left: 74%;
-  width: 22px;
-  height: 2px;
+  top: 36%;
+  left: 76%;
+  width: 14px;
+  height: 1.5px;
 }
 
 .gc-bar--r3 {
-  top: 47%;
-  left: 84%;
-  width: 14px;
-  height: 2px;
+  top: 49%;
+  left: 86%;
+  width: 10px;
+  height: 1.5px;
 }
 
 .gc-bar--r4 {
-  top: 64%;
-  left: 65%;
-  width: 24px;
+  top: 65%;
+  left: 66%;
+  width: 16px;
   height: 1.5px;
 }
 
@@ -249,11 +249,11 @@
   position: absolute;
   top: 58%;
   left: 52%;
-  width: 30px;
-  height: 20px;
+  width: 20px;
+  height: 14px;
   z-index: 2;
   opacity: 0.16;
-  filter: drop-shadow(0 0 4px rgba(255, 22, 32, 0.9));
+  filter: drop-shadow(0 0 3px rgba(255, 22, 32, 0.9));
   transition: opacity 0.12s ease;
 }
 
@@ -272,10 +272,10 @@
 /* Subtle crimson shock pulse centered on the active hotspot */
 .glitch-cursor-pulse {
   position: fixed;
-  top: -9px;
-  left: -9px;
-  width: 18px;
-  height: 18px;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
   border: 1.5px solid rgba(255, 36, 44, 0.9);
   border-radius: 50%;
   box-shadow: 0 0 10px rgba(255, 24, 34, 0.8);

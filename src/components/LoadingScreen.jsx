@@ -11,6 +11,11 @@ import {
   startSitePreload,
   subscribeToSitePreload,
 } from '../utils/sitePreloader'
+import {
+  boostJumpscarePreload,
+  getJumpscarePreloadSnapshot,
+  subscribeToJumpscarePreload,
+} from '../utils/jumpscarePreloader'
 import './LoadingScreen.css'
 
 const FUR_COUNT = 31
@@ -105,13 +110,20 @@ export default function LoadingScreen({
   text = 'XIM',
   letter,
   duration = 4200,
+  loaderOnly = false,
+  preloadSource = 'site',
   onFadeStart,
   onComplete,
 }) {
+  const isJumpscareLoader = preloadSource === 'jumpscare'
   const [phase, setPhase] = useState('loading') // 'loading' | 'ready' | 'playing'
   const [fading, setFading] = useState(false)
-  const [preload, setPreload] = useState(() => getSitePreloadSnapshot())
-  const [displayProgress, setDisplayProgress] = useState(0)
+  const [preload, setPreload] = useState(() =>
+    isJumpscareLoader ? getJumpscarePreloadSnapshot() : getSitePreloadSnapshot()
+  )
+  const [displayProgress, setDisplayProgress] = useState(() =>
+    isJumpscareLoader ? Math.min(0.99, getJumpscarePreloadSnapshot().progress) : 0
+  )
   const [messageIndex, setMessageIndex] = useState(0)
   const [slowMsgIndex, setSlowMsgIndex] = useState(0)
   const [isRingHovered, setIsRingHovered] = useState(false)
@@ -183,13 +195,19 @@ export default function LoadingScreen({
     }
   }, [])
 
-  // Start real site-wide file preloading and prepare intro audio
+  // Start real site-wide (or jumpscare catch-up) file preloading and prepare intro audio
   useEffect(() => {
-    getAudio()
-    startSitePreload()
-    const unsubscribe = subscribeToSitePreload((snapshot) => {
-      setPreload(snapshot)
-    })
+    if (!loaderOnly) {
+      getAudio()
+    }
+    if (isJumpscareLoader) {
+      boostJumpscarePreload()
+    } else {
+      startSitePreload()
+    }
+    const unsubscribe = isJumpscareLoader
+      ? subscribeToJumpscarePreload((snapshot) => setPreload(snapshot))
+      : subscribeToSitePreload((snapshot) => setPreload(snapshot))
 
     return () => {
       unsubscribe()
@@ -202,7 +220,7 @@ export default function LoadingScreen({
       }
       window.clearTimeout(glitchTimerRef.current)
     }
-  }, [getAudio])
+  }, [getAudio, isJumpscareLoader, loaderOnly])
 
   // Smoothly animate displayed percentage toward actual loaded byte ratio
   useEffect(() => {
@@ -210,8 +228,9 @@ export default function LoadingScreen({
 
     let rafId = 0
     let lastTime = performance.now()
-    let current = 0
-    const maxStepRate = 1 / (MIN_VISUAL_LOAD_MS / 1000)
+    let current = isJumpscareLoader ? Math.min(0.99, preloadRef.current.progress) : 0
+    const minVisualMs = loaderOnly ? 480 : MIN_VISUAL_LOAD_MS
+    const maxStepRate = 1 / (minVisualMs / 1000)
 
     const step = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
@@ -238,26 +257,37 @@ export default function LoadingScreen({
 
     rafId = window.requestAnimationFrame(step)
     return () => window.cancelAnimationFrame(rafId)
-  }, [phase])
+  }, [phase, isJumpscareLoader, loaderOnly])
+
+  const onFadeStartRef = useRef(onFadeStart)
+
+  useEffect(() => {
+    onFadeStartRef.current = onFadeStart
+  }, [onFadeStart])
 
   const displayPercent =
     preload.complete && displayProgress >= 0.998
       ? 100
       : Math.min(99, Math.floor(displayProgress * 100))
 
-  // Transition to Play button page ONLY after all files are loaded (100%)
+  // Transition to Play button page (or fade back out if loaderOnly) ONLY after all files are loaded (100%)
   useEffect(() => {
     if (phase !== 'loading' || !preload.complete || displayPercent < 100) {
       return undefined
     }
 
     const timer = window.setTimeout(() => {
+      if (loaderOnly) {
+        onFadeStartRef.current?.()
+        setFading(true)
+        return
+      }
       readyEnteredAtRef.current = performance.now()
       setPhase('ready')
-    }, READY_TRANSITION_DELAY_MS)
+    }, loaderOnly ? 220 : READY_TRANSITION_DELAY_MS)
 
     return () => window.clearTimeout(timer)
-  }, [phase, preload.complete, displayPercent])
+  }, [phase, preload.complete, displayPercent, loaderOnly])
 
   // Rotate interactive hints, Stranger Things quotes, and TechFest messages
   useEffect(() => {
@@ -299,12 +329,6 @@ export default function LoadingScreen({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [phase, startIntro])
-
-  const onFadeStartRef = useRef(onFadeStart)
-
-  useEffect(() => {
-    onFadeStartRef.current = onFadeStart
-  }, [onFadeStart])
 
   // Countdown duration starts only once audio & animation actually start
   useEffect(() => {

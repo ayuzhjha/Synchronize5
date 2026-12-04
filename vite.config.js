@@ -7,6 +7,8 @@ const VIRTUAL_SONGS_ID = 'virtual:public-songs'
 const RESOLVED_VIRTUAL_SONGS_ID = `\0${VIRTUAL_SONGS_ID}`
 const VIRTUAL_ASSETS_ID = 'virtual:site-assets'
 const RESOLVED_VIRTUAL_ASSETS_ID = `\0${VIRTUAL_ASSETS_ID}`
+const VIRTUAL_JUMPSCARE_ID = 'virtual:jumpscare-frames'
+const RESOLVED_VIRTUAL_JUMPSCARE_ID = `\0${VIRTUAL_JUMPSCARE_ID}`
 
 const ASSET_EXT_REGEX = /\.(png|jpe?g|webp|svg|gif|mp3|wav|ogg|mp4|webm|otf|ttf|woff2?)$/i
 const ASSET_REF_REGEX =
@@ -79,6 +81,17 @@ function readSiteAssets(rootDir) {
     if (!stat.isFile()) return
 
     const normalizedKey = `/${cleanRel.replace(/\\/g, '/')}`
+    const lowerKey = normalizedKey.toLowerCase()
+    if (
+      lowerKey.startsWith('/jumpscare-frames/') ||
+      lowerKey === '/jumpscare.mp3' ||
+      lowerKey === '/jumpscarefullaudio.mp3' ||
+      lowerKey === '/jumpscare.mp4' ||
+      lowerKey === '/soumages-jumpscare-v2-335599.mp3' ||
+      lowerKey === '/mufp2-cinematic-suspense-3-437068.mp3'
+    ) {
+      return
+    }
     if (discovered.has(normalizedKey)) return
 
     const encodedUrl = `/${cleanRel
@@ -141,6 +154,53 @@ function readPublicSongs(rootDir) {
         src: `/songs/${encodeURIComponent(fileName)}`,
       }
     })
+}
+
+function readJumpscareFrames(rootDir) {
+  const framesDir = path.resolve(rootDir, 'public', 'jumpscare-frames')
+  if (!fs.existsSync(framesDir)) return []
+  return fs
+    .readdirSync(framesDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(png|webp)$/i.test(entry.name))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+    .map((fileName) => `/jumpscare-frames/${encodeURIComponent(fileName)}`)
+}
+
+function readJumpscareManifest(rootDir) {
+  const publicDir = path.resolve(rootDir, 'public')
+  const items = []
+  const audioDiskPath = path.join(publicDir, 'jumpscarefullaudio.mp3')
+  if (fs.existsSync(audioDiskPath)) {
+    const stat = fs.statSync(audioDiskPath)
+    if (stat.isFile()) {
+      items.push({
+        url: '/jumpscarefullaudio.mp3',
+        name: '/jumpscarefullaudio.mp3',
+        type: 'audio',
+        size: stat.size,
+      })
+    }
+  }
+  const frames = readJumpscareFrames(rootDir)
+  for (let i = 0; i < frames.length; i += 1) {
+    const url = frames[i]
+    const fileName = decodeURIComponent(url.replace(/^\/jumpscare-frames\//, ''))
+    const diskPath = path.join(publicDir, 'jumpscare-frames', fileName)
+    let size = 150 * 1024
+    if (fs.existsSync(diskPath)) {
+      const stat = fs.statSync(diskPath)
+      if (stat.isFile()) size = stat.size
+    }
+    items.push({
+      url,
+      name: `/jumpscare-frames/${fileName}`,
+      type: 'frame',
+      frameIndex: i,
+      size,
+    })
+  }
+  return { frames, items }
 }
 
 function publicSongsPlugin() {
@@ -217,9 +277,46 @@ function siteAssetsPlugin() {
   }
 }
 
+function jumpscareFramesPlugin() {
+  let rootDir = process.cwd()
+  return {
+    name: 'jumpscare-frames-manifest',
+    configResolved(config) {
+      rootDir = config.root
+    },
+    resolveId(id) {
+      if (id === VIRTUAL_JUMPSCARE_ID) {
+        return RESOLVED_VIRTUAL_JUMPSCARE_ID
+      }
+      return undefined
+    },
+    load(id) {
+      if (id === RESOLVED_VIRTUAL_JUMPSCARE_ID) {
+        const { frames, items } = readJumpscareManifest(rootDir)
+        return `export const JUMPSCARE_FRAMES = ${JSON.stringify(frames)};\nexport const JUMPSCARE_MANIFEST = ${JSON.stringify(items)};\nexport default JUMPSCARE_FRAMES;\n`
+      }
+      return undefined
+    },
+    configureServer(server) {
+      const framesDir = path.resolve(rootDir, 'public', 'jumpscare-frames')
+      server.watcher.add(framesDir)
+      const invalidate = (changedPath) => {
+        if (changedPath && path.resolve(changedPath).startsWith(framesDir)) {
+          const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_JUMPSCARE_ID)
+          if (mod) {
+            server.moduleGraph.invalidateModule(mod)
+          }
+        }
+      }
+      server.watcher.on('add', invalidate)
+      server.watcher.on('unlink', invalidate)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), publicSongsPlugin(), siteAssetsPlugin()],
+  plugins: [react(), publicSongsPlugin(), siteAssetsPlugin(), jumpscareFramesPlugin()],
   server: {
     proxy: {
       '/api': 'http://127.0.0.1:4000',

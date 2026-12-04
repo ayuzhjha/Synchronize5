@@ -4,8 +4,8 @@ export const SPONSOR_TIERS = [
     label: 'TITLE PARTNER',
     items: [
       {
-        id: 'hawkins-quantum',
-        name: 'HAWKINS QUANTUM LABS',
+        id: 'green-salad',
+        name: 'GREEN SALAD',
         img: '/MAINLOGO.png',
       },
     ],
@@ -15,13 +15,13 @@ export const SPONSOR_TIERS = [
     label: 'POWERED BY',
     items: [
       {
-        id: 'starcourt-cloud',
-        name: 'STARCOURT CLOUD',
+        id: 'amul',
+        name: 'AMUL',
         img: '/imgs/portal.png',
       },
       {
-        id: 'surfer-boy-tech',
-        name: 'SURFER BOY SYSTEMS',
+        id: 'nescafe',
+        name: 'NESCAFE',
         img: '/imgs/tv.png',
       },
     ],
@@ -31,33 +31,33 @@ export const SPONSOR_TIERS = [
     label: 'ASSOCIATE PARTNERS',
     items: [
       {
-        id: 'palace-arcade',
-        name: 'PALACE ARCADE',
+        id: 'kaffine',
+        name: 'KAFFINE',
         img: '/abouttv.png',
       },
       {
-        id: 'radioshack-circuits',
-        name: 'HAWKINS CIRCUITS',
+        id: 'pg-kaffine',
+        name: 'PG KAFFIEN',
         img: '/imgs/bricks/brick-2.png',
       },
       {
-        id: 'hellfire-media',
-        name: 'HELLFIRE STUDIOS',
+        id: 'printer',
+        name: 'Printer',
         img: '/imgs/bricks/brick-4.png',
       },
       {
-        id: 'melvald-digital',
-        name: 'MELVALD DIGITAL',
+        id: 'hungrycorner',
+        name: 'HUNGRY CORNER',
         img: '/sync4frame.png',
       },
       {
-        id: 'byers-audio',
-        name: 'BYERS AUDIO LABS',
+        id: 'kin-n-ken',
+        name: 'kin n ken',
         img: '/bgx.png',
       },
       {
-        id: 'hopper-security',
-        name: 'CHIEF CYBERSEC',
+        id: 'xim',
+        name: 'XIM',
         img: '/bg3.png',
       },
     ],

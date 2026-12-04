@@ -228,6 +228,84 @@ export function NonTechnicalBrickIcon() {
   )
 }
 
+export function CyberBrickIcon() {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path
+        d="M32 10L14 17.5V31.5C14 43.2 21.8 51.6 32 54.8C42.2 51.6 50 43.2 50 31.5V17.5L32 10Z"
+        fill="currentColor"
+        fillOpacity="0.14"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M24.5 32.5L29.8 37.8L40 26.8"
+        stroke="#fff0ec"
+        strokeWidth="3.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="32" cy="18" r="1.8" fill="#fff0ec" />
+    </svg>
+  )
+}
+
+export function MediaDesignBrickIcon() {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect
+        x="11"
+        y="24"
+        width="42"
+        height="27"
+        rx="4"
+        fill="currentColor"
+        fillOpacity="0.12"
+        stroke="currentColor"
+        strokeWidth="3.2"
+      />
+      <path
+        d="M11 24L14.5 13.5C15.1 11.8 16.9 10.9 18.6 11.4L49.5 18.6C51.2 19 52.3 20.6 52.3 22.3V24"
+        stroke="currentColor"
+        strokeWidth="3.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M22.5 12.6L27 24M35 15.4L39.5 24"
+        stroke="#fff0ec"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M28 32.5L39 38L28 43.5V32.5Z"
+        fill="#fff0ec"
+      />
+    </svg>
+  )
+}
+
+export function InnovationBrickIcon() {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path
+        d="M25.5 46H38.5M27.5 52.5H36.5M32 11.5C23.5 11.5 17 18.1 17 26.2C17 31.3 19.6 35.6 23.4 38.4C24.7 39.4 25.5 40.9 25.5 42.5V43.5H38.5V42.5C38.5 40.9 39.3 39.4 40.6 38.4C44.4 35.6 47 31.3 47 26.2C47 18.1 40.5 11.5 32 11.5Z"
+        fill="currentColor"
+        fillOpacity="0.12"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 20L34.3 25.7L40 28L34.3 30.3L32 36L29.7 30.3L24 28L29.7 25.7L32 20Z"
+        fill="#fff0ec"
+      />
+    </svg>
+  )
+}
+
 export function ArrowUpRightIcon({ className = '' }) {
   return (
     <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">

@@ -764,9 +764,11 @@ const smallGlitchSfx = createOneShotSfx('/smallglitch.wav')
 const rockHoverSfx = createOneShotSfx('/rock.mp3')
 const portalJumpSfx = createOneShotSfx('/portaljump.mp3')
 const glassTukSfx = createOneShotSfx('/glasstuk.mp3')
+const rippleSfx = createOneShotSfx('/ripple.mp3')
 
 unlockPreloaders.add(portalJumpSfx.preload)
 unlockPreloaders.add(glassTukSfx.preload)
+unlockPreloaders.add(rippleSfx.preload)
 
 export const preloadSmallGlitchAudio = smallGlitchSfx.preload
 
@@ -794,6 +796,95 @@ export const preloadGlassTukAudio = glassTukSfx.preload
 
 export function playGlassTukAudio({ volume = 0.72 } = {}) {
   return glassTukSfx.play({ volume })
+}
+
+export const preloadRippleAudio = rippleSfx.preload
+
+export function playRippleAudio({ volume = 0.88 } = {}) {
+  return rippleSfx.play({ volume })
+}
+
+let jumpscareFullBuffer = null
+let jumpscareFullRawBytes = null
+let jumpscareFullBlobUrl = null
+let jumpscareFullDecodePromise = null
+
+export function unlockJumpscareFullAudio() {
+  const ctx = ensureAudioContext()
+  if (ctx && ctx.state === 'suspended') {
+    ctx.resume().catch(() => {})
+  }
+}
+
+export function registerJumpscareFullAudioBytes(arrayBuffer) {
+  if (!arrayBuffer || typeof window === 'undefined') return Promise.resolve()
+  jumpscareFullRawBytes = arrayBuffer.slice(0)
+  if (!jumpscareFullBlobUrl) {
+    try {
+      jumpscareFullBlobUrl = URL.createObjectURL(
+        new Blob([jumpscareFullRawBytes], { type: 'audio/mpeg' })
+      )
+    } catch {
+      jumpscareFullBlobUrl = null
+    }
+  }
+
+  const ctx = ensureAudioContext()
+  if (!ctx || jumpscareFullBuffer) return Promise.resolve()
+
+  if (!jumpscareFullDecodePromise) {
+    jumpscareFullDecodePromise = ctx
+      .decodeAudioData(jumpscareFullRawBytes.slice(0))
+      .then((decoded) => {
+        jumpscareFullBuffer = decoded
+      })
+      .catch(() => {
+        jumpscareFullDecodePromise = null
+      })
+  }
+  return jumpscareFullDecodePromise
+}
+
+export function playJumpscareFullAudio({ volume = 1.0 } = {}) {
+  if (typeof window === 'undefined') return () => {}
+
+  const ctx = ensureAudioContext()
+  if (ctx) {
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {})
+    }
+    if (jumpscareFullBuffer) {
+      const source = ctx.createBufferSource()
+      source.buffer = jumpscareFullBuffer
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(clamp(volume, 0, 1), ctx.currentTime)
+      source.connect(gain)
+      gain.connect(ctx.destination)
+      source.start(0)
+      return () => {
+        try {
+          source.stop()
+        } catch {
+          // Ignore already stopped source
+        }
+        try {
+          source.disconnect()
+          gain.disconnect()
+        } catch {
+          // Ignore disconnect errors
+        }
+      }
+    }
+  }
+
+  const audio = new Audio(jumpscareFullBlobUrl || '/jumpscarefullaudio.mp3')
+  audio.volume = clamp(volume, 0, 1)
+  audio.currentTime = 0
+  audio.play().catch(() => {})
+  return () => {
+    audio.pause()
+    audio.currentTime = 0
+  }
 }
 
 let magneticBuffer = null

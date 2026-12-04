@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom'
 import './GlitchCursor.css'
 
 const CURSORS = {
-  default: { src: '/cursor.cur', width: 40, height: 43, hx: 1, hy: 1 },
-  pointer: { src: '/pointer.cur', width: 33, height: 45, hx: 12, hy: 2 },
-  hand: { src: '/hand.cur', width: 38, height: 44, hx: 19, hy: 22 },
-  grab: { src: '/grab.cur', width: 35, height: 38, hx: 17, hy: 19 },
+  default: { src: '/cursor.cur', width: 24, height: 26, hx: 1, hy: 1 },
+  pointer: { src: '/pointer.cur', width: 20, height: 27, hx: 7, hy: 1 },
+  hand: { src: '/hand.cur', width: 22, height: 26, hx: 11, hy: 13 },
+  grab: { src: '/grab.cur', width: 21, height: 23, hx: 10, hy: 11 },
 }
 
 const GRAB_SELECTOR = '.floating-brick, [data-cursor="grab"]'

@@ -66,7 +66,7 @@ function strokeBolt(ctx, points, outerWidth, innerWidth, alpha) {
   ctx.restore()
 }
 
-export default function PortalLightning() {
+export default function PortalLightning({ disturbRef = null }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -98,10 +98,12 @@ export default function PortalLightning() {
     let rafId = 0
     let cachedBolts = []
 
-    const regenerateBolts = (t) => {
+    const regenerateBolts = (t, disturb) => {
       const next = []
+      const jitterBoost = 1 + disturb * 1.15
+      const speedBoost = 1 + disturb * 0.65
       for (const arc of arcs) {
-        const start = arc.angle + t * arc.speed
+        const start = arc.angle + t * arc.speed * speedBoost
         const end = start + arc.span
         const pts = buildArcPoints(
           cx,
@@ -110,23 +112,36 @@ export default function PortalLightning() {
           start,
           end,
           14,
-          18
+          18 * jitterBoost
         )
-        const pulse = 0.58 + 0.42 * Math.sin(t * 7.5 + arc.phase)
-        next.push({ pts, outer: 4.2, inner: 1.35, alpha: pulse })
+        const pulse = Math.min(
+          1,
+          (0.58 + 0.42 * Math.sin(t * 7.5 + arc.phase)) * (1 + disturb * 0.55)
+        )
+        next.push({
+          pts,
+          outer: 4.2 + disturb * 2.2,
+          inner: 1.35 + disturb * 0.65,
+          alpha: pulse,
+        })
 
-        if (Math.random() < 0.72) {
+        if (Math.random() < Math.min(0.98, 0.72 + disturb * 0.26)) {
           const anchor = pts[Math.floor(pts.length * (0.25 + Math.random() * 0.5))]
           const tendril = buildBranchPoints(
             anchor.x,
             anchor.y,
             cx,
             cy,
-            0.14 + Math.random() * 0.14,
+            0.14 + Math.random() * (0.14 + disturb * 0.24),
             6,
-            13
+            13 * jitterBoost
           )
-          next.push({ pts: tendril, outer: 2.8, inner: 0.95, alpha: pulse * 0.9 })
+          next.push({
+            pts: tendril,
+            outer: 2.8 + disturb * 1.4,
+            inner: 0.95 + disturb * 0.45,
+            alpha: Math.min(1, pulse * 0.95),
+          })
         }
       }
       cachedBolts = next
@@ -138,9 +153,11 @@ export default function PortalLightning() {
         return
       }
 
+      const disturb = Math.min(1, Math.max(0, disturbRef?.current?.intensity ?? 0))
       const t = now * 0.001
-      if (!cachedBolts.length || now - lastStep >= 65) {
-        regenerateBolts(t)
+      const stepInterval = disturb > 0.05 ? 34 : 65
+      if (!cachedBolts.length || now - lastStep >= stepInterval) {
+        regenerateBolts(t, disturb)
         lastStep = now
       }
 
@@ -150,10 +167,13 @@ export default function PortalLightning() {
       ctx.save()
       ctx.beginPath()
       ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2)
-      ctx.strokeStyle = `rgba(255, 58, 32, ${(0.24 + 0.1 * Math.sin(t * 4.2)).toFixed(3)})`
-      ctx.lineWidth = 6
+      ctx.strokeStyle = `rgba(255, 58, 32, ${Math.min(
+        0.92,
+        0.24 + 0.1 * Math.sin(t * 4.2) + disturb * 0.42
+      ).toFixed(3)})`
+      ctx.lineWidth = 6 + disturb * 4
       ctx.shadowColor = '#ff2a14'
-      ctx.shadowBlur = 16
+      ctx.shadowBlur = 16 + disturb * 12
       ctx.stroke()
       ctx.restore()
 
@@ -166,13 +186,13 @@ export default function PortalLightning() {
       }
     }
 
-    regenerateBolts(0)
+    regenerateBolts(0, 0)
     renderFrame(performance.now())
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [])
+  }, [disturbRef])
 
   return <canvas ref={canvasRef} className="portal-electric-canvas" aria-hidden="true" />
 }
