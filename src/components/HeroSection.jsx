@@ -56,7 +56,7 @@ const COUNTDOWN_STORAGE_KEY = 'sync5_hero_countdown_target'
 const HERO_QUOTES = [
   'Hold and drag a stone into portal',
   'Registrations Open',
-  "Don't click on the portal",
+  "Don't click inside theportal",
   'Hover things to see magic',
 ]
 
