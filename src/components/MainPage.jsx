@@ -306,10 +306,6 @@ export default function MainPage({
 
                 <EventsSection />
 
-                <section id="sponsors" className="site-section" aria-label="Sponsors">
-                  <span className="section-placeholder-tag">05 // SPONSORS</span>
-                </section>
-
                 <footer id="footer" className="site-footer" aria-label="Footer">
                   <span className="section-placeholder-tag">FOOTER</span>
                 </footer>

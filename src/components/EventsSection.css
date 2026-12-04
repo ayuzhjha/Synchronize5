@@ -38,11 +38,11 @@
 }
 
 /* ==========================================================================
-   Left Sticky Stand (leftstand -> glitch morph -> leftstand2)
+   Left Sticky Stand (leftstand -> schedule -> leftstand3)
    ========================================================================== */
 .stand-sticky-rail {
   grid-column: 1;
-  grid-row: 1 / 3;
+  grid-row: 1 / 4;
   min-width: 0;
 }
 
@@ -204,7 +204,8 @@
 }
 
 .events-stage,
-.schedule-stage {
+.schedule-stage,
+.sponsors-stage {
   grid-column: 2;
   min-width: 0;
   min-height: 100vh;
@@ -221,6 +222,18 @@
 .schedule-stage {
   grid-row: 2;
   border-top: 1px solid rgba(255, 44, 20, 0.14);
+}
+
+.sponsors-stage {
+  grid-row: 3;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  border-top: 1px solid rgba(255, 44, 20, 0.14);
+}
+
+.sponsors-mobile-stand {
+  display: none;
 }
 
 .stand-view-all-btn {
@@ -348,9 +361,11 @@
 
 .events-rock-banner {
   position: relative;
-  width: 100%;
-  max-width: min(100%, 96vh);
+  width: min(100%, 880px, 94vh);
+  margin-inline: auto;
   aspect-ratio: 2 / 1;
+  container-type: inline-size;
+  container-name: rockbanner;
   filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 28px rgba(255, 42, 20, 0.25));
 }
 
@@ -364,15 +379,17 @@
 
 .rock-banner-content {
   position: absolute;
-  left: 13.5%;
-  right: 12.5%;
-  top: 19.5%;
-  bottom: 22%;
+  left: 13%;
+  right: 11%;
+  top: 17.5%;
+  bottom: 20.5%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  padding: clamp(0.4rem, 1.1vw, 1rem) clamp(0.6rem, 1.5vw, 1.4rem);
+  gap: clamp(3px, 0.85cqi, 9px);
+  padding: clamp(4px, 1.35cqi, 16px) clamp(8px, 1.8cqi, 22px);
+  overflow: hidden;
   background: transparent;
   isolation: isolate;
   animation: rock-event-fade 420ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -386,8 +403,8 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse at 36% 52%,
-    rgba(4, 2, 7, 0.62) 0%,
-    rgba(4, 2, 7, 0.28) 48%,
+    rgba(4, 2, 7, 0.68) 0%,
+    rgba(4, 2, 7, 0.32) 48%,
     transparent 78%
   );
 }
@@ -413,7 +430,7 @@
 
 .rock-banner-kicker {
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(0.54rem, 0.68vw, 0.7rem);
+  font-size: clamp(8.5px, 1.2cqi, 11.5px);
   font-weight: 700;
   letter-spacing: 0.16em;
   color: #ff5b42;
@@ -426,21 +443,22 @@
   gap: 0.35rem;
   border: 1px solid rgba(255, 68, 44, 0.45);
   border-radius: 999px;
-  padding: 0.24rem 0.62rem;
-  background: rgba(12, 6, 10, 0.42);
+  padding: clamp(2px, 0.45cqi, 5px) clamp(7px, 1.05cqi, 11px);
+  background: rgba(12, 6, 10, 0.48);
   backdrop-filter: blur(6px);
-  color: rgba(242, 245, 252, 0.86);
+  color: rgba(242, 245, 252, 0.88);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.58rem;
+  font-size: clamp(8px, 1.05cqi, 10px);
   font-weight: 600;
   letter-spacing: 0.12em;
   cursor: pointer;
+  flex-shrink: 0;
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
 .rock-shuffle-btn svg {
-  width: 13px;
-  height: 13px;
+  width: clamp(10px, 1.4cqi, 13px);
+  height: clamp(10px, 1.4cqi, 13px);
 }
 
 .rock-shuffle-btn:hover {
@@ -450,10 +468,10 @@
 }
 
 .rock-banner-title {
-  margin-top: clamp(0.35rem, 0.7vh, 0.65rem);
-  max-width: 66%;
+  margin: 0;
+  max-width: 62%;
   font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
-  font-size: clamp(1.35rem, 2.65vw, 2.75rem);
+  font-size: clamp(1.05rem, 3.25cqi, 2.45rem);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: 0.04em;
@@ -461,42 +479,52 @@
   text-shadow:
     0 0 12px rgba(255, 48, 24, 0.75),
     0 3px 16px rgba(0, 0, 0, 0.95);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .rock-banner-desc {
-  margin-top: clamp(0.3rem, 0.6vh, 0.55rem);
-  max-width: min(46ch, 58%);
-  font-size: clamp(0.68rem, 0.84vw, 0.88rem);
-  line-height: 1.48;
+  margin: 0;
+  max-width: min(44ch, 56%);
+  font-size: clamp(0.62rem, 1.38cqi, 0.88rem);
+  line-height: 1.42;
   color: rgba(232, 236, 246, 0.88);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .rock-banner-meta {
-  margin-top: clamp(0.35rem, 0.7vh, 0.6rem);
+  margin: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  max-width: 64%;
+  gap: 0.4rem;
+  max-width: 62%;
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(0.54rem, 0.65vw, 0.68rem);
+  font-size: clamp(8.5px, 1.1cqi, 11px);
   color: rgba(255, 198, 186, 0.9);
   letter-spacing: 0.06em;
 }
 
 .rock-banner-actions {
-  margin-top: clamp(0.65rem, 1.3vh, 1.05rem);
+  margin-top: clamp(2px, 0.6cqi, 8px);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: clamp(6px, 1.2cqi, 12px);
 }
 
-/* Shared Chamfered Buttons */
+.rock-banner-actions .events-btn-primary .chamfer-inner,
+.rock-banner-actions .events-btn-secondary .chamfer-inner {
+  padding: clamp(5px, 0.88cqi, 10px) clamp(11px, 1.9cqi, 22px);
+  font-size: clamp(9px, 1.18cqi, 11.5px);
+}
+
+/* Shared Chamfered Buttons (Register styled like View All Events stand button) */
 .events-btn-primary,
 .events-btn-secondary,
 .event-tile-register-btn {
@@ -507,11 +535,12 @@
   cursor: pointer;
   font-family: 'Montserrat', sans-serif;
   text-transform: uppercase;
-  transition: transform 180ms ease, filter 180ms ease;
+  transition: transform 200ms ease, filter 200ms ease;
 }
 
-.events-btn-primary {
-  filter: drop-shadow(0 0 14px rgba(255, 44, 20, 0.62));
+.events-btn-primary,
+.event-tile-register-btn {
+  filter: drop-shadow(0 0 12px rgba(255, 48, 24, 0.36));
 }
 
 .events-btn-primary::before,
@@ -519,17 +548,34 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #ff7056, #ff2c14, #ff6446);
-  clip-path: polygon(
-    9px 0,
-    calc(100% - 9px) 0,
-    100% 9px,
-    100% calc(100% - 9px),
-    calc(100% - 9px) 100%,
-    9px 100%,
-    0 calc(100% - 9px),
-    0 9px
+  background: linear-gradient(
+    135deg,
+    rgba(255, 114, 88, 0.72),
+    rgba(229, 41, 5, 0.28) 50%,
+    rgba(255, 96, 68, 0.68)
   );
+  clip-path: polygon(
+    evenodd,
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0 calc(100% - 8px),
+    0 8px,
+    8px 0,
+    8.6px 1.5px,
+    1.5px 8.6px,
+    1.5px calc(100% - 8.6px),
+    8.6px calc(100% - 1.5px),
+    calc(100% - 8.6px) calc(100% - 1.5px),
+    calc(100% - 1.5px) calc(100% - 8.6px),
+    calc(100% - 1.5px) 8.6px,
+    calc(100% - 8.6px) 1.5px,
+    8.6px 1.5px
+  );
+  pointer-events: none;
 }
 
 .events-btn-primary .chamfer-inner {
@@ -538,28 +584,68 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: clamp(0.48rem, 0.9vh, 0.7rem) clamp(1rem, 1.6vw, 1.55rem);
-  background: linear-gradient(180deg, #e53017 0%, #9b1309 100%);
-  color: #ffffff;
-  font-size: clamp(0.6rem, 0.74vw, 0.76rem);
+  padding: clamp(0.46rem, 0.85vh, 0.68rem) clamp(1rem, 1.55vw, 1.5rem);
+  background: linear-gradient(
+    180deg,
+    rgba(24, 10, 12, 0.52) 0%,
+    rgba(148, 24, 14, 0.28) 55%,
+    rgba(12, 5, 8, 0.58) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 0 16px rgba(229, 41, 5, 0.18),
+    inset 0 1px 0 rgba(255, 165, 145, 0.14);
+  color: rgba(255, 244, 240, 0.94);
+  text-shadow: 0 0 10px rgba(255, 58, 34, 0.68);
+  font-size: clamp(0.58rem, 0.72vw, 0.74rem);
   font-weight: 700;
   letter-spacing: 0.14em;
   clip-path: polygon(
-    8px 0,
-    calc(100% - 8px) 0,
-    100% 8px,
-    100% calc(100% - 8px),
-    calc(100% - 8px) 100%,
-    8px 100%,
-    0 calc(100% - 8px),
-    0 8px
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
   );
+  transition: background 200ms ease, box-shadow 200ms ease, color 200ms ease;
+}
+
+.events-btn-primary .btn-arrow-icon,
+.event-tile-register-btn .btn-arrow-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: #ff6b52;
+  transition: color 200ms ease;
 }
 
 .events-btn-primary:hover,
 .event-tile-register-btn:hover {
   transform: translateY(-2px);
-  filter: drop-shadow(0 0 20px rgba(255, 52, 24, 0.88));
+  filter: drop-shadow(0 0 18px rgba(255, 58, 30, 0.78));
+}
+
+.events-btn-primary:hover .chamfer-inner,
+.event-tile-register-btn:hover .chamfer-inner {
+  background: linear-gradient(
+    180deg,
+    rgba(38, 12, 14, 0.62) 0%,
+    rgba(196, 32, 16, 0.38) 55%,
+    rgba(22, 7, 10, 0.64) 100%
+  );
+  box-shadow:
+    inset 0 0 22px rgba(255, 52, 24, 0.32),
+    inset 0 1px 0 rgba(255, 190, 175, 0.24);
+  color: #ffffff;
+}
+
+.events-btn-primary:hover .btn-arrow-icon,
+.event-tile-register-btn:hover .btn-arrow-icon {
+  color: #ffffff;
 }
 
 .events-btn-secondary::before {
@@ -882,7 +968,6 @@
 .event-tile-register-btn {
   margin-top: auto;
   width: 100%;
-  padding-top: 0.25rem;
 }
 
 .event-tile-register-btn .chamfer-inner {
@@ -892,9 +977,20 @@
   justify-content: center;
   gap: 0.35rem;
   width: 100%;
-  padding: 0.42rem 0.65rem;
-  background: linear-gradient(180deg, rgba(229, 48, 23, 0.92), rgba(138, 18, 10, 0.96));
-  color: #ffffff;
+  padding: 0.44rem 0.65rem;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 10, 12, 0.52) 0%,
+    rgba(148, 24, 14, 0.28) 55%,
+    rgba(12, 5, 8, 0.58) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 0 16px rgba(229, 41, 5, 0.18),
+    inset 0 1px 0 rgba(255, 165, 145, 0.14);
+  color: rgba(255, 244, 240, 0.94);
+  text-shadow: 0 0 10px rgba(255, 58, 34, 0.68);
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -908,6 +1004,7 @@
     0 calc(100% - 7px),
     0 7px
   );
+  transition: background 200ms ease, box-shadow 200ms ease, color 200ms ease;
 }
 
 /* Dark Tech Pedestal Base under Each Tilted Card */
@@ -1399,7 +1496,8 @@
   }
 
   .events-stage,
-  .schedule-stage {
+  .schedule-stage,
+  .sponsors-stage {
     grid-column: 1;
     min-height: auto;
     padding-block: 1.25rem;
@@ -1414,13 +1512,31 @@
     min-height: 48vh;
   }
 
+  .sponsors-stage {
+    grid-row: 4;
+    padding-top: 2rem;
+  }
+
+  .sponsors-mobile-stand {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .sponsors-mobile-stand .events-stand-frame {
+    max-width: 280px;
+  }
+
   .events-rock-banner {
+    width: 100%;
+    max-width: 640px;
     margin-inline: auto;
     aspect-ratio: auto;
-    min-height: 300px;
-    border: 1px solid rgba(255, 62, 42, 0.45);
+    container-type: normal;
+    min-height: 250px;
+    border: 1px solid rgba(255, 62, 42, 0.48);
     border-radius: 12px;
-    background: rgba(10, 6, 12, 0.82);
+    background: rgba(10, 6, 12, 0.85);
     overflow: hidden;
   }
 
@@ -1428,7 +1544,8 @@
     position: absolute;
     inset: 0;
     object-fit: cover;
-    opacity: 0.45;
+    object-position: 68% center;
+    opacity: 0.42;
   }
 
   .rock-banner-content {
@@ -1437,17 +1554,48 @@
     right: auto;
     top: auto;
     bottom: auto;
-    padding: 1.25rem;
+    gap: 0.65rem;
+    padding: clamp(1rem, 4vw, 1.5rem);
   }
 
   .rock-banner-content::before {
     inset: 0;
   }
 
-  .rock-banner-title,
-  .rock-banner-desc,
+  .rock-banner-kicker {
+    font-size: 0.62rem;
+  }
+
+  .rock-shuffle-btn {
+    padding: 0.26rem 0.65rem;
+    font-size: 0.58rem;
+  }
+
+  .rock-banner-title {
+    max-width: 100%;
+    font-size: clamp(1.35rem, 5.2vw, 1.95rem);
+  }
+
+  .rock-banner-desc {
+    max-width: 100%;
+    font-size: 0.8rem;
+    -webkit-line-clamp: 3;
+  }
+
   .rock-banner-meta {
     max-width: 100%;
+    font-size: 0.62rem;
+  }
+
+  .rock-banner-actions {
+    margin-top: 0.35rem;
+    gap: 0.65rem;
+  }
+
+  .rock-banner-actions .events-btn-primary .chamfer-inner,
+  .rock-banner-actions .events-btn-secondary .chamfer-inner {
+    padding: 0.52rem 1.05rem;
+    font-size: 0.64rem;
   }
 
   .carousel-circle-btn {

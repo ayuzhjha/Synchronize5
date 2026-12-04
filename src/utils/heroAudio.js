@@ -763,8 +763,10 @@ function createOneShotSfx(src) {
 const smallGlitchSfx = createOneShotSfx('/smallglitch.wav')
 const rockHoverSfx = createOneShotSfx('/rock.mp3')
 const portalJumpSfx = createOneShotSfx('/portaljump.mp3')
+const glassTukSfx = createOneShotSfx('/glasstuk.mp3')
 
 unlockPreloaders.add(portalJumpSfx.preload)
+unlockPreloaders.add(glassTukSfx.preload)
 
 export const preloadSmallGlitchAudio = smallGlitchSfx.preload
 
@@ -786,6 +788,12 @@ export const preloadPortalJumpAudio = portalJumpSfx.preload
 
 export function playPortalJumpAudio({ volume = 0.9 } = {}) {
   return portalJumpSfx.play({ volume })
+}
+
+export const preloadGlassTukAudio = glassTukSfx.preload
+
+export function playGlassTukAudio({ volume = 0.72 } = {}) {
+  return glassTukSfx.play({ volume })
 }
 
 let magneticBuffer = null

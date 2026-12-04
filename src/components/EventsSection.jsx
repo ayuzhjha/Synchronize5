@@ -3,7 +3,13 @@ import { createPortal } from 'react-dom'
 import { EVENTS_LIST } from '../data/eventsData'
 import { ArrowUpRightIcon } from './HeroIcons'
 import ScheduleTimeline from './ScheduleTimeline'
-import { playSmallGlitchAudio, preloadSmallGlitchAudio } from '../utils/heroAudio'
+import SponsorsShowcase from './SponsorsShowcase'
+import {
+  playGlassTukAudio,
+  playSmallGlitchAudio,
+  preloadGlassTukAudio,
+  preloadSmallGlitchAudio,
+} from '../utils/heroAudio'
 import './EventsSection.css'
 
 const CATEGORY_FILTERS = [
@@ -20,10 +26,17 @@ const STAND_ASSETS = {
   events: {
     src: '/leftstand.png',
     alt: 'Featured Events telemetry stand',
+    keyOuterBg: false,
   },
   schedule: {
     src: '/Event%20Schedule%20Neon%20Industrial%20Sign.png',
     alt: 'Event Schedule telemetry stand',
+    keyOuterBg: false,
+  },
+  sponsors: {
+    src: '/leftstand3.png',
+    alt: 'Our Sponsors telemetry stand',
+    keyOuterBg: true,
   },
 }
 
@@ -93,11 +106,77 @@ function CloseXIcon() {
   )
 }
 
+function isNeutralLightChecker(r, g, b, minThreshold = 192, maxDiff = 22) {
+  const maxC = Math.max(r, g, b)
+  const minC = Math.min(r, g, b)
+  return minC > minThreshold && maxC - minC < maxDiff
+}
+
+function keyOutOuterCheckerboard(data, w, h) {
+  const total = w * h
+  const visited = new Uint8Array(total)
+  const queue = new Int32Array(total)
+  let head = 0
+  let tail = 0
+
+  const trySeed = (x, y) => {
+    const p = y * w + x
+    if (visited[p]) return
+    const idx = p * 4
+    const a = data[idx + 3]
+    if (a === 0 || isNeutralLightChecker(data[idx], data[idx + 1], data[idx + 2])) {
+      visited[p] = 1
+      queue[tail] = p
+      tail += 1
+    }
+  }
+
+  for (let x = 0; x < w; x += 1) {
+    trySeed(x, 0)
+    trySeed(x, h - 1)
+  }
+  for (let y = 1; y < h - 1; y += 1) {
+    trySeed(0, y)
+    trySeed(w - 1, y)
+  }
+
+  while (head < tail) {
+    const p = queue[head]
+    head += 1
+    data[p * 4 + 3] = 0
+
+    const x = p % w
+    const y = (p - x) / w
+
+    if (x > 0) trySeed(x - 1, y)
+    if (x + 1 < w) trySeed(x + 1, y)
+    if (y > 0) trySeed(x, y - 1)
+    if (y + 1 < h) trySeed(x, y + 1)
+  }
+
+  // Soften 1px anti-aliased bright fringe bordering the cleared background
+  for (let y = 1; y < h - 1; y += 1) {
+    for (let x = 1; x < w - 1; x += 1) {
+      const p = y * w + x
+      if (visited[p]) continue
+      const idx = p * 4
+      if (data[idx + 3] === 0) continue
+      const touchesCleared =
+        visited[p - 1] || visited[p + 1] || visited[p - w] || visited[p + w]
+      if (!touchesCleared) continue
+      if (isNeutralLightChecker(data[idx], data[idx + 1], data[idx + 2], 160, 30)) {
+        data[idx + 3] = Math.round(data[idx + 3] * 0.25)
+      }
+    }
+  }
+}
+
 /**
  * Renders a stand graphic onto a canvas while keying out any baked-in light
- * checkerboard pockets inside the lower pipe gaps beside the CRT TV.
+ * checkerboard pockets inside the lower pipe gaps beside the CRT TV (and
+ * optionally the outer checkerboard background when keyOuterBg is true).
  */
-function StandGraphicLayer({ src, alt, isActive }) {
+function StandGraphicLayer({ src, alt, isActive, keyOuterBg = false }) {
   const canvasRef = useRef(null)
   const [canvasReady, setCanvasReady] = useState(false)
 
@@ -126,18 +205,17 @@ function StandGraphicLayer({ src, alt, isActive }) {
         const xLeftMax = Math.floor(w * 0.34)
         const xRightMin = Math.floor(w * 0.68)
 
+        if (keyOuterBg) {
+          keyOutOuterCheckerboard(data, w, h)
+        }
+
         for (let y = yMin; y < yMax; y += 1) {
           for (let x = 0; x < w; x += 1) {
             if (x > xLeftMax && x < xRightMin) continue
             const idx = (y * w + x) * 4
-            const r = data[idx]
-            const g = data[idx + 1]
-            const b = data[idx + 2]
             const a = data[idx + 3]
             if (a === 0) continue
-            const maxC = Math.max(r, g, b)
-            const minC = Math.min(r, g, b)
-            if (minC > 195 && maxC - minC < 18) {
+            if (isNeutralLightChecker(data[idx], data[idx + 1], data[idx + 2], 195, 18)) {
               data[idx + 3] = 0
             }
           }
@@ -152,14 +230,14 @@ function StandGraphicLayer({ src, alt, isActive }) {
     return () => {
       cancelled = true
     }
-  }, [src])
+  }, [src, keyOuterBg])
 
   return (
     <div
       className={`events-stand-layer ${isActive ? 'is-active' : ''}`}
       aria-hidden={!isActive}
     >
-      {!canvasReady && (
+      {!canvasReady && !keyOuterBg && (
         <img
           src={src}
           alt={alt}
@@ -179,9 +257,11 @@ function StandGraphicLayer({ src, alt, isActive }) {
 export default function EventsSection() {
   const trackRef = useRef(null)
   const scheduleRef = useRef(null)
+  const sponsorsRef = useRef(null)
   const standModeRef = useRef('events')
   const standInitializedRef = useRef(false)
   const glitchTimersRef = useRef({ raf: 0, swap: 0, end: 0 })
+  const stopGlassTukRef = useRef(null)
 
   const [featuredIndex, setFeaturedIndex] = useState(() =>
     Math.floor(Math.random() * EVENTS_LIST.length)
@@ -270,9 +350,10 @@ export default function EventsSection() {
     }
   }, [syncScrollBlocks])
 
-  // Glitch-morph sticky stand between /leftstand.png (Events) and leftstand2 (Schedule)
+  // Glitch-morph sticky stand between /leftstand.png (Events), Schedule, and /leftstand3.png (Sponsors)
   useEffect(() => {
     preloadSmallGlitchAudio()
+    preloadGlassTukAudio()
     let stopActiveSfx = null
 
     const clearGlitchTimers = () => {
@@ -283,10 +364,18 @@ export default function EventsSection() {
 
     const syncStandMode = () => {
       const scheduleEl = scheduleRef.current
+      const sponsorsEl = sponsorsRef.current
       if (!scheduleEl) return
       const vh = window.innerHeight || 900
-      const rect = scheduleEl.getBoundingClientRect()
-      const nextMode = rect.top <= vh * 0.52 ? 'schedule' : 'events'
+      const scheduleRect = scheduleEl.getBoundingClientRect()
+      const sponsorsRect = sponsorsEl?.getBoundingClientRect()
+
+      let nextMode = 'events'
+      if (sponsorsRect && sponsorsRect.top <= vh * 0.52) {
+        nextMode = 'sponsors'
+      } else if (scheduleRect.top <= vh * 0.52) {
+        nextMode = 'schedule'
+      }
 
       if (!standInitializedRef.current) {
         standInitializedRef.current = true
@@ -323,7 +412,13 @@ export default function EventsSection() {
       window.removeEventListener('resize', syncStandMode)
       clearGlitchTimers()
       stopActiveSfx?.()
+      stopGlassTukRef.current?.()
     }
+  }, [])
+
+  const handleTileHover = useCallback(() => {
+    stopGlassTukRef.current?.()
+    stopGlassTukRef.current = playGlassTukAudio({ volume: 0.72 })
   }, [])
 
   const scrollTrackBy = (direction) => {
@@ -593,8 +688,8 @@ export default function EventsSection() {
   return (
     <div className="events-schedule-band">
       <div className="events-schedule-grid">
-        {/* Sticky Left Stand pinned across Events -> Schedule scroll transition */}
-        <aside className="stand-sticky-rail" aria-label="Events and Schedule Stand">
+        {/* Sticky Left Stand pinned across Events -> Schedule -> Sponsors scroll transition */}
+        <aside className="stand-sticky-rail" aria-label="Events, Schedule and Sponsors Stand">
           <div className="stand-sticky-viewport">
             <div className={`events-stand-frame ${isStandGlitching ? 'is-glitching' : ''}`}>
               <div className={`events-stand-stack ${isStandGlitching ? 'is-glitching' : ''}`}>
@@ -602,11 +697,19 @@ export default function EventsSection() {
                   src={STAND_ASSETS.events.src}
                   alt={STAND_ASSETS.events.alt}
                   isActive={displayStandMode === 'events'}
+                  keyOuterBg={STAND_ASSETS.events.keyOuterBg}
                 />
                 <StandGraphicLayer
                   src={STAND_ASSETS.schedule.src}
                   alt={STAND_ASSETS.schedule.alt}
                   isActive={displayStandMode === 'schedule'}
+                  keyOuterBg={STAND_ASSETS.schedule.keyOuterBg}
+                />
+                <StandGraphicLayer
+                  src={STAND_ASSETS.sponsors.src}
+                  alt={STAND_ASSETS.sponsors.alt}
+                  isActive={displayStandMode === 'sponsors'}
+                  keyOuterBg={STAND_ASSETS.sponsors.keyOuterBg}
                 />
 
                 {displayStandMode === 'events' && (
@@ -724,7 +827,11 @@ export default function EventsSection() {
                 onScroll={syncScrollBlocks}
               >
                 {EVENTS_LIST.map((event) => (
-                  <article key={event.id} className="event-tile-card">
+                  <article
+                    key={event.id}
+                    className="event-tile-card"
+                    onMouseEnter={handleTileHover}
+                  >
                     <div className="event-tile-3d">
                       <div className="event-tile-glass">
                         <div
@@ -777,6 +884,7 @@ export default function EventsSection() {
                 <button
                   type="button"
                   className="event-tile-card event-tile-view-all"
+                  onMouseEnter={handleTileHover}
                   onClick={() => setShowAllModal(true)}
                 >
                   <div className="event-tile-3d">
@@ -842,6 +950,28 @@ export default function EventsSection() {
             Event Schedule Timeline
           </h2>
           <ScheduleTimeline />
+        </section>
+
+        {/* Row 3 Right Column: Sponsors Showcase (paired with leftstand3.png) */}
+        <section
+          ref={sponsorsRef}
+          id="sponsors"
+          className="sponsors-stage"
+          aria-labelledby="sponsors-heading"
+        >
+          <div className="sponsors-mobile-stand" aria-hidden="true">
+            <div className="events-stand-frame">
+              <div className="events-stand-stack">
+                <StandGraphicLayer
+                  src={STAND_ASSETS.sponsors.src}
+                  alt={STAND_ASSETS.sponsors.alt}
+                  isActive
+                  keyOuterBg={STAND_ASSETS.sponsors.keyOuterBg}
+                />
+              </div>
+            </div>
+          </div>
+          <SponsorsShowcase />
         </section>
       </div>
 
