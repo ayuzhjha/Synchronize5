@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import NetflixNavbar from './NetflixNavbar'
+import BackButton from './BackButton'
 import {
   EVENT_CATEGORIES,
   EVENT_CATEGORY_LABELS,
@@ -8,6 +9,8 @@ import {
 } from '../data/eventsPageData'
 import { playSmallGlitchAudio, preloadSmallGlitchAudio } from '../utils/heroAudio'
 import './EventsPage.css'
+
+const SiteFooter = lazy(() => import('./SiteFooter'))
 
 const SORT_OPTIONS = [
   { value: 'upcoming', label: 'Sort: Upcoming' },
@@ -216,6 +219,18 @@ export default function EventsPage({ category = null, onNavigate }) {
       onNavigate?.('/events')
       return
     }
+    if (navId === 'teams') {
+      onNavigate?.('/teams')
+      return
+    }
+    if (navId === 'register') {
+      onNavigate?.('/?register=1')
+      return
+    }
+    if (navId === 'about' || navId === 'schedule' || navId === 'sponsors') {
+      onNavigate?.(`/#${navId}`)
+      return
+    }
     onNavigate?.('/')
   }
 
@@ -249,6 +264,7 @@ export default function EventsPage({ category = null, onNavigate }) {
       </div>
 
       <NetflixNavbar activeId="events" onSelect={handleNavSelect} />
+      <BackButton withRailOffset label="Back" onClick={() => onNavigate?.('/')} />
 
       <main className="events-page-main">
         <header className="events-page-hero">
@@ -516,11 +532,10 @@ export default function EventsPage({ category = null, onNavigate }) {
           </div>
         )}
 
-        <footer className="events-page-footer">
-          <span>SYNCHRONIZE SEASON 5 // XIM UNIVERSITY</span>
-          <span>FEB 14 – 16, 2027</span>
-        </footer>
       </main>
+      <Suspense fallback={null}>
+        <SiteFooter hasLeftRail onNavigate={onNavigate} />
+      </Suspense>
     </div>
   )
 }

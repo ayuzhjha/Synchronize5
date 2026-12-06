@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isLowEndDevice } from '../utils/devicePerf'
 import './SectionsBackdrop.css'
 
 export default function SectionsBackdrop({ boundsRef }) {
@@ -8,7 +9,7 @@ export default function SectionsBackdrop({ boundsRef }) {
 
   useEffect(() => {
     const backdrop = backdropRef.current
-    if (!backdrop) return undefined
+    if (!backdrop || isLowEndDevice()) return undefined
 
     let rafId = 0
     let clientX = -9999

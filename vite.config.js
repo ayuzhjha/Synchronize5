@@ -84,6 +84,8 @@ function readSiteAssets(rootDir) {
     const lowerKey = normalizedKey.toLowerCase()
     if (
       lowerKey.startsWith('/jumpscare-frames/') ||
+      lowerKey.startsWith('/team_photos/') ||
+      lowerKey.startsWith('/teams/') ||
       lowerKey === '/jumpscare.mp3' ||
       lowerKey === '/jumpscarefullaudio.mp3' ||
       lowerKey === '/jumpscare.mp4' ||
@@ -100,6 +102,7 @@ function readSiteAssets(rootDir) {
       .map(encodeURIComponent)
       .join('/')}`
     const type = classifyAssetType(normalizedKey)
+    if (type === 'video') return
     const priority = classifyAssetPriority(normalizedKey, type)
 
     discovered.set(normalizedKey, {
@@ -317,6 +320,19 @@ function jumpscareFramesPlugin() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), publicSongsPlugin(), siteAssetsPlugin(), jumpscareFramesPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'vendor-three'
+          if (id.includes('node_modules/gsap')) return 'vendor-gsap'
+          if (id.includes('node_modules/ogl')) return 'vendor-ogl'
+          if (id.includes('node_modules/react')) return 'vendor-react'
+          return undefined
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '/api': 'http://127.0.0.1:4000',

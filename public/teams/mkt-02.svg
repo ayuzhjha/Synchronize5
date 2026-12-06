@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Aditya Verma">
+  <defs>
+    <linearGradient id="bg-mkt-02" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14060d"/>
+      <stop offset="52%" stop-color="#090306"/>
+      <stop offset="100%" stop-color="#040206"/>
+    </linearGradient>
+    <radialGradient id="hg-mkt-02" cx="50%" cy="40%" r="54%">
+      <stop offset="0%" stop-color="#ff4824" stop-opacity="0.46"/>
+      <stop offset="48%" stop-color="#ff4824" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fg-mkt-02" x1="85%" y1="20%" x2="15%" y2="85%">
+      <stop offset="0%" stop-color="#7f3e36"/>
+      <stop offset="48%" stop-color="#432322"/>
+      <stop offset="100%" stop-color="#261416"/>
+    </linearGradient>
+    <linearGradient id="rg-mkt-02" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff4824"/>
+      <stop offset="55%" stop-color="#d47058"/>
+      <stop offset="100%" stop-color="#66d9ff"/>
+    </linearGradient>
+    <pattern id="scan-mkt-02" width="4" height="6" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="rgba(255,255,255,0.035)"/>
+    </pattern>
+    <radialGradient id="vig-mkt-02" cx="50%" cy="46%" r="68%">
+      <stop offset="52%" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="100%" stop-color="rgba(2,1,4,0.88)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Atmospheric Studio Backdrop -->
+  <rect width="400" height="500" fill="url(#bg-mkt-02)"/>
+  <ellipse cx="200" cy="205" rx="185" ry="205" fill="url(#hg-mkt-02)"/>
+
+  <!-- Subtle Distant Rift Bokeh -->
+  <circle cx="126" cy="156" r="28" fill="#ff4824" opacity="0.12"/>
+  <circle cx="276" cy="286" r="36" fill="#66d9ff" opacity="0.09"/>
+  <circle cx="200" cy="190" r="142" fill="none" stroke="#ff4824" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Portrait Silhouette & Chiaroscuro Lighting -->
+  <g transform="rotate(-1.1 200 260)">
+    <path d="M132 178 C128 116 156 84 200 84 C244 84 272 116 268 178 Z" fill="#0b0508"/>
+
+    <!-- Neck & Clavicle Shadow -->
+    <path d="M174 268 L174 334 C174 352 226 352 226 334 L226 268 Z" fill="url(#fg-mkt-02)"/>
+    <path d="M174 274 Q200 296 226 274 L226 300 Q200 314 174 300 Z" fill="rgba(8,2,4,0.55)"/>
+
+    <!-- Wardrobe -->
+    
+        <path d="M60 500 L76 412 C86 364 122 336 168 326 L232 326 C278 336 314 364 324 412 L340 500 Z" fill="#10080b"/>
+        <rect x="166" y="302" width="68" height="44" rx="12" fill="#1c0d12" stroke="#ff4824" stroke-width="1.4" stroke-opacity="0.42"/>
+        <path d="M150 330 L176 496 M250 330 L224 496" stroke="rgba(255,255,255,0.08)" stroke-width="1.6"/>
+        <path d="M76 412 C86 364 122 336 168 326 M232 326 C278 336 314 364 324 412" fill="none" stroke="url(#rg-mkt-02)" stroke-width="2.8" opacity="0.8"/>
+
+    <!-- Ears -->
+    <ellipse cx="142" cy="208" rx="9" ry="17" fill="#432322"/>
+    <ellipse cx="258" cy="208" rx="9" ry="17" fill="#261416"/>
+
+    <!-- Face Contour -->
+    <path d="M144 186 C144 134 168 112 200 112 C232 112 256 134 256 186 C256 238 232 280 200 284 C168 280 144 238 144 186 Z"
+          fill="url(#fg-mkt-02)" stroke="url(#rg-mkt-02)" stroke-width="2" stroke-opacity="0.72"/>
+
+    <!-- Subtle Chiaroscuro Brow / Nose / Lip Shading (Editorial Poster Silhouette) -->
+    <path d="M158 188 Q176 182 192 188 M208 188 Q224 182 242 188"
+          fill="none" stroke="rgba(16,4,6,0.72)" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M200 190 L196 226 L205 229"
+          fill="none" stroke="rgba(255,156,128,0.28)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M185 248 Q200 254 215 248"
+          fill="none" stroke="rgba(14,3,5,0.68)" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="232" cy="216" rx="14" ry="22"
+             fill="#d47058" opacity="0.16"/>
+
+    
+    <path d="M134 158 C130 110 156 76 196 74 C238 72 268 102 266 156 C254 124 234 108 198 110 C168 112 148 128 134 158 Z" fill="#0b0508"/>
+              <path d="M134 150 C134 106 158 76 196 74 C238 72 264 100 266 148" fill="none" stroke="url(#rg-mkt-02)" stroke-width="2.6" opacity="0.78"/>
+  </g>
+
+  <!-- Subtle CRT Scanlines & Edge Vignette -->
+  <rect width="400" height="500" fill="url(#scan-mkt-02)"/>
+  <rect width="400" height="500" fill="url(#vig-mkt-02)"/>
+</svg>

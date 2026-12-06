@@ -804,3 +804,131 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   3D View CTA Button below Timeline
+   ========================================================================== */
+.timeline-3d-cta-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 0.35rem;
+}
+
+.timeline-3d-view-btn {
+  position: relative;
+  display: inline-block;
+  border: 0;
+  padding: 1.5px;
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: 'Montserrat', sans-serif;
+  text-transform: uppercase;
+  filter: drop-shadow(0 0 14px rgba(255, 48, 24, 0.42));
+  transition: transform 200ms ease, filter 200ms ease;
+}
+
+.timeline-3d-view-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 114, 88, 0.78),
+    rgba(229, 41, 5, 0.32) 50%,
+    rgba(255, 96, 68, 0.74)
+  );
+  clip-path: polygon(
+    evenodd,
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0 calc(100% - 8px),
+    0 8px,
+    8px 0,
+    8.6px 1.5px,
+    1.5px 8.6px,
+    1.5px calc(100% - 8.6px),
+    8.6px calc(100% - 1.5px),
+    calc(100% - 8.6px) calc(100% - 1.5px),
+    calc(100% - 1.5px) calc(100% - 8.6px),
+    calc(100% - 1.5px) 8.6px,
+    calc(100% - 8.6px) 1.5px,
+    8.6px 1.5px
+  );
+  pointer-events: none;
+}
+
+.timeline-3d-view-btn .chamfer-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: clamp(0.56rem, 0.95vh, 0.78rem) clamp(1.35rem, 2.2vw, 2rem);
+  background: linear-gradient(
+    180deg,
+    rgba(24, 10, 12, 0.58) 0%,
+    rgba(148, 24, 14, 0.34) 55%,
+    rgba(12, 5, 8, 0.64) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 0 18px rgba(229, 41, 5, 0.22),
+    inset 0 1px 0 rgba(255, 165, 145, 0.16);
+  color: rgba(255, 244, 240, 0.95);
+  text-shadow: 0 0 10px rgba(255, 58, 34, 0.72);
+  font-size: clamp(0.68rem, 0.82vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  clip-path: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
+  );
+  transition: background 200ms ease, box-shadow 200ms ease, color 200ms ease;
+}
+
+.timeline-3d-view-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #ff6b52;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+.timeline-3d-view-btn:hover,
+.timeline-3d-view-btn:focus-visible {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 22px rgba(255, 58, 30, 0.85));
+  outline: none;
+}
+
+.timeline-3d-view-btn:hover .chamfer-inner,
+.timeline-3d-view-btn:focus-visible .chamfer-inner {
+  background: linear-gradient(
+    180deg,
+    rgba(38, 12, 14, 0.7) 0%,
+    rgba(196, 32, 16, 0.46) 55%,
+    rgba(22, 7, 10, 0.72) 100%
+  );
+  box-shadow:
+    inset 0 0 24px rgba(255, 52, 24, 0.36),
+    inset 0 1px 0 rgba(255, 190, 175, 0.28);
+  color: #ffffff;
+}
+
+.timeline-3d-view-btn:hover svg,
+.timeline-3d-view-btn:focus-visible svg {
+  color: #ffffff;
+}

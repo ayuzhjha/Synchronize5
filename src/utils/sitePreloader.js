@@ -1,6 +1,8 @@
 import { SITE_ASSETS } from 'virtual:site-assets'
+import { isLowEndDevice, isSaveDataEnabled } from './devicePerf'
 
 const CONCURRENCY = 4
+const BACKGROUND_CONCURRENCY = 2
 const CORE_SHELL_WEIGHT = 120 * 1024
 const FONTS_WEIGHT = 80 * 1024
 const SLOW_ELAPSED_MS = 6000
@@ -8,9 +10,12 @@ const VERY_SLOW_ELAPSED_MS = 14000
 const SLOW_SPEED_THRESHOLD_BPS = 420 * 1024
 const STALL_THRESHOLD_MS = 3800
 
+const CRITICAL_ASSETS = SITE_ASSETS.filter((asset) => (asset.priority ?? 2) <= 1)
+const DEFERRED_ASSETS = SITE_ASSETS.filter((asset) => (asset.priority ?? 2) > 1)
+
 const warmedImages = []
 
-function waitForDocumentComplete(timeoutMs = 6000) {
+function waitForDocumentComplete(timeoutMs = 5000) {
   if (typeof document === 'undefined' || document.readyState === 'complete') {
     return Promise.resolve()
   }
@@ -28,7 +33,7 @@ function waitForDocumentComplete(timeoutMs = 6000) {
   })
 }
 
-function waitForFontsReady(timeoutMs = 4500) {
+function waitForFontsReady(timeoutMs = 3000) {
   if (typeof document === 'undefined' || !document.fonts) {
     return Promise.resolve()
   }
@@ -40,7 +45,7 @@ function waitForFontsReady(timeoutMs = 4500) {
       document.fonts.load('700 1em "Montserrat"').catch(() => []),
       document.fonts.load('400 1em "Black Ops One"').catch(() => []),
       document.fonts.load('400 1em "Skranji"').catch(() => []),
-      document.fonts.load('700 1em "Skranji"').catch(() => [])
+      document.fonts.load('700 1em "Skranji"').catch(() => []),
     )
   }
 
@@ -50,8 +55,8 @@ function waitForFontsReady(timeoutMs = 4500) {
   ])
 }
 
-function warmImageDecode(url, timeoutMs = 1200) {
-  if (typeof Image === 'undefined') return Promise.resolve()
+function warmImageDecode(url, timeoutMs = 900) {
+  if (typeof Image === 'undefined' || isSaveDataEnabled()) return Promise.resolve()
   return new Promise((resolve) => {
     const img = new Image()
     let settled = false
@@ -63,7 +68,7 @@ function warmImageDecode(url, timeoutMs = 1200) {
     }
     const timer = window.setTimeout(finish, timeoutMs)
     img.onload = () => {
-      if (typeof img.decode === 'function') {
+      if (typeof img.decode === 'function' && !isLowEndDevice()) {
         img.decode().then(finish, finish)
       } else {
         finish()
@@ -75,14 +80,14 @@ function warmImageDecode(url, timeoutMs = 1200) {
   })
 }
 
-async function fetchAssetWithProgress(asset, onChunk) {
+async function fetchAssetWithProgress(asset, onChunk, decodeImage = true) {
   const attemptFetch = async () => {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
     let idleTimer = 0
     const resetIdleTimer = () => {
       if (!controller) return
       window.clearTimeout(idleTimer)
-      idleTimer = window.setTimeout(() => controller.abort(), 20000)
+      idleTimer = window.setTimeout(() => controller.abort(), 16000)
     }
 
     resetIdleTimer()
@@ -123,11 +128,11 @@ async function fetchAssetWithProgress(asset, onChunk) {
   try {
     await attemptFetch()
   } catch {
-    await new Promise((resolve) => window.setTimeout(resolve, 400))
+    await new Promise((resolve) => window.setTimeout(resolve, 350))
     await attemptFetch()
   }
 
-  if (asset.type === 'image') {
+  if (decodeImage && asset.type === 'image') {
     await warmImageDecode(asset.url)
   }
 }
@@ -139,6 +144,7 @@ export function formatMb(bytes) {
 
 const listeners = new Set()
 let started = false
+let deferredStarted = false
 let startTimestamp = 0
 let lastAdvanceTimestamp = 0
 let rawBytesTransferred = 0
@@ -159,7 +165,7 @@ for (const item of coreItems) {
   itemLoaded.set(item.id, 0)
 }
 
-for (const asset of SITE_ASSETS) {
+for (const asset of CRITICAL_ASSETS) {
   const weight = Math.max(4096, asset.size || 65536)
   itemWeights.set(asset.url, weight)
   itemLoaded.set(asset.url, 0)
@@ -227,6 +233,38 @@ function emit(activeLabel) {
   }
 }
 
+function startDeferredWarmup() {
+  if (deferredStarted || DEFERRED_ASSETS.length === 0 || isSaveDataEnabled() || isLowEndDevice()) {
+    return
+  }
+  deferredStarted = true
+
+  const scheduleRun = () => {
+    let cursor = 0
+    const workerCount = Math.min(BACKGROUND_CONCURRENCY, DEFERRED_ASSETS.length)
+    const runBgWorker = async () => {
+      while (cursor < DEFERRED_ASSETS.length) {
+        const asset = DEFERRED_ASSETS[cursor]
+        cursor += 1
+        try {
+          await fetchAssetWithProgress(asset, () => {}, false)
+        } catch {
+          // Non-critical warmup failure is ignored; browser fetches on demand
+        }
+      }
+    }
+    for (let i = 0; i < workerCount; i += 1) {
+      runBgWorker()
+    }
+  }
+
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(scheduleRun, { timeout: 3000 })
+  } else {
+    window.setTimeout(scheduleRun, 1400)
+  }
+}
+
 export function getSitePreloadSnapshot() {
   return currentSnapshot
 }
@@ -252,6 +290,7 @@ export function startSitePreload() {
     if (currentSnapshot.complete) {
       window.clearInterval(slowMonitorTimer)
       slowMonitorTimer = 0
+      startDeferredWarmup()
       return
     }
     emit()
@@ -265,13 +304,15 @@ export function startSitePreload() {
     lastAdvanceTimestamp = Date.now()
     emit(label)
 
-    if (completedIds.size >= totalCount && slowMonitorTimer) {
-      window.clearInterval(slowMonitorTimer)
-      slowMonitorTimer = 0
+    if (completedIds.size >= totalCount) {
+      if (slowMonitorTimer) {
+        window.clearInterval(slowMonitorTimer)
+        slowMonitorTimer = 0
+      }
+      startDeferredWarmup()
     }
   }
 
-  // Track core HTML/JS/CSS document completion and font loading
   waitForDocumentComplete().then(() => {
     markItemDone('core-bundle', 'CORE BUNDLES READY')
   })
@@ -280,31 +321,35 @@ export function startSitePreload() {
     markItemDone('typography-fonts', 'TYPOGRAPHY LOADED')
   })
 
-  // Stream all active site assets in priority order with bounded concurrency
   let cursor = 0
-  const workerCount = Math.min(CONCURRENCY, SITE_ASSETS.length)
+  const workerCount = Math.min(isLowEndDevice() ? 3 : CONCURRENCY, CRITICAL_ASSETS.length)
 
   const runWorker = async () => {
-    while (cursor < SITE_ASSETS.length) {
+    while (cursor < CRITICAL_ASSETS.length) {
       const idx = cursor
       cursor += 1
-      const asset = SITE_ASSETS[idx]
+      const asset = CRITICAL_ASSETS[idx]
       const weight = itemWeights.get(asset.url) || 0
       let prevReceived = 0
 
       emit(`SYNCING ${asset.name}`)
 
       try {
-        await fetchAssetWithProgress(asset, (received, expectedStreamBytes, chunkLen) => {
-          const delta = Math.max(0, chunkLen || received - prevReceived)
-          prevReceived = received
-          rawBytesTransferred += delta
-          lastAdvanceTimestamp = Date.now()
+        await fetchAssetWithProgress(
+          asset,
+          (received, expectedStreamBytes, chunkLen) => {
+            const delta = Math.max(0, chunkLen || received - prevReceived)
+            prevReceived = received
+            rawBytesTransferred += delta
+            lastAdvanceTimestamp = Date.now()
 
-          const ratio = expectedStreamBytes > 0 ? Math.min(0.98, received / expectedStreamBytes) : 0.5
-          itemLoaded.set(asset.url, Math.round(weight * ratio))
-          emit(`SYNCING ${asset.name}`)
-        })
+            const ratio =
+              expectedStreamBytes > 0 ? Math.min(0.98, received / expectedStreamBytes) : 0.5
+            itemLoaded.set(asset.url, Math.round(weight * ratio))
+            emit(`SYNCING ${asset.name}`)
+          },
+          true,
+        )
         markItemDone(asset.url, `SYNCED ${asset.name}`, false)
       } catch {
         markItemDone(asset.url, `SYNCED ${asset.name}`, true)
@@ -312,7 +357,7 @@ export function startSitePreload() {
     }
   }
 
-  if (SITE_ASSETS.length === 0) {
+  if (CRITICAL_ASSETS.length === 0) {
     emit()
   } else {
     for (let i = 0; i < workerCount; i += 1) {

@@ -7,6 +7,7 @@ import PortalRipple from './PortalRipple'
 import PortalJumpscare from './PortalJumpscare'
 import LoadingScreen from './LoadingScreen'
 import HeroClockOverlay from './HeroClockOverlay'
+import DepthText from './DepthText'
 import {
   ArrowUpRightIcon,
   BrandMarkX,
@@ -46,6 +47,7 @@ import {
   isJumpscareReady,
   startBackgroundJumpscarePreload,
 } from '../utils/jumpscarePreloader'
+import { isLowEndDevice } from '../utils/devicePerf'
 import './HeroSection.css'
 
 // Set an explicit ISO timestamp (e.g. '2026-12-15T18:00:00+05:30') once the fest date is finalized.
@@ -392,9 +394,25 @@ export default function HeroSection({
   }, [triggerCrtCycle])
 
   // Start loading jumpscare contents ONLY in the background once the website is loaded & presented
+  // Skip eager background download on low-end / data-saver devices (loads on demand via boostJumpscarePreload)
   useEffect(() => {
-    if (!heroReady) return
-    startBackgroundJumpscarePreload()
+    if (!heroReady || isLowEndDevice()) return undefined
+    let idleId = 0
+    let timerId = 0
+    const begin = () => {
+      startBackgroundJumpscarePreload()
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(begin, { timeout: 3000 })
+    } else {
+      timerId = window.setTimeout(begin, 2200)
+    }
+    return () => {
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timerId) window.clearTimeout(timerId)
+    }
   }, [heroReady])
 
   // Rotate random atmospheric quote in the hero sky until portal is clicked
@@ -1342,10 +1360,10 @@ export default function HeroSection({
         {/* Top-Left HUD Status (positioned clear of the Netflix rail) */}
         <aside className="hero-status-hud" aria-label="System telemetry">
           <div className="hero-status-inner">
-            <p className="hud-line">&gt; SCSE_ACK... OK</p>
             <p className="hud-line">&gt; SYNCHRONIZE.S5...</p>
+            <p className="hud-line">&gt; XIM_SCSE... ACTIVE</p>
             <p className="hud-line">
-              &gt; STATUS: <span className="hud-online">ONLINE</span>
+              &gt; REGISTRATIONS: <span className="hud-online">OPEN</span>
             </p>
           </div>
         </aside>
@@ -1362,10 +1380,29 @@ export default function HeroSection({
 
             <div className="title-wrapper hero-st-wrap">
               <div className="st-bar st-bar-top" />
-              <h1 className="st-title">
-                <span className="tall-letter">S</span>
-                <span className="mid-letters">YNCHRONIZ</span>
-                <span className="tall-letter">E</span>
+              <h1 className="st-title hero-depth-heading" aria-label="SYNCHRONIZE">
+                <DepthText
+                  text="SYNCHRONIZE"
+                  className="hero-depth-title"
+                  layers={34}
+                  depth={2.4}
+                  faceColor="#f02c11"
+                  depthColor="#6e0b05"
+                  gradientDepth={false}
+                  hoverPush={0.5}
+                  float={false}
+                  tilt={7.5}
+                  pointerTracking
+                  smoothing={0.14}
+                  perspective={900}
+                  autoOrbit
+                  orbitSpeed={0.35}
+                  fontSize="clamp(2.15rem, min(7vw, 9.2vh), 5.8rem)"
+                  fontWeight={900}
+                  shadow
+                  outline
+                  intro
+                />
               </h1>
               <div className="st-bar st-bar-bottom" />
             </div>

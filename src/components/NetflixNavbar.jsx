@@ -88,12 +88,34 @@ function SponsorsNavIcon() {
   )
 }
 
+function TeamsNavIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="9" cy="8.5" r="2.8" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M3.8 18.5C4.3 15.6 6.3 14 9 14C11.7 14 13.7 15.6 14.2 18.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <circle cx="16.5" cy="9.5" r="2.2" stroke="currentColor" strokeWidth="1.75" />
+      <path
+        d="M15 14.2C17.4 14.5 19.3 15.9 20.1 18.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 const RAIL_ITEMS = [
   { id: 'search', label: 'Tracks', Icon: SearchNavIcon },
   { id: 'home', label: 'Home', Icon: HomeNavIcon },
   { id: 'about', label: 'About', Icon: SignalTvNavIcon },
   { id: 'events', label: 'Events', Icon: EventsNavIcon },
   { id: 'schedule', label: 'Schedule', Icon: TimelineNavIcon },
+  { id: 'teams', label: 'Teams', Icon: TeamsNavIcon },
   { id: 'sponsors', label: 'Sponsors', Icon: SponsorsNavIcon },
   { id: 'register', label: 'Register', Icon: PlusRegisterIcon },
 ]

@@ -1,7 +1,7 @@
 .track-portal-page {
-  min-height: 100vh;
+  min-height: 75vh;
   width: 100%;
-  padding: clamp(32px, 6vw, 64px) clamp(24px, 5vw, 72px) 96px clamp(96px, 9vw, 144px);
+  padding: clamp(84px, 10vw, 112px) clamp(24px, 5vw, 72px) 96px clamp(96px, 9vw, 144px);
   background: #060304;
   color: #f4ecea;
   display: flex;
@@ -71,8 +71,8 @@
   font-size: 0.95rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 860px) {
   .track-portal-page {
-    padding: 28px 20px 88px;
+    padding: 76px 20px 64px;
   }
 }

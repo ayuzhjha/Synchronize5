@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { EVENTS_LIST } from '../data/eventsData'
 import { ArrowUpRightIcon } from './HeroIcons'
@@ -10,17 +10,8 @@ import {
   preloadGlassTukAudio,
   preloadSmallGlitchAudio,
 } from '../utils/heroAudio'
+import { isLowEndDevice } from '../utils/devicePerf'
 import './EventsSection.css'
-
-const CATEGORY_FILTERS = [
-  'ALL',
-  'TECHNICAL',
-  'ROBOTICS',
-  'ESPORTS',
-  'CULTURAL',
-  'SPORTS',
-  'NON TECHNICAL',
-]
 
 const STAND_ASSETS = {
   events: {
@@ -179,58 +170,82 @@ function keyOutOuterCheckerboard(data, w, h) {
 function StandGraphicLayer({ src, alt, isActive, keyOuterBg = false }) {
   const canvasRef = useRef(null)
   const [canvasReady, setCanvasReady] = useState(false)
+  const processedRef = useRef(false)
 
   useEffect(() => {
+    if (processedRef.current) return undefined
     const canvas = canvasRef.current
     if (!canvas) return undefined
     let cancelled = false
+    let idleId = 0
+    let timerId = 0
 
-    const img = new Image()
-    img.src = src
-    img.onload = () => {
-      if (cancelled) return
-      const w = img.naturalWidth || 1024
-      const h = img.naturalHeight || 1536
-      canvas.width = w
-      canvas.height = h
-      const ctx = canvas.getContext('2d', { willReadFrequently: true })
-      if (!ctx) return
+    const processImage = () => {
+      if (cancelled || processedRef.current) return
+      processedRef.current = true
+      const img = new Image()
+      img.src = src
+      img.onload = () => {
+        if (cancelled) return
+        const natW = img.naturalWidth || 1024
+        const natH = img.naturalHeight || 1536
+        const maxDim = isLowEndDevice() ? 720 : 1280
+        const scale = Math.min(1, maxDim / Math.max(natW, natH))
+        const w = Math.max(1, Math.round(natW * scale))
+        const h = Math.max(1, Math.round(natH * scale))
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        if (!ctx) return
 
-      ctx.drawImage(img, 0, 0, w, h)
-      try {
-        const frame = ctx.getImageData(0, 0, w, h)
-        const data = frame.data
-        const yMin = Math.floor(h * 0.65)
-        const yMax = Math.floor(h * 0.94)
-        const xLeftMax = Math.floor(w * 0.34)
-        const xRightMin = Math.floor(w * 0.68)
+        ctx.drawImage(img, 0, 0, w, h)
+        try {
+          const frame = ctx.getImageData(0, 0, w, h)
+          const data = frame.data
+          const yMin = Math.floor(h * 0.65)
+          const yMax = Math.floor(h * 0.94)
+          const xLeftMax = Math.floor(w * 0.34)
+          const xRightMin = Math.floor(w * 0.68)
 
-        if (keyOuterBg) {
-          keyOutOuterCheckerboard(data, w, h)
-        }
+          if (keyOuterBg) {
+            keyOutOuterCheckerboard(data, w, h)
+          }
 
-        for (let y = yMin; y < yMax; y += 1) {
-          for (let x = 0; x < w; x += 1) {
-            if (x > xLeftMax && x < xRightMin) continue
-            const idx = (y * w + x) * 4
-            const a = data[idx + 3]
-            if (a === 0) continue
-            if (isNeutralLightChecker(data[idx], data[idx + 1], data[idx + 2], 195, 18)) {
-              data[idx + 3] = 0
+          for (let y = yMin; y < yMax; y += 1) {
+            for (let x = 0; x < w; x += 1) {
+              if (x > xLeftMax && x < xRightMin) continue
+              const idx = (y * w + x) * 4
+              const a = data[idx + 3]
+              if (a === 0) continue
+              if (isNeutralLightChecker(data[idx], data[idx + 1], data[idx + 2], 195, 18)) {
+                data[idx + 3] = 0
+              }
             }
           }
+          ctx.putImageData(frame, 0, 0)
+          setCanvasReady(true)
+        } catch {
+          setCanvasReady(false)
         }
-        ctx.putImageData(frame, 0, 0)
-        setCanvasReady(true)
-      } catch {
-        setCanvasReady(false)
       }
+    }
+
+    if (isActive) {
+      processImage()
+    } else if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(processImage, { timeout: 2500 })
+    } else {
+      timerId = window.setTimeout(processImage, 1200)
     }
 
     return () => {
       cancelled = true
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timerId) window.clearTimeout(timerId)
     }
-  }, [src, keyOuterBg])
+  }, [src, keyOuterBg, isActive])
 
   return (
     <div
@@ -254,7 +269,7 @@ function StandGraphicLayer({ src, alt, isActive, keyOuterBg = false }) {
   )
 }
 
-export default function EventsSection() {
+export default function EventsSection({ onNavigate }) {
   const trackRef = useRef(null)
   const scheduleRef = useRef(null)
   const sponsorsRef = useRef(null)
@@ -269,8 +284,6 @@ export default function EventsSection() {
   const [isBannerHovered, setIsBannerHovered] = useState(false)
   const [detailsEvent, setDetailsEvent] = useState(null)
   const [registerEvent, setRegisterEvent] = useState(null)
-  const [showAllModal, setShowAllModal] = useState(false)
-  const [activeCategory, setActiveCategory] = useState('ALL')
   const [registerNotice, setRegisterNotice] = useState('')
   const [displayStandMode, setDisplayStandMode] = useState('events')
   const [isStandGlitching, setIsStandGlitching] = useState(false)
@@ -292,31 +305,25 @@ export default function EventsSection() {
 
   // Rotate random featured event automatically while banner is idle
   useEffect(() => {
-    if (isBannerHovered || detailsEvent || registerEvent || showAllModal) {
+    if (isBannerHovered || detailsEvent || registerEvent) {
       return undefined
     }
     const timer = window.setInterval(pickRandomEvent, 7000)
     return () => window.clearInterval(timer)
-  }, [isBannerHovered, detailsEvent, registerEvent, showAllModal, pickRandomEvent])
+  }, [isBannerHovered, detailsEvent, registerEvent, pickRandomEvent])
 
   // Close open modals on Escape
   useEffect(() => {
-    if (!detailsEvent && !registerEvent && !showAllModal) return undefined
+    if (!detailsEvent && !registerEvent) return undefined
     const handleKey = (e) => {
       if (e.key === 'Escape') {
         setDetailsEvent(null)
         setRegisterEvent(null)
-        setShowAllModal(false)
       }
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [detailsEvent, registerEvent, showAllModal])
-
-  const filteredEvents = useMemo(() => {
-    if (activeCategory === 'ALL') return EVENTS_LIST
-    return EVENTS_LIST.filter((ev) => ev.category === activeCategory)
-  }, [activeCategory])
+  }, [detailsEvent, registerEvent])
 
   const syncScrollBlocks = useCallback(() => {
     const track = trackRef.current
@@ -437,21 +444,27 @@ export default function EventsSection() {
     track.scrollTo({ left: targetLeft, behavior: 'smooth' })
   }
 
+  const goToEventsPage = () => {
+    if (onNavigate) {
+      onNavigate('/events')
+    } else if (typeof window !== 'undefined') {
+      window.location.assign('/events')
+    }
+  }
+
   const openRegisterModal = (event) => {
     setDetailsEvent(null)
-    setShowAllModal(false)
     setRegisterNotice('')
     setRegisterEvent(event)
   }
 
   const openDetailsModal = (event) => {
-    setShowAllModal(false)
     setRegisterEvent(null)
     setDetailsEvent(event)
   }
 
   const modalPortal =
-    (detailsEvent || registerEvent || showAllModal) && typeof document !== 'undefined'
+    (detailsEvent || registerEvent) && typeof document !== 'undefined'
       ? createPortal(
           <div
             className="events-modal-backdrop"
@@ -461,7 +474,6 @@ export default function EventsSection() {
               if (e.target === e.currentTarget) {
                 setDetailsEvent(null)
                 setRegisterEvent(null)
-                setShowAllModal(false)
               }
             }}
           >
@@ -604,82 +616,6 @@ export default function EventsSection() {
                 </form>
               </div>
             )}
-
-            {showAllModal && (
-              <div className="events-hud-modal events-directory-modal">
-                <header className="events-modal-head">
-                  <div>
-                    <span className="events-modal-kicker">SYNCHRONIZE SEASON 5 // DIRECTORY</span>
-                    <h3 className="events-modal-title">ALL EVENTS ({EVENTS_LIST.length})</h3>
-                  </div>
-                  <button
-                    type="button"
-                    className="events-modal-close"
-                    onClick={() => setShowAllModal(false)}
-                    aria-label="Close all events directory"
-                  >
-                    <CloseXIcon />
-                  </button>
-                </header>
-
-                <div className="events-filter-bar" role="tablist" aria-label="Filter events by track">
-                  {CATEGORY_FILTERS.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeCategory === cat}
-                      className={`events-filter-btn ${activeCategory === cat ? 'is-active' : ''}`}
-                      onClick={() => setActiveCategory(cat)}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="events-directory-grid">
-                  {filteredEvents.map((ev) => (
-                    <article key={ev.id} className="directory-event-card">
-                      <div className="directory-card-media">
-                        <img src={ev.img} alt={ev.name} draggable="false" />
-                        <span className="directory-card-cat">{ev.category}</span>
-                      </div>
-                      <div className="directory-card-body">
-                        <h4>{ev.name}</h4>
-                        <p>{ev.tagline}</p>
-                        <div className="event-tile-tags">
-                          {ev.tags.map((tag) => (
-                            <span key={tag} className="event-tag-pill">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                        <div className="directory-card-actions">
-                          <button
-                            type="button"
-                            className="events-btn-primary events-btn-sm"
-                            onClick={() => openRegisterModal(ev)}
-                          >
-                            <span className="chamfer-inner">
-                              <span>REGISTER</span>
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            className="events-btn-secondary events-btn-sm"
-                            onClick={() => openDetailsModal(ev)}
-                          >
-                            <span className="chamfer-inner">
-                              <span>DETAILS</span>
-                            </span>
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>,
           document.body
         )
@@ -716,7 +652,7 @@ export default function EventsSection() {
                   <button
                     type="button"
                     className={`stand-view-all-btn ${isStandGlitching ? 'is-glitching' : ''}`}
-                    onClick={() => setShowAllModal(true)}
+                    onClick={goToEventsPage}
                   >
                     <span className="chamfer-inner">
                       <GridEventsIcon />
@@ -885,7 +821,7 @@ export default function EventsSection() {
                   type="button"
                   className="event-tile-card event-tile-view-all"
                   onMouseEnter={handleTileHover}
-                  onClick={() => setShowAllModal(true)}
+                  onClick={goToEventsPage}
                 >
                   <div className="event-tile-3d">
                     <div className="event-tile-glass event-tile-view-all-glass">
@@ -949,7 +885,7 @@ export default function EventsSection() {
           <h2 id="schedule-heading" className="sr-only">
             Event Schedule Timeline
           </h2>
-          <ScheduleTimeline />
+          <ScheduleTimeline onOpen3dView={() => onNavigate?.('/schedule-3d')} />
         </section>
 
         {/* Row 3 Right Column: Sponsors Showcase (paired with leftstand3.png) */}

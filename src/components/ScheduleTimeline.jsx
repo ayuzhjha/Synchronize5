@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SCHEDULE_DAYS } from '../data/scheduleData'
+import { ArrowUpRightIcon } from './HeroIcons'
 import './ScheduleTimeline.css'
 
 function OverviewResetIcon() {
@@ -111,7 +112,26 @@ function ChevronDownIcon() {
   )
 }
 
-export default function ScheduleTimeline() {
+function Cube3dIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 12L20 7.5M12 12V21M12 12L4 7.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export default function ScheduleTimeline({ onOpen3dView }) {
   const [selectedDayId, setSelectedDayId] = useState(null)
   const [hoveredIdx, setHoveredIdx] = useState(0)
 
@@ -342,6 +362,27 @@ export default function ScheduleTimeline() {
             <ChevronDownIcon />
           </button>
         </nav>
+      </div>
+
+      {/* 3D View CTA below the timeline */}
+      <div className="timeline-3d-cta-row">
+        <a
+          href="/schedule-3d"
+          className="timeline-3d-view-btn"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+              return
+            }
+            e.preventDefault()
+            onOpen3dView?.()
+          }}
+        >
+          <span className="chamfer-inner">
+            <Cube3dIcon />
+            <span>3D VIEW</span>
+            <ArrowUpRightIcon className="btn-arrow-icon" />
+          </span>
+        </a>
       </div>
     </div>
   )

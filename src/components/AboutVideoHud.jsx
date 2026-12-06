@@ -282,21 +282,23 @@ export default function AboutVideoHud({ open, onClose }) {
           </button>
         </header>
 
-        {/* Netflix-Style Video Player */}
+        {/* Netflix-Style Video Player — only mount video element when opened so 6.9MB isn't fetched upfront */}
         <div className="nf-player-frame">
-          <video
-            ref={videoRef}
-            className="nf-video-el"
-            src="/aboutvdo.mp4"
-            playsInline
-            preload="metadata"
-            onClick={togglePlay}
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
-            onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
-            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
-            onEnded={handleClose}
-          />
+          {open && (
+            <video
+              ref={videoRef}
+              className="nf-video-el"
+              src="/aboutvdo.mp4"
+              playsInline
+              preload="metadata"
+              onClick={togglePlay}
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
+              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
+              onEnded={handleClose}
+            />
+          )}
 
           <div className="nf-top-overlay" aria-hidden="true">
             <span className="nf-series-mark">N</span>

@@ -1,8 +1,16 @@
+.admin-page-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #070606;
+}
+
 .admin-page {
   position: relative;
   z-index: 3;
-  min-height: 100vh;
-  padding: clamp(1.25rem, 5vw, 4rem);
+  flex: 1;
+  width: 100%;
+  padding: clamp(4.5rem, 6vw, 5.5rem) clamp(1.25rem, 5vw, 4rem) clamp(2rem, 5vw, 4rem);
   background:
     radial-gradient(ellipse at 50% 0, #9b1d1233, transparent 48%),
     #070606;

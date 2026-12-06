@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import BackButton from './BackButton'
 import './AdminPage.css'
+
+const SiteFooter = lazy(() => import('./SiteFooter'))
 
 async function requestApi(url, options = {}) {
   const response = await fetch(url, {
@@ -20,7 +23,7 @@ async function requestApi(url, options = {}) {
   return result
 }
 
-export default function AdminPage() {
+export default function AdminPage({ onNavigate }) {
   const [checkingSession, setCheckingSession] = useState(true)
   const [authenticated, setAuthenticated] = useState(false)
   const [registrations, setRegistrations] = useState([])
@@ -82,16 +85,16 @@ export default function AdminPage() {
     }
   }
 
+  let pageContent
+
   if (checkingSession) {
-    return (
+    pageContent = (
       <main className="admin-page">
         <p className="admin-loading">Reaching the control room...</p>
       </main>
     )
-  }
-
-  if (!authenticated) {
-    return (
+  } else if (!authenticated) {
+    pageContent = (
       <main className="admin-page">
         <section className="admin-login" aria-labelledby="admin-title">
           <p className="admin-eyebrow">Restricted transmission</p>
@@ -127,80 +130,90 @@ export default function AdminPage() {
         </section>
       </main>
     )
+  } else {
+    pageContent = (
+      <main className="admin-page admin-dashboard">
+        <header className="admin-header">
+          <div>
+            <p className="admin-eyebrow">Synchronize // Season 5</p>
+            <h1>Campus Ambassador Control Room</h1>
+          </div>
+          <button type="button" className="admin-action admin-logout" onClick={handleLogout}>
+            Sign out
+          </button>
+        </header>
+
+        <section className="admin-summary" aria-label="Registration summary">
+          <span className="summary-label">Signals received</span>
+          <strong>{registrations.length}</strong>
+          <span className="summary-detail">campus applications</span>
+        </section>
+
+        {errorMessage && <p className="admin-error" role="alert">{errorMessage}</p>}
+
+        <section className="registration-panel" aria-labelledby="registrations-title">
+          <div className="panel-heading">
+            <div>
+              <p className="admin-eyebrow">Incoming transmissions</p>
+              <h2 id="registrations-title">Applications</h2>
+            </div>
+          </div>
+          {registrations.length === 0 ? (
+            <p className="empty-registrations">No applications have come through yet.</p>
+          ) : (
+            <div className="registration-table-wrap">
+              <table className="registration-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Received</th>
+                    <th scope="col">Name & contact</th>
+                    <th scope="col">Campus</th>
+                    <th scope="col">Social</th>
+                    <th scope="col">Experience</th>
+                    <th scope="col">Why Synchronize?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {registrations.map((registration) => (
+                    <tr key={registration._id}>
+                      <td>{new Date(registration.createdAt).toLocaleDateString()}</td>
+                      <td>
+                        <strong>{registration.name}</strong>
+                        <a href={`mailto:${registration.email}`}>{registration.email}</a>
+                        <a href={`tel:${registration.phone}`}>{registration.phone}</a>
+                      </td>
+                      <td>
+                        <strong>{registration.college}</strong>
+                        <span>{registration.course}, {registration.studyYear}</span>
+                        <span>{registration.location}</span>
+                      </td>
+                      <td>
+                        {registration.socialProfile ? (
+                          <a href={registration.socialProfile} target="_blank" rel="noreferrer">
+                            Open profile
+                          </a>
+                        ) : '—'}
+                      </td>
+                      <td>{registration.experience || '—'}</td>
+                      <td>{registration.motivation}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
+    )
   }
 
   return (
-    <main className="admin-page admin-dashboard">
-      <header className="admin-header">
-        <div>
-          <p className="admin-eyebrow">Synchronize // Season 5</p>
-          <h1>Campus Ambassador Control Room</h1>
-        </div>
-        <button type="button" className="admin-action admin-logout" onClick={handleLogout}>
-          Sign out
-        </button>
-      </header>
-
-      <section className="admin-summary" aria-label="Registration summary">
-        <span className="summary-label">Signals received</span>
-        <strong>{registrations.length}</strong>
-        <span className="summary-detail">campus applications</span>
-      </section>
-
-      {errorMessage && <p className="admin-error" role="alert">{errorMessage}</p>}
-
-      <section className="registration-panel" aria-labelledby="registrations-title">
-        <div className="panel-heading">
-          <div>
-            <p className="admin-eyebrow">Incoming transmissions</p>
-            <h2 id="registrations-title">Applications</h2>
-          </div>
-        </div>
-        {registrations.length === 0 ? (
-          <p className="empty-registrations">No applications have come through yet.</p>
-        ) : (
-          <div className="registration-table-wrap">
-            <table className="registration-table">
-              <thead>
-                <tr>
-                  <th scope="col">Received</th>
-                  <th scope="col">Name & contact</th>
-                  <th scope="col">Campus</th>
-                  <th scope="col">Social</th>
-                  <th scope="col">Experience</th>
-                  <th scope="col">Why Synchronize?</th>
-                </tr>
-              </thead>
-              <tbody>
-                {registrations.map((registration) => (
-                  <tr key={registration._id}>
-                    <td>{new Date(registration.createdAt).toLocaleDateString()}</td>
-                    <td>
-                      <strong>{registration.name}</strong>
-                      <a href={`mailto:${registration.email}`}>{registration.email}</a>
-                      <a href={`tel:${registration.phone}`}>{registration.phone}</a>
-                    </td>
-                    <td>
-                      <strong>{registration.college}</strong>
-                      <span>{registration.course}, {registration.studyYear}</span>
-                      <span>{registration.location}</span>
-                    </td>
-                    <td>
-                      {registration.socialProfile ? (
-                        <a href={registration.socialProfile} target="_blank" rel="noreferrer">
-                          Open profile
-                        </a>
-                      ) : '—'}
-                    </td>
-                    <td>{registration.experience || '—'}</td>
-                    <td>{registration.motivation}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-    </main>
+    <div className="admin-page-shell">
+      <BackButton label="Back to Home" onClick={() => onNavigate?.('/')} />
+      {pageContent}
+      <Suspense fallback={null}>
+        <SiteFooter hasLeftRail={false} onNavigate={onNavigate} />
+      </Suspense>
+    </div>
   )
 }

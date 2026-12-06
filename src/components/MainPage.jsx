@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import HeroSection from './HeroSection'
 import AboutSection from './AboutSection'
 import EventsSection from './EventsSection'
@@ -6,7 +6,10 @@ import SectionsBackdrop from './SectionsBackdrop'
 import NetflixNavbar from './NetflixNavbar'
 import SectionStepper from './SectionStepper'
 import TrackPage from './TrackPage'
+import BackButton from './BackButton'
 import './MainPage.css'
+
+const SiteFooter = lazy(() => import('./SiteFooter'))
 
 const PAGE_SECTIONS = [
   { id: 'hero', navId: 'home', num: '01', label: 'Hero' },
@@ -30,12 +33,16 @@ function scrollToSection(id) {
 export default function MainPage({
   heroReady = true,
   eventCategorySlug = null,
+  initialHash = '',
+  initialSearch = '',
   onNavigate,
 }) {
   const containerRef = useRef(null)
   const pageSectionsRef = useRef(null)
   const [hasOpenedApplication, setHasOpenedApplication] = useState(false)
-  const [showApplication, setShowApplication] = useState(false)
+  const [showApplicationState, setShowApplicationState] = useState(false)
+  const isRegisterQuery = Boolean(initialSearch && initialSearch.includes('register=1'))
+  const showApplication = showApplicationState || isRegisterQuery
   const [applicationStatus, setApplicationStatus] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [activeSectionId, setActiveSectionId] = useState('hero')
@@ -45,8 +52,18 @@ export default function MainPage({
   const [jumpscareMode, setJumpscareMode] = useState('idle') // 'idle' | 'catchup' | 'buildup' | 'blackout' | 'monster'
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [showApplication])
+    if (!initialHash) {
+      window.scrollTo(0, 0)
+    }
+  }, [showApplication, initialHash])
+
+  useEffect(() => {
+    if (!initialHash || showApplication) return undefined
+    const targetId = initialHash.replace(/^#/, '')
+    if (!targetId) return undefined
+    const rafId = window.requestAnimationFrame(() => scrollToSection(targetId))
+    return () => window.cancelAnimationFrame(rafId)
+  }, [initialHash, showApplication])
 
   useEffect(() => {
     if (!hudNotice) return undefined
@@ -97,10 +114,31 @@ export default function MainPage({
       onNavigate?.('/')
     }
     setHasOpenedApplication(true)
-    setShowApplication(true)
+    setShowApplicationState(true)
   }
 
+  const handleApplicationBack = useCallback(() => {
+    setShowApplicationState(false)
+    if (isRegisterQuery) {
+      onNavigate?.('/')
+    }
+  }, [isRegisterQuery, onNavigate])
+
+  const handleApplicationFooterNavigate = useCallback(
+    (to) => {
+      setShowApplicationState(false)
+      onNavigate?.(to)
+    },
+    [onNavigate],
+  )
+
   const handleNavSelect = (navId) => {
+    if (navId === 'teams') {
+      setIsHeroTimerHovered(false)
+      setIsPortalJumping(false)
+      onNavigate?.('/teams')
+      return
+    }
     if (navId === 'register') {
       openApplication()
       return
@@ -143,16 +181,13 @@ export default function MainPage({
       }`}
     >
       {showApplication ? (
-        <section className="application-page" aria-labelledby="application-title">
-          <button
-            type="button"
-            className="back-button"
-            onClick={() => setShowApplication(false)}
-          >
-            <span aria-hidden="true">&larr;</span> Back to the transmission
-          </button>
-
-          <header className="application-heading">
+        <>
+          <BackButton
+            label="Back to transmission"
+            onClick={handleApplicationBack}
+          />
+          <section className="application-page" aria-labelledby="application-title">
+            <header className="application-heading">
             <div className="netflix-title-wrap" aria-label="XIM UNIVERSITY">
               <span className="netflix-char">XIM</span>
               <span className="netflix-space" />
@@ -259,9 +294,16 @@ export default function MainPage({
             <button type="submit" className="apply-button form-submit">
               {isSubmitting ? 'Transmitting...' : 'Submit application'}
             </button>
-            <p className="form-status" aria-live="polite">{applicationStatus}</p>
-          </form>
-        </section>
+              <p className="form-status" aria-live="polite">{applicationStatus}</p>
+            </form>
+          </section>
+          <Suspense fallback={null}>
+            <SiteFooter
+              hasLeftRail={false}
+              onNavigate={handleApplicationFooterNavigate}
+            />
+          </Suspense>
+        </>
       ) : (
         <>
           <SectionsBackdrop boundsRef={pageSectionsRef} />
@@ -271,10 +313,15 @@ export default function MainPage({
           />
 
           {eventCategorySlug ? (
-            <TrackPage
-              category={eventCategorySlug}
-              onBack={() => onNavigate?.('/')}
-            />
+            <>
+              <TrackPage
+                category={eventCategorySlug}
+                onBack={() => onNavigate?.('/')}
+              />
+              <Suspense fallback={null}>
+                <SiteFooter hasLeftRail onNavigate={onNavigate} />
+              </Suspense>
+            </>
           ) : (
             <>
               <SectionStepper
@@ -316,11 +363,11 @@ export default function MainPage({
               <div ref={pageSectionsRef} className="page-sections">
                 <AboutSection />
 
-                <EventsSection />
+                <EventsSection onNavigate={onNavigate} />
 
-                <footer id="footer" className="site-footer" aria-label="Footer">
-                  <span className="section-placeholder-tag">FOOTER</span>
-                </footer>
+                <Suspense fallback={null}>
+                  <SiteFooter hasLeftRail onNavigate={onNavigate} />
+                </Suspense>
               </div>
             </>
           )}

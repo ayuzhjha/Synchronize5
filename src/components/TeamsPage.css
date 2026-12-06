@@ -1,0 +1,815 @@
+.teams-world-page {
+  --teams-accent: #ff2a2a;
+  --teams-ink: #fbe9e9;
+  --teams-void: #06000a;
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--teams-void);
+  color: var(--teams-ink);
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  line-height: 1.4;
+  color-scheme: dark;
+}
+
+.teams-scroll-runway {
+  height: 1300vh;
+  pointer-events: none;
+}
+
+.teams-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: pan-y;
+}
+
+.teams-overlay {
+  position: fixed;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.teams-vignette {
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 44%,
+    rgba(0, 0, 0, 0.78) 100%
+  );
+}
+
+.teams-grain {
+  inset: 0;
+  z-index: 3;
+  opacity: 0.065;
+  background-image: repeating-linear-gradient(
+    0deg,
+    #ffffff 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* --- Top-left brand mark (clears Netflix left rail on desktop) ---------- */
+
+.teams-brand {
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  left: clamp(88px, 7vw, 112px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.teams-brand-title {
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-weight: 800;
+  font-size: clamp(0.76rem, 1.15vw, 0.96rem);
+  letter-spacing: 0.32em;
+  text-shadow: 0 0 12px var(--teams-accent);
+  transition: text-shadow 0.4s ease;
+}
+
+.teams-brand-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.6rem, 0.8vw, 0.72rem);
+  letter-spacing: 0.22em;
+  color: rgba(251, 233, 233, 0.66);
+}
+
+/* --- Bottom-left current zone display ------------------------------------ */
+
+.teams-zone-hud {
+  left: clamp(88px, 7.2vw, 116px);
+  bottom: calc(clamp(24px, 5.5vh, 62px) + env(safe-area-inset-bottom, 0px));
+  max-width: min(68vw, 760px);
+  will-change: opacity;
+}
+
+.teams-zone-hud h1 {
+  margin: 0;
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-weight: 800;
+  font-size: clamp(1.7rem, min(5.2vw, 7.8vh), 4.8rem);
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  color: var(--teams-ink);
+  text-shadow:
+    0 0 6px var(--teams-accent),
+    0 0 28px var(--teams-accent),
+    0 0 64px var(--teams-accent);
+  transition: text-shadow 0.4s ease;
+}
+
+.teams-zone-hud p {
+  margin: clamp(0.45rem, 1.1vh, 0.85rem) 0 0;
+  font-size: clamp(0.9rem, min(1.5vw, 2.2vh), 1.22rem);
+  max-width: 44ch;
+  opacity: 0.88;
+}
+
+.teams-zone-hud small {
+  display: block;
+  margin-top: 0.42rem;
+  font-size: clamp(0.74rem, 1vw, 0.92rem);
+  letter-spacing: 0.14em;
+  opacity: 0.68;
+}
+
+.teams-zone-hud.is-flickering h1 {
+  animation: teams-neon-flicker 1.35s steps(1) both;
+}
+
+@keyframes teams-neon-flicker {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  12% { opacity: 0.18; }
+  18% { opacity: 1; }
+  24% { opacity: 0.32; }
+  30%, 100% { opacity: 1; }
+}
+
+/* --- Right-edge diamond navigation --------------------------------------- */
+
+.teams-zone-nav {
+  right: clamp(10px, 1.5vw, 22px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.85vh, 10px);
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.teams-zone-nav-btn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 2px 4px;
+  min-height: 20px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: clamp(11px, 0.95vw, 13px);
+  letter-spacing: 0.04em;
+  color: var(--teams-ink);
+  opacity: 0.52;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.teams-zone-nav-btn span {
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+.teams-zone-nav-btn i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--teams-ink);
+  transform: rotate(45deg);
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
+
+.teams-zone-nav-btn:hover,
+.teams-zone-nav-btn.is-active {
+  opacity: 1;
+}
+
+.teams-zone-nav-btn:hover span,
+.teams-zone-nav-btn.is-active span {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.teams-zone-nav-btn.is-active i {
+  background: var(--teams-accent);
+  border-color: var(--teams-accent);
+  box-shadow: 0 0 14px var(--teams-accent);
+  transform: rotate(45deg) scale(1.12);
+}
+
+.teams-zone-nav-btn:focus-visible {
+  outline: 2px solid var(--teams-accent);
+  outline-offset: 4px;
+}
+
+/* --- Scroll prompt ------------------------------------------------------- */
+
+.teams-scroll-hint {
+  right: clamp(54px, 7vw, 108px);
+  bottom: calc(clamp(22px, 5vh, 52px) + env(safe-area-inset-bottom, 0px));
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  transition: opacity 0.6s ease;
+  animation: teams-hint-pulse 2s infinite;
+}
+
+@keyframes teams-hint-pulse {
+  50% { opacity: 0.35; }
+}
+
+/* --- Hover tooltip ------------------------------------------------------- */
+
+.teams-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  max-width: min(300px, 76vw);
+  padding: 7px 12px;
+  background: rgba(10, 0, 6, 0.9);
+  border: 1px solid var(--teams-accent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--teams-ink);
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Intro curtain ------------------------------------------------------- */
+
+.teams-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--teams-void);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  transition: opacity 0.95s 0.15s ease;
+  cursor: pointer;
+}
+
+.teams-intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.teams-intro strong {
+  display: block;
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-weight: 800;
+  font-size: clamp(1.35rem, 4vw, 3rem);
+  letter-spacing: 0.28em;
+  text-shadow: 0 0 30px #ff2222;
+  animation: teams-neon-flicker 2s steps(1) infinite;
+}
+
+.teams-intro span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.68rem, 1vw, 0.85rem);
+  letter-spacing: 0.25em;
+  color: rgba(251, 233, 233, 0.62);
+}
+
+.teams-intro.is-ready {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --- Focused member drawer ----------------------------------------------- */
+
+.teams-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 60;
+  width: clamp(320px, 32vw, 440px);
+  padding:
+    calc(36px + env(safe-area-inset-top, 0px))
+    clamp(22px, 2.6vw, 34px)
+    calc(32px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(
+    90deg,
+    rgba(10, 0, 6, 0.12) 0%,
+    rgba(10, 0, 6, 0.93) 26%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transform: translateX(105%);
+  transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.teams-panel.is-open {
+  transform: translateX(0);
+}
+
+.teams-panel-kicker {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--teams-accent);
+}
+
+.teams-panel h2 {
+  margin: 0;
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+  line-height: 1.08;
+  text-shadow: 0 0 24px var(--teams-accent);
+  overflow-wrap: break-word;
+}
+
+.teams-panel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.teams-panel-role {
+  font-size: clamp(1.05rem, 1.4vw, 1.28rem);
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.teams-panel-roll {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-color: color-mix(in srgb, var(--teams-accent) 65%, transparent);
+  background: rgba(255, 255, 255, 0.04);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--teams-ink);
+}
+
+.teams-panel-bio {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  opacity: 0.8;
+  max-width: 34ch;
+}
+
+.teams-panel-details {
+  margin: 4px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.teams-panel-detail {
+  padding: 8px 10px;
+  border: 1px solid rgba(251, 233, 233, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.teams-panel-detail dt {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(251, 233, 233, 0.58);
+}
+
+.teams-panel-detail dd {
+  margin: 3px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--teams-ink);
+  overflow-wrap: break-word;
+}
+
+.teams-panel-contact {
+  margin-top: 2px;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--teams-accent) 42%, transparent);
+  background: rgba(14, 2, 12, 0.68);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.teams-panel-contact-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  color: var(--teams-accent);
+}
+
+.teams-panel-email-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.teams-panel-email {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--teams-ink);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(251, 233, 233, 0.35);
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.teams-panel-email:hover,
+.teams-panel-email:focus-visible {
+  color: var(--teams-accent);
+  border-bottom-color: var(--teams-accent);
+}
+
+.teams-panel-copy {
+  all: unset;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid rgba(251, 233, 233, 0.28);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teams-ink);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.teams-panel-copy:hover,
+.teams-panel-copy:focus-visible {
+  border-color: var(--teams-accent);
+  background: var(--teams-accent);
+  color: #050008;
+}
+
+.teams-panel-reach {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.32;
+  color: rgba(251, 233, 233, 0.78);
+}
+
+.teams-panel-reach strong {
+  color: var(--teams-ink);
+  font-weight: 600;
+}
+
+.teams-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.teams-panel-close {
+  all: unset;
+  cursor: pointer;
+  padding: 10px 18px;
+  border: 1px solid var(--teams-accent);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.teams-panel-close:hover,
+.teams-panel-close:focus-visible {
+  background: var(--teams-accent);
+  color: #050008;
+}
+
+.teams-panel-step {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid rgba(251, 233, 233, 0.25);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--teams-ink);
+  opacity: 0.82;
+  transition: border-color 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+}
+
+.teams-panel-step:hover,
+.teams-panel-step:focus-visible {
+  opacity: 1;
+  border-color: var(--teams-accent);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.teams-panel-step:focus-visible,
+.teams-panel-close:focus-visible {
+  outline: 2px solid var(--teams-ink);
+  outline-offset: 2px;
+}
+
+/* --- WebGL fallback directory (if GPU context unavailable) --------------- */
+
+.teams-fallback {
+  position: relative;
+  z-index: 15;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 96px 28px 96px 96px;
+}
+
+.teams-fallback-header h1 {
+  margin: 0;
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  text-shadow: 0 0 20px var(--teams-accent);
+}
+
+.teams-fallback-header p {
+  margin-top: 8px;
+  opacity: 0.8;
+}
+
+.teams-fallback-groups {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.teams-fallback-group h2 {
+  margin: 0 0 12px;
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-size: 1.35rem;
+}
+
+.teams-fallback-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.teams-fallback-card {
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(16, 4, 14, 0.78);
+}
+
+.teams-fallback-photo {
+  width: 100%;
+  aspect-ratio: 4 / 4.2;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.teams-fallback-card strong {
+  display: block;
+  font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
+  font-size: 1.05rem;
+}
+
+.teams-fallback-card span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.92rem;
+  opacity: 0.84;
+}
+
+.teams-fallback-card code {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  opacity: 0.72;
+}
+
+.teams-fallback-email {
+  display: block;
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  color: var(--teams-accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* --- Responsive Breakpoints ---------------------------------------------- */
+
+@media (max-width: 860px) {
+  .teams-brand {
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    left: clamp(14px, 4vw, 24px);
+  }
+
+  .teams-zone-hud {
+    left: clamp(14px, 4vw, 24px);
+    right: 48px;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 68px);
+  }
+
+  .teams-zone-nav {
+    top: calc(50% - 26px);
+    right: 10px;
+    gap: 3px;
+  }
+
+  .teams-zone-nav-btn {
+    min-width: 28px;
+    min-height: 24px;
+    padding: 2px;
+  }
+
+  .teams-zone-nav-btn span {
+    display: none;
+  }
+
+  .teams-fallback {
+    padding: 72px 16px 88px;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
+  .teams-brand-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+  }
+
+  .teams-brand-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+  }
+
+  .teams-scroll-hint {
+    top: calc(15px + env(safe-area-inset-top, 0px));
+    right: clamp(12px, 3.5vw, 22px);
+    bottom: auto;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .teams-panel {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    max-height: min(54vh, 450px);
+    justify-content: flex-start;
+    transform: translateY(105%);
+    background: linear-gradient(
+      0deg,
+      rgba(8, 0, 6, 0.97) 78%,
+      rgba(8, 0, 6, 0.72) 94%,
+      rgba(8, 0, 6, 0)
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    gap: 9px;
+  }
+
+  .teams-panel.is-open {
+    transform: translateY(0);
+  }
+
+  .teams-panel h2 {
+    font-size: clamp(1.35rem, 6vw, 1.85rem);
+  }
+
+  .teams-panel-details {
+    gap: 6px 8px;
+  }
+
+  .teams-panel-detail {
+    padding: 6px 8px;
+  }
+
+  .teams-panel-detail dd {
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .teams-panel-details {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 561px) {
+  .teams-panel {
+    justify-content: flex-start;
+    padding-top: calc(28px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-height: 520px) {
+  .teams-brand-sub {
+    display: none;
+  }
+
+  .teams-zone-hud {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    max-width: min(46vw, 440px);
+  }
+
+  .teams-zone-hud h1 {
+    font-size: clamp(1.15rem, 4.2vh, 1.9rem);
+  }
+
+  .teams-zone-hud p {
+    margin-top: 3px;
+    font-size: 0.78rem;
+  }
+
+  .teams-zone-hud small {
+    margin-top: 2px;
+    font-size: 0.68rem;
+  }
+
+  .teams-zone-nav {
+    top: 50%;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, auto);
+    gap: 2px 6px;
+  }
+
+  .teams-zone-nav-btn span {
+    display: none;
+  }
+
+  .teams-scroll-hint {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: clamp(72px, 10vw, 120px);
+  }
+}
+
+@media (max-width: 860px) and (max-height: 520px) {
+  .teams-zone-hud {
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .teams-zone-nav {
+    top: calc(50% - 28px);
+  }
+}
+
+@media (max-height: 520px) and (min-width: 561px) {
+  .teams-panel {
+    width: min(380px, 50vw);
+    justify-content: flex-start;
+    padding: 18px 20px;
+    gap: 8px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .teams-tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teams-scroll-hint,
+  .teams-intro strong,
+  .teams-zone-hud.is-flickering h1 {
+    animation: none;
+  }
+
+  .teams-intro {
+    transition-duration: 0.25s;
+    transition-delay: 0s;
+  }
+
+  .teams-panel {
+    transition-duration: 0.2s;
+  }
+}

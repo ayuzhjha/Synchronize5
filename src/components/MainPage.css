@@ -188,7 +188,7 @@
   width: min(100% - 2rem, 760px);
   min-height: 100vh;
   margin: 0 auto;
-  padding: 2rem 0 4rem;
+  padding: clamp(4.4rem, 8vw, 5.2rem) 0 4rem;
   color: #fff;
   font-family: 'Montserrat', sans-serif;
 }

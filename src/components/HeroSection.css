@@ -365,6 +365,38 @@
     drop-shadow(0 0 7px rgba(240, 44, 17, 0.95)) drop-shadow(0 0 22px rgba(229, 41, 5, 0.62));
 }
 
+.hero-st-wrap .st-title.hero-depth-heading {
+  -webkit-text-stroke: 0;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgba(229, 41, 5, 0.32));
+}
+
+.hero-depth-title {
+  pointer-events: auto;
+  font-family: 'ITC Benguiat Condensed Bold', serif;
+}
+
+.hero-depth-title .depth-text__layer,
+.hero-depth-title .depth-text__face {
+  font-family: 'ITC Benguiat Condensed Bold', serif;
+  letter-spacing: 0.045em;
+  line-height: 0.92;
+}
+
+.hero-depth-title .depth-text__layer {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: clamp(1.3px, 0.16vw, 2.3px) currentColor;
+}
+
+.hero-depth-title .depth-text__face {
+  color: rgba(22, 4, 6, 0.24);
+  -webkit-text-fill-color: rgba(22, 4, 6, 0.24);
+  -webkit-text-stroke: clamp(1.4px, 0.17vw, 2.4px) #f02c11;
+  text-shadow:
+    0 0 5px rgba(240, 44, 17, 0.38),
+    0 0 12px rgba(229, 41, 5, 0.2);
+}
+
 .hero-st-wrap .tall-letter {
   font-size: clamp(2.6rem, min(6.8vw, 9.4vh), 6.45rem);
 }

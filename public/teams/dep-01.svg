@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Devansh Mohanty">
+  <defs>
+    <linearGradient id="bg-dep-01" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14060d"/>
+      <stop offset="52%" stop-color="#090306"/>
+      <stop offset="100%" stop-color="#040206"/>
+    </linearGradient>
+    <radialGradient id="hg-dep-01" cx="50%" cy="40%" r="54%">
+      <stop offset="0%" stop-color="#ff4824" stop-opacity="0.46"/>
+      <stop offset="48%" stop-color="#ff4824" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fg-dep-01" x1="85%" y1="20%" x2="15%" y2="85%">
+      <stop offset="0%" stop-color="#753832"/>
+      <stop offset="48%" stop-color="#3d1f20"/>
+      <stop offset="100%" stop-color="#241315"/>
+    </linearGradient>
+    <linearGradient id="rg-dep-01" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff4824"/>
+      <stop offset="55%" stop-color="#c96752"/>
+      <stop offset="100%" stop-color="#66d9ff"/>
+    </linearGradient>
+    <pattern id="scan-dep-01" width="4" height="6" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="rgba(255,255,255,0.035)"/>
+    </pattern>
+    <radialGradient id="vig-dep-01" cx="50%" cy="46%" r="68%">
+      <stop offset="52%" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="100%" stop-color="rgba(2,1,4,0.88)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Atmospheric Studio Backdrop -->
+  <rect width="400" height="500" fill="url(#bg-dep-01)"/>
+  <ellipse cx="200" cy="205" rx="185" ry="205" fill="url(#hg-dep-01)"/>
+
+  <!-- Subtle Distant Rift Bokeh -->
+  <circle cx="111" cy="130" r="28" fill="#ff4824" opacity="0.12"/>
+  <circle cx="270" cy="285" r="36" fill="#66d9ff" opacity="0.09"/>
+  <circle cx="200" cy="190" r="142" fill="none" stroke="#ff4824" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Portrait Silhouette & Chiaroscuro Lighting -->
+  <g transform="rotate(-2.2 200 260)">
+    <path d="M132 178 C128 116 156 84 200 84 C244 84 272 116 268 178 Z" fill="#0b0508"/>
+
+    <!-- Neck & Clavicle Shadow -->
+    <path d="M174 268 L174 334 C174 352 226 352 226 334 L226 268 Z" fill="url(#fg-dep-01)"/>
+    <path d="M174 274 Q200 296 226 274 L226 300 Q200 314 174 300 Z" fill="rgba(8,2,4,0.55)"/>
+
+    <!-- Wardrobe -->
+    
+        <path d="M62 500 L76 410 C84 364 118 338 158 326 L200 356 L242 326 C282 338 316 364 324 410 L338 500 Z" fill="#12090d"/>
+        <path d="M158 326 L186 436 L200 412 L214 436 L242 326 L200 356 Z" fill="#1b0d12"/>
+        <path d="M158 326 L138 364 L166 404 L184 438" fill="none" stroke="#ff4824" stroke-width="2" opacity="0.55"/>
+        <path d="M242 326 L262 364 L234 404 L216 438" fill="none" stroke="#ff4824" stroke-width="2" opacity="0.45"/>
+        <path d="M76 410 C84 364 118 338 158 326 M242 326 C282 338 316 364 324 410" fill="none" stroke="url(#rg-dep-01)" stroke-width="2.8" opacity="0.82"/>
+
+    <!-- Ears -->
+    <ellipse cx="142" cy="208" rx="9" ry="17" fill="#3d1f20"/>
+    <ellipse cx="258" cy="208" rx="9" ry="17" fill="#241315"/>
+
+    <!-- Face Contour -->
+    <path d="M144 186 C144 134 168 112 200 112 C232 112 256 134 256 186 C256 238 232 280 200 284 C168 280 144 238 144 186 Z"
+          fill="url(#fg-dep-01)" stroke="url(#rg-dep-01)" stroke-width="2" stroke-opacity="0.72"/>
+
+    <!-- Subtle Chiaroscuro Brow / Nose / Lip Shading (Editorial Poster Silhouette) -->
+    <path d="M158 188 Q176 182 192 188 M208 188 Q224 182 242 188"
+          fill="none" stroke="rgba(16,4,6,0.72)" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M200 190 L196 226 L205 229"
+          fill="none" stroke="rgba(255,156,128,0.28)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M185 248 Q200 254 215 248"
+          fill="none" stroke="rgba(14,3,5,0.68)" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="232" cy="216" rx="14" ry="22"
+             fill="#c96752" opacity="0.16"/>
+
+    
+    <path d="M134 156 C136 112 164 86 200 86 C236 86 264 112 266 156 C252 126 226 116 192 116 C164 116 146 128 134 156 Z" fill="#0b0508"/>
+              <path d="M134 150 C136 112 164 86 200 86 C236 86 264 112 266 150" fill="none" stroke="url(#rg-dep-01)" stroke-width="2.3" opacity="0.74"/>
+  </g>
+
+  <!-- Subtle CRT Scanlines & Edge Vignette -->
+  <rect width="400" height="500" fill="url(#scan-dep-01)"/>
+  <rect width="400" height="500" fill="url(#vig-dep-01)"/>
+</svg>

@@ -782,8 +782,8 @@
 
 @media (max-width: 860px) {
   .events-page-main {
-    padding-top: 2rem;
-    padding-bottom: 5.5rem;
+    padding-top: 4.5rem;
+    padding-bottom: 3rem;
   }
 
   .events-page-hero {

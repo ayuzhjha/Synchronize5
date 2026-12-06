@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isLowEndDevice } from '../utils/devicePerf'
 
 function buildArcPoints(cx, cy, radius, startAngle, endAngle, segments, jitter) {
   const points = []
@@ -35,7 +36,7 @@ function buildBranchPoints(x0, y0, cx, cy, lengthRatio, segments, jitter) {
   return points
 }
 
-function strokeBolt(ctx, points, outerWidth, innerWidth, alpha) {
+function strokeBolt(ctx, points, outerWidth, innerWidth, alpha, lowEnd = false) {
   if (points.length < 2) return
 
   ctx.save()
@@ -49,8 +50,10 @@ function strokeBolt(ctx, points, outerWidth, innerWidth, alpha) {
   }
   ctx.strokeStyle = `rgba(255, 42, 18, ${(0.72 * alpha).toFixed(3)})`
   ctx.lineWidth = outerWidth
-  ctx.shadowColor = '#ff2812'
-  ctx.shadowBlur = 14
+  if (!lowEnd) {
+    ctx.shadowColor = '#ff2812'
+    ctx.shadowBlur = 14
+  }
   ctx.stroke()
 
   ctx.beginPath()
@@ -60,8 +63,10 @@ function strokeBolt(ctx, points, outerWidth, innerWidth, alpha) {
   }
   ctx.strokeStyle = `rgba(255, 224, 214, ${(0.95 * alpha).toFixed(3)})`
   ctx.lineWidth = innerWidth
-  ctx.shadowColor = '#ff6b52'
-  ctx.shadowBlur = 6
+  if (!lowEnd) {
+    ctx.shadowColor = '#ff6b52'
+    ctx.shadowBlur = 6
+  }
   ctx.stroke()
   ctx.restore()
 }
@@ -85,6 +90,7 @@ export default function PortalLightning({ disturbRef = null }) {
     const reduceMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const lowEnd = isLowEndDevice()
 
     const arcs = [
       { angle: 0.2, span: 0.95, speed: 0.95, radiusOffset: -2, phase: 0.0 },
@@ -96,6 +102,7 @@ export default function PortalLightning({ disturbRef = null }) {
 
     let lastStep = 0
     let rafId = 0
+    let isVisible = true
     let cachedBolts = []
 
     const regenerateBolts = (t, disturb) => {
@@ -148,14 +155,16 @@ export default function PortalLightning({ disturbRef = null }) {
     }
 
     const renderFrame = (now) => {
-      if (document.hidden) {
-        rafId = window.requestAnimationFrame(renderFrame)
+      if (document.hidden || !isVisible) {
+        rafId = 0
         return
       }
 
       const disturb = Math.min(1, Math.max(0, disturbRef?.current?.intensity ?? 0))
       const t = now * 0.001
-      const stepInterval = disturb > 0.05 ? 34 : 65
+      const stepInterval = lowEnd
+        ? disturb > 0.05 ? 55 : 100
+        : disturb > 0.05 ? 34 : 65
       if (!cachedBolts.length || now - lastStep >= stepInterval) {
         regenerateBolts(t, disturb)
         lastStep = now
@@ -172,13 +181,15 @@ export default function PortalLightning({ disturbRef = null }) {
         0.24 + 0.1 * Math.sin(t * 4.2) + disturb * 0.42
       ).toFixed(3)})`
       ctx.lineWidth = 6 + disturb * 4
-      ctx.shadowColor = '#ff2a14'
-      ctx.shadowBlur = 16 + disturb * 12
+      if (!lowEnd) {
+        ctx.shadowColor = '#ff2a14'
+        ctx.shadowBlur = 16 + disturb * 12
+      }
       ctx.stroke()
       ctx.restore()
 
       for (const bolt of cachedBolts) {
-        strokeBolt(ctx, bolt.pts, bolt.outer, bolt.inner, bolt.alpha)
+        strokeBolt(ctx, bolt.pts, bolt.outer, bolt.inner, bolt.alpha, lowEnd)
       }
 
       if (!reduceMotion) {
@@ -186,11 +197,33 @@ export default function PortalLightning({ disturbRef = null }) {
       }
     }
 
+    const startLoop = () => {
+      if (!reduceMotion && !rafId && isVisible && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame)
+      }
+    }
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver((entries) => {
+            isVisible = entries.some((entry) => entry.isIntersecting)
+            if (isVisible) startLoop()
+          })
+        : null
+    observer?.observe(canvas)
+
+    const onVisibility = () => {
+      if (!document.hidden && isVisible) startLoop()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+
     regenerateBolts(0, 0)
     renderFrame(performance.now())
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
+      observer?.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [disturbRef])
 

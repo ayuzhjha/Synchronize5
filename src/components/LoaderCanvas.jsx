@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
+import { isLowEndDevice } from '../utils/devicePerf'
 
 function createSpores(width, height, count) {
   return Array.from({ length: count }, (_, idx) => ({
@@ -30,15 +31,17 @@ const LoaderCanvas = memo(function LoaderCanvas({
 
     const reduceMotion =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    const lowEnd = isLowEndDevice()
+    const maxDpr = lowEnd ? 1.2 : 2
 
     let width = window.innerWidth || 1280
     let height = window.innerHeight || 720
-    let dpr = Math.min(window.devicePixelRatio || 1, 2)
+    let dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
 
     const resize = () => {
       width = window.innerWidth || 1280
       height = window.innerHeight || 720
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
       canvas.style.width = `${width}px`
@@ -49,7 +52,7 @@ const LoaderCanvas = memo(function LoaderCanvas({
     resize()
     window.addEventListener('resize', resize)
 
-    const sporeCount = reduceMotion ? 24 : width < 640 ? 48 : 82
+    const sporeCount = reduceMotion ? 20 : lowEnd ? 28 : width < 640 ? 48 : 82
     const spores = createSpores(width, height, sporeCount)
     const waves = []
     const embers = []
@@ -95,6 +98,10 @@ const LoaderCanvas = memo(function LoaderCanvas({
     }
 
     const tick = (nowMs) => {
+      if (document.hidden) {
+        rafId = window.requestAnimationFrame(tick)
+        return
+      }
       ctx.clearRect(0, 0, width, height)
 
       // Drain click/tap shockwave queue

@@ -20,9 +20,9 @@ import './LoadingScreen.css'
 
 const FUR_COUNT = 31
 const LAMP_COUNT = 28
-const MIN_VISUAL_LOAD_MS = 1150
-const READY_TRANSITION_DELAY_MS = 420
-const PLAY_BACKDROP_GUARD_MS = 380
+const MIN_VISUAL_LOAD_MS = 550
+const READY_TRANSITION_DELAY_MS = 180
+const PLAY_BACKDROP_GUARD_MS = 320
 const MESSAGE_ROTATE_MS = 3400
 
 const furIndices = Array.from({ length: FUR_COUNT }, (_, i) => FUR_COUNT - i)

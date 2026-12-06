@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AboutVideoHud from './AboutVideoHud'
+import AboutPhotoOrbit from './AboutPhotoOrbit'
 import './AboutSection.css'
 
 function HackathonTileIcon() {
@@ -162,8 +163,11 @@ const ABOUT_STATS = [
 
 export default function AboutSection() {
   const tvWrapRef = useRef(null)
+  const frameWrapRef = useRef(null)
   const lastClosedAtRef = useRef(0)
+  const lastOrbitClosedAtRef = useRef(0)
   const requireLeaveRef = useRef(false)
+  const frameRequireLeaveRef = useRef(false)
   const lastPointerRef = useRef({ x: -9999, y: -9999 })
   const loaderAudioRef = useRef(null)
   const sequenceTimersRef = useRef({ fallback: 0, glitch: 0 })
@@ -171,6 +175,7 @@ export default function AboutSection() {
   const [isTvHovered, setIsTvHovered] = useState(false)
   const [tvPhase, setTvPhase] = useState('idle') // 'idle' | 'loading' | 'glitching'
   const [isVideoHudOpen, setIsVideoHudOpen] = useState(false)
+  const [isPhotoOrbitOpen, setIsPhotoOrbitOpen] = useState(false)
 
   const clearTvBootSequence = useCallback(() => {
     window.clearTimeout(sequenceTimersRef.current.fallback)
@@ -278,10 +283,41 @@ export default function AboutSection() {
     clearTvBootSequence()
   }
 
+  const openPhotoOrbit = useCallback(() => {
+    if (isVideoHudOpen || isPhotoOrbitOpen) return
+    setIsPhotoOrbitOpen(true)
+  }, [isPhotoOrbitOpen, isVideoHudOpen])
+
+  const handleClosePhotoOrbit = useCallback(() => {
+    lastOrbitClosedAtRef.current = performance.now()
+    setIsPhotoOrbitOpen(false)
+
+    const rect = frameWrapRef.current?.getBoundingClientRect()
+    const { x, y } = lastPointerRef.current
+    const insideFrame =
+      Boolean(rect) &&
+      x >= rect.left &&
+      x <= rect.right &&
+      y >= rect.top &&
+      y <= rect.bottom
+
+    frameRequireLeaveRef.current = insideFrame
+  }, [])
+
+  const handleFrameMouseEnter = () => {
+    if (frameRequireLeaveRef.current) return
+    if (performance.now() - lastOrbitClosedAtRef.current < 320) return
+    openPhotoOrbit()
+  }
+
+  const handleFrameMouseLeave = () => {
+    frameRequireLeaveRef.current = false
+  }
+
   return (
     <section
       id="about"
-      className="about-section"
+      className={`about-section ${isPhotoOrbitOpen ? 'is-orbit-open' : ''}`}
       aria-labelledby="about-heading"
     >
 
@@ -322,7 +358,22 @@ export default function AboutSection() {
 
           {/* Center Taped Synchronize #4 Polaroid Frame */}
           <div className="about-frame-col">
-            <figure className="about-frame-wrap">
+            <figure
+              ref={frameWrapRef}
+              className="about-frame-wrap"
+              role="button"
+              tabIndex={0}
+              aria-label="Hover or activate photo frame to explore Synchronize floating photo gallery"
+              onMouseEnter={handleFrameMouseEnter}
+              onMouseLeave={handleFrameMouseLeave}
+              onClick={openPhotoOrbit}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  openPhotoOrbit()
+                }
+              }}
+            >
               <img
                 src="/sync4frame.png"
                 alt="SCSE Synchronize Season 4 crew photo in a taped frame"
@@ -406,6 +457,7 @@ export default function AboutSection() {
       </div>
 
       <AboutVideoHud open={isVideoHudOpen} onClose={handleCloseVideoHud} />
+      <AboutPhotoOrbit open={isPhotoOrbitOpen} onClose={handleClosePhotoOrbit} />
     </section>
   )
 }
