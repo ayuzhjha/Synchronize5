@@ -13,11 +13,14 @@ export default function TeamsPage({ onNavigate }) {
   const tooltipRef = useRef(null)
   const closeBtnRef = useRef(null)
   const sceneCtrlRef = useRef(null)
+  const ambientAudioRef = useRef(null)
+  const isMutedRef = useRef(false)
 
   const [activeZoneIdx, setActiveZoneIdx] = useState(0)
   const [focused, setFocused] = useState(null)
   const [copiedEmail, setCopiedEmail] = useState('')
   const [isReady, setIsReady] = useState(false)
+  const [isMuted, setIsMuted] = useState(false)
   const copyTimerRef = useRef(0)
   const [webglUnavailable, setWebglUnavailable] = useState(false)
   const [isCoarsePointer] = useState(() =>
@@ -78,6 +81,80 @@ export default function TeamsPage({ onNavigate }) {
     }
   }, [focused])
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+
+    const audio = new Audio('/darkambient.mp3')
+    audio.loop = true
+    audio.preload = 'auto'
+    audio.volume = 0.42
+    ambientAudioRef.current = audio
+
+    let disposed = false
+    let unlocked = false
+
+    const tryPlay = () => {
+      if (disposed || isMutedRef.current) return
+      const playPromise = audio.play()
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            unlocked = true
+          })
+          .catch(() => {
+            // Browser blocked unmuted autoplay; will unlock on first user interaction.
+          })
+      }
+    }
+
+    const handleUnlock = () => {
+      if (unlocked || isMutedRef.current || disposed) return
+      tryPlay()
+    }
+
+    const handleVisibility = () => {
+      if (disposed) return
+      if (document.hidden) {
+        audio.pause()
+      } else if (!isMutedRef.current) {
+        tryPlay()
+      }
+    }
+
+    tryPlay()
+    window.addEventListener('pointerdown', handleUnlock, { passive: true })
+    window.addEventListener('keydown', handleUnlock, { passive: true })
+    window.addEventListener('wheel', handleUnlock, { passive: true })
+    window.addEventListener('touchstart', handleUnlock, { passive: true })
+    document.addEventListener('visibilitychange', handleVisibility)
+
+    return () => {
+      disposed = true
+      window.removeEventListener('pointerdown', handleUnlock)
+      window.removeEventListener('keydown', handleUnlock)
+      window.removeEventListener('wheel', handleUnlock)
+      window.removeEventListener('touchstart', handleUnlock)
+      document.removeEventListener('visibilitychange', handleVisibility)
+      audio.pause()
+      audio.src = ''
+      ambientAudioRef.current = null
+    }
+  }, [])
+
+  const toggleMute = () => {
+    const nextMuted = !isMutedRef.current
+    isMutedRef.current = nextMuted
+    setIsMuted(nextMuted)
+    const audio = ambientAudioRef.current
+    if (!audio) return
+    audio.muted = nextMuted
+    if (nextMuted) {
+      audio.pause()
+    } else {
+      audio.play().catch(() => {})
+    }
+  }
+
   const handleCopyEmail = async (email) => {
     if (!email) return
     try {
@@ -119,6 +196,39 @@ export default function TeamsPage({ onNavigate }) {
     <div ref={rootRef} className="teams-world-page">
       <NetflixNavbar activeId="teams" onSelect={handleNavSelect} />
       <BackButton withRailOffset label="Back" onClick={() => onNavigate?.('/')} />
+
+      <button
+        type="button"
+        className={`teams-audio-toggle ${isMuted ? 'is-muted' : ''}`}
+        aria-pressed={isMuted}
+        aria-label={isMuted ? 'Unmute ambient audio' : 'Mute ambient audio'}
+        onClick={toggleMute}
+      >
+        <svg
+          className="teams-audio-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          {isMuted ? (
+            <>
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </>
+          ) : (
+            <>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </>
+          )}
+        </svg>
+        <span>{isMuted ? 'Muted' : 'Sound'}</span>
+      </button>
 
       {webglUnavailable ? (
         <main className="teams-fallback" aria-label="Synchronize Season 5 Core Team Directory">
@@ -175,14 +285,17 @@ export default function TeamsPage({ onNavigate }) {
 
           <div
             ref={zoneHudRef}
-            className="teams-overlay teams-zone-hud is-flickering"
+            className="teams-overlay teams-zone-hud"
             aria-live="polite"
           >
+            <div className="teams-zone-kicker">
+              <span>{String(activeZoneIdx + 1).padStart(2, '0')}</span>
+              <i aria-hidden="true" />
+              <span>{String(TEAM_ZONES.length).padStart(2, '0')}</span>
+              <span className="teams-zone-count">&middot; {memberCountLabel}</span>
+            </div>
             <h1 key={activeZone.id}>{activeZone.name}</h1>
             <p>{activeZone.tag}</p>
-            <small>
-              {activeZoneIdx + 1} of {TEAM_ZONES.length} &mdash; {memberCountLabel}
-            </small>
           </div>
 
           <nav className="teams-overlay teams-zone-nav" aria-label="Team zones">

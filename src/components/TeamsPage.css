@@ -37,22 +37,24 @@
 .teams-vignette {
   inset: 0;
   z-index: 2;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 44%,
-    rgba(0, 0, 0, 0.78) 100%
-  );
+  background:
+    radial-gradient(ellipse at 50% 46%,
+      transparent 58%,
+      rgba(6, 3, 12, 0.34) 100%),
+    linear-gradient(180deg,
+      rgba(6, 3, 12, 0.22) 0%,
+      transparent 16%,
+      transparent 74%,
+      rgba(6, 3, 12, 0.42) 100%);
 }
 
 .teams-grain {
   inset: 0;
   z-index: 3;
-  opacity: 0.065;
-  background-image: repeating-linear-gradient(
-    0deg,
-    #ffffff 0 1px,
-    transparent 1px 3px
-  );
+  opacity: 0.042;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
 
 /* --- Top-left brand mark (clears Netflix left rail on desktop) ---------- */
@@ -62,75 +64,166 @@
   left: clamp(88px, 7vw, 112px);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+}
+
+.teams-audio-toggle {
+  position: fixed;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: clamp(16px, 2.4vw, 30px);
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 12px;
+  background: linear-gradient(150deg, rgba(13, 16, 30, 0.86) 0%, rgba(7, 9, 18, 0.92) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--teams-accent) 55%, rgba(255, 255, 255, 0.16));
+  clip-path: polygon(
+    9px 0%,
+    100% 0%,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    0% 100%,
+    0% 9px
+  );
+  color: #f8fafc;
+  font-family: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 0 14px color-mix(in srgb, var(--teams-accent) 14%, transparent),
+    0 8px 24px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.teams-audio-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--teams-accent);
+  box-shadow:
+    inset 0 0 18px color-mix(in srgb, var(--teams-accent) 26%, transparent),
+    0 0 18px color-mix(in srgb, var(--teams-accent) 34%, transparent);
+}
+
+.teams-audio-toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.teams-audio-toggle.is-muted {
+  opacity: 0.72;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.teams-audio-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--teams-accent);
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.teams-audio-toggle.is-muted .teams-audio-icon {
+  color: rgba(248, 250, 252, 0.65);
 }
 
 .teams-brand-title {
   font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
   font-weight: 800;
-  font-size: clamp(0.76rem, 1.15vw, 0.96rem);
-  letter-spacing: 0.32em;
-  text-shadow: 0 0 12px var(--teams-accent);
-  transition: text-shadow 0.4s ease;
+  font-size: clamp(0.8rem, 1.15vw, 0.98rem);
+  letter-spacing: 0.3em;
+  color: rgba(251, 240, 244, 0.94);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--teams-accent) 45%, transparent);
+  transition: text-shadow 0.5s ease;
 }
 
 .teams-brand-sub {
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(0.6rem, 0.8vw, 0.72rem);
+  font-size: clamp(0.58rem, 0.78vw, 0.7rem);
   letter-spacing: 0.22em;
-  color: rgba(251, 233, 233, 0.66);
+  color: rgba(251, 233, 233, 0.54);
 }
 
 /* --- Bottom-left current zone display ------------------------------------ */
 
 .teams-zone-hud {
   left: clamp(88px, 7.2vw, 116px);
-  bottom: calc(clamp(24px, 5.5vh, 62px) + env(safe-area-inset-bottom, 0px));
-  max-width: min(68vw, 760px);
+  bottom: calc(clamp(26px, 5.5vh, 62px) + env(safe-area-inset-bottom, 0px));
+  max-width: min(62vw, 720px);
   will-change: opacity;
+}
+
+.teams-zone-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.68rem, 0.9vw, 0.8rem);
+  letter-spacing: 0.16em;
+  color: rgba(251, 233, 233, 0.72);
+}
+
+.teams-zone-kicker span:first-child {
+  color: var(--teams-accent);
+  font-weight: 700;
+  transition: color 0.4s ease;
+}
+
+.teams-zone-kicker i {
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  background: rgba(251, 233, 233, 0.34);
+}
+
+.teams-zone-count {
+  color: rgba(251, 233, 233, 0.54);
 }
 
 .teams-zone-hud h1 {
   margin: 0;
   font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
   font-weight: 800;
-  font-size: clamp(1.7rem, min(5.2vw, 7.8vh), 4.8rem);
-  line-height: 0.96;
-  letter-spacing: 0.04em;
-  color: var(--teams-ink);
+  font-size: clamp(1.85rem, min(5.2vw, 7.8vh), 4.7rem);
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  color: #faf5f7;
   text-shadow:
-    0 0 6px var(--teams-accent),
-    0 0 28px var(--teams-accent),
-    0 0 64px var(--teams-accent);
-  transition: text-shadow 0.4s ease;
+    0 2px 18px rgba(0, 0, 0, 0.65),
+    0 0 28px color-mix(in srgb, var(--teams-accent) 42%, transparent);
+  transition: text-shadow 0.5s ease;
+  animation: teams-hud-reveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .teams-zone-hud p {
-  margin: clamp(0.45rem, 1.1vh, 0.85rem) 0 0;
-  font-size: clamp(0.9rem, min(1.5vw, 2.2vh), 1.22rem);
+  margin: clamp(0.45rem, 1.1vh, 0.8rem) 0 0;
+  font-size: clamp(0.88rem, min(1.35vw, 2vh), 1.12rem);
+  font-weight: 400;
   max-width: 44ch;
-  opacity: 0.88;
+  color: rgba(251, 238, 242, 0.8);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
 }
 
-.teams-zone-hud small {
-  display: block;
-  margin-top: 0.42rem;
-  font-size: clamp(0.74rem, 1vw, 0.92rem);
-  letter-spacing: 0.14em;
-  opacity: 0.68;
-}
+@keyframes teams-hud-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 
-.teams-zone-hud.is-flickering h1 {
-  animation: teams-neon-flicker 1.35s steps(1) both;
-}
-
-@keyframes teams-neon-flicker {
-  0% { opacity: 0; }
-  8% { opacity: 1; }
-  12% { opacity: 0.18; }
-  18% { opacity: 1; }
-  24% { opacity: 0.32; }
-  30%, 100% { opacity: 1; }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* --- Right-edge diamond navigation --------------------------------------- */
@@ -218,7 +311,9 @@
 }
 
 @keyframes teams-hint-pulse {
-  50% { opacity: 0.35; }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 /* --- Hover tooltip ------------------------------------------------------- */
@@ -228,18 +323,20 @@
   top: 0;
   left: 0;
   z-index: 30;
-  max-width: min(300px, 76vw);
-  padding: 7px 12px;
-  background: rgba(10, 0, 6, 0.9);
-  border: 1px solid var(--teams-accent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-size: 13px;
+  max-width: min(320px, 76vw);
+  padding: 7px 13px;
+  border-radius: 6px;
+  background: rgba(10, 7, 15, 0.84);
+  border: 1px solid color-mix(in srgb, var(--teams-accent) 65%, transparent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--teams-ink);
+  letter-spacing: 0.03em;
+  color: #faf5f7;
   opacity: 0;
-  transition: opacity 0.14s ease;
+  transition: opacity 0.18s ease, border-color 0.25s ease;
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
@@ -252,12 +349,12 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: var(--teams-void);
+  background: radial-gradient(circle at 50% 48%, #120612 0%, #050208 68%);
   display: grid;
   place-items: center;
   text-align: center;
   padding: 24px;
-  transition: opacity 0.95s 0.15s ease;
+  transition: opacity 0.85s 0.1s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
 }
 
@@ -265,7 +362,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .teams-intro strong {
@@ -273,16 +370,29 @@
   font-family: 'ITC Benguiat Condensed Bold', 'Bebas Neue', serif;
   font-weight: 800;
   font-size: clamp(1.35rem, 4vw, 3rem);
-  letter-spacing: 0.28em;
-  text-shadow: 0 0 30px #ff2222;
-  animation: teams-neon-flicker 2s steps(1) infinite;
+  letter-spacing: 0.26em;
+  color: #faf5f7;
+  text-shadow: 0 0 28px rgba(255, 42, 42, 0.45);
+  animation: teams-intro-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes teams-intro-breathe {
+
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .teams-intro span {
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(0.68rem, 1vw, 0.85rem);
-  letter-spacing: 0.25em;
-  color: rgba(251, 233, 233, 0.62);
+  font-size: clamp(0.68rem, 1vw, 0.84rem);
+  letter-spacing: 0.24em;
+  color: rgba(251, 233, 233, 0.58);
 }
 
 .teams-intro.is-ready {
@@ -300,18 +410,15 @@
   z-index: 60;
   width: clamp(320px, 32vw, 440px);
   padding:
-    calc(36px + env(safe-area-inset-top, 0px))
-    clamp(22px, 2.6vw, 34px)
-    calc(32px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(
-    90deg,
-    rgba(10, 0, 6, 0.12) 0%,
-    rgba(10, 0, 6, 0.93) 26%
-  );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transform: translateX(105%);
-  transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+    calc(36px + env(safe-area-inset-top, 0px)) clamp(22px, 2.6vw, 34px) calc(32px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(90deg,
+      rgba(9, 6, 14, 0.35) 0%,
+      rgba(9, 6, 14, 0.94) 22%);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transform: translateX(104%);
+  transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -656,7 +763,8 @@
   }
 }
 
-@media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 760px) and (orientation: portrait),
+(max-width: 560px) {
   .teams-brand-title {
     font-size: 0.68rem;
     letter-spacing: 0.16em;
@@ -668,10 +776,19 @@
   }
 
   .teams-scroll-hint {
-    top: calc(15px + env(safe-area-inset-top, 0px));
-    right: clamp(12px, 3.5vw, 22px);
-    bottom: auto;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    left: clamp(14px, 4vw, 24px);
+    right: auto;
+    top: auto;
     font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .teams-audio-toggle {
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: clamp(14px, 4vw, 22px);
+    padding: 7px 12px 7px 10px;
+    font-size: 0.72rem;
     letter-spacing: 0.12em;
   }
 
@@ -684,12 +801,10 @@
     max-height: min(54vh, 450px);
     justify-content: flex-start;
     transform: translateY(105%);
-    background: linear-gradient(
-      0deg,
-      rgba(8, 0, 6, 0.97) 78%,
-      rgba(8, 0, 6, 0.72) 94%,
-      rgba(8, 0, 6, 0)
-    );
+    background: linear-gradient(0deg,
+        rgba(8, 0, 6, 0.97) 78%,
+        rgba(8, 0, 6, 0.72) 94%,
+        rgba(8, 0, 6, 0));
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
     gap: 9px;
@@ -744,14 +859,14 @@
     font-size: clamp(1.15rem, 4.2vh, 1.9rem);
   }
 
+  .teams-zone-kicker {
+    margin-bottom: 4px;
+    font-size: 0.66rem;
+  }
+
   .teams-zone-hud p {
     margin-top: 3px;
     font-size: 0.78rem;
-  }
-
-  .teams-zone-hud small {
-    margin-top: 2px;
-    font-size: 0.68rem;
   }
 
   .teams-zone-nav {
@@ -791,16 +906,18 @@
   }
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (hover: none),
+(pointer: coarse) {
   .teams-tooltip {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .teams-scroll-hint,
   .teams-intro strong,
-  .teams-zone-hud.is-flickering h1 {
+  .teams-zone-hud h1 {
     animation: none;
   }
 
