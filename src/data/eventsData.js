@@ -10,7 +10,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 50,000',
     venue: 'Academic Block Auditorium',
     schedule: 'Day 1 - Day 2 // 09:00 AM',
-    img: '/imgs/portal.png',
+    img: '/images/hero/portal.png',
   },
   {
     id: 'vecna-ctf',
@@ -23,7 +23,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 30,000',
     venue: 'SCSE Systems Lab 02',
     schedule: 'Day 1 // 02:00 PM',
-    img: '/bgx.png',
+    img: '/images/backgrounds/bg-x.png',
   },
   {
     id: 'upside-robowars',
@@ -36,7 +36,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 45,000',
     venue: 'Central Quad Arena',
     schedule: 'Day 2 // 11:00 AM',
-    img: '/imgs/bricks/brick-2.png',
+    img: '/images/hero/bricks/brick-2.png',
   },
   {
     id: 'drone-vector-gp',
@@ -49,7 +49,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 25,000',
     venue: 'Indoor Sports Complex',
     schedule: 'Day 2 // 03:30 PM',
-    img: '/imgs/bricks/brick-4.png',
+    img: '/images/hero/bricks/brick-4.png',
   },
   {
     id: 'mindflayer-valorant',
@@ -62,7 +62,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 35,000',
     venue: 'Esports Arena Hall B',
     schedule: 'Day 1 - Day 3 // 10:00 AM',
-    img: '/abouttv.png',
+    img: '/images/about/about-tv.png',
   },
   {
     id: 'bgmi-survival',
@@ -75,7 +75,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 25,000',
     venue: 'Esports Arena Hall A',
     schedule: 'Day 2 // 01:00 PM',
-    img: '/imgs/tv.png',
+    img: '/images/hero/tv.png',
   },
   {
     id: 'code-breaker-5',
@@ -88,7 +88,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 20,000',
     venue: 'Computing Center 01',
     schedule: 'Day 1 // 11:30 AM',
-    img: '/MAINLOGO.png',
+    img: '/images/brand/main-logo.png',
   },
   {
     id: 'synthwave-bands',
@@ -101,7 +101,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 40,000',
     venue: 'XIM Amphitheatre',
     schedule: 'Day 2 // 06:30 PM',
-    img: '/bg1.png',
+    img: '/images/backgrounds/bg-1.png',
   },
   {
     id: 'stranger-step-off',
@@ -114,7 +114,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 30,000',
     venue: 'Main Stage Lawn',
     schedule: 'Day 3 // 05:30 PM',
-    img: '/sync4frame.png',
+    img: '/images/about/sync4-frame.png',
   },
   {
     id: 'demogorgon-futsal',
@@ -127,7 +127,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 28,000',
     venue: 'XIM Floodlit Turf',
     schedule: 'Day 1 - Day 2 // 04:00 PM',
-    img: '/bg3.png',
+    img: '/images/backgrounds/bg-3.png',
   },
   {
     id: 'hawkins-hoops',
@@ -140,7 +140,7 @@ export const EVENTS_LIST = [
     prizePool: 'INR 18,000',
     venue: 'Outdoor Basketball Court',
     schedule: 'Day 3 // 09:30 AM',
-    img: '/imgs/bricks/brick-1.png',
+    img: '/images/hero/bricks/brick-1.png',
   },
   {
     id: 'arcade-mystery-hunt',
@@ -153,6 +153,6 @@ export const EVENTS_LIST = [
     prizePool: 'INR 15,000',
     venue: 'Campus Wide // Gate Start',
     schedule: 'Day 3 // 11:00 AM',
-    img: '/imgs/bg.png',
+    img: '/images/backgrounds/hero-bg.png',
   },
 ]

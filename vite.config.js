@@ -24,20 +24,20 @@ function classifyAssetType(relPath) {
 
 function classifyAssetPriority(relPath, type) {
   const lower = relPath.toLowerCase()
-  if (lower === '/intro.mp3' || type === 'font') return 0
+  if (lower === '/audio/sfx/intro.mp3' || type === 'font') return 0
   if (
-    lower === '/mainlogo.png' ||
-    lower === '/imgs/bg.png' ||
-    lower === '/imgs/portal.png' ||
-    lower === '/imgs/tv.png' ||
-    lower.startsWith('/imgs/bricks/') ||
-    lower === '/introaudio.mp3' ||
-    lower === '/clock.mp3' ||
-    lower === '/scrollglitch.mp3' ||
-    lower === '/rocksinout.mp3' ||
-    lower === '/rock.mp3' ||
-    lower === '/portaljump.mp3' ||
-    lower === '/magneticpulling.mp3'
+    lower === '/images/brand/main-logo.png' ||
+    lower === '/images/backgrounds/hero-bg.png' ||
+    lower === '/images/hero/portal.png' ||
+    lower === '/images/hero/tv.png' ||
+    lower.startsWith('/images/hero/bricks/') ||
+    lower === '/audio/sfx/intro-audio.mp3' ||
+    lower === '/audio/sfx/clock.mp3' ||
+    lower === '/audio/sfx/scroll-glitch.mp3' ||
+    lower === '/audio/sfx/rocks-in-out.mp3' ||
+    lower === '/audio/sfx/rock.mp3' ||
+    lower === '/audio/sfx/portal-jump.mp3' ||
+    lower === '/audio/sfx/magnetic-pulling.mp3'
   ) {
     return 1
   }
@@ -83,14 +83,9 @@ function readSiteAssets(rootDir) {
     const normalizedKey = `/${cleanRel.replace(/\\/g, '/')}`
     const lowerKey = normalizedKey.toLowerCase()
     if (
-      lowerKey.startsWith('/jumpscare-frames/') ||
-      lowerKey.startsWith('/team_photos/') ||
-      lowerKey.startsWith('/teams/') ||
-      lowerKey === '/jumpscare.mp3' ||
-      lowerKey === '/jumpscarefullaudio.mp3' ||
-      lowerKey === '/jumpscare.mp4' ||
-      lowerKey === '/soumages-jumpscare-v2-335599.mp3' ||
-      lowerKey === '/mufp2-cinematic-suspense-3-437068.mp3'
+      lowerKey.startsWith('/images/jumpscare-frames/') ||
+      lowerKey.startsWith('/images/teams/') ||
+      lowerKey === '/audio/sfx/jumpscare-full.mp3'
     ) {
       return
     }
@@ -139,7 +134,7 @@ function readSiteAssets(rootDir) {
 }
 
 function readPublicSongs(rootDir) {
-  const songsDir = path.resolve(rootDir, 'public', 'songs')
+  const songsDir = path.resolve(rootDir, 'public', 'audio', 'songs')
   if (!fs.existsSync(songsDir)) return []
   return fs
     .readdirSync(songsDir, { withFileTypes: true })
@@ -154,32 +149,32 @@ function readPublicSongs(rootDir) {
       return {
         id: fileName,
         title: baseTitle || fileName,
-        src: `/songs/${encodeURIComponent(fileName)}`,
+        src: `/audio/songs/${encodeURIComponent(fileName)}`,
       }
     })
 }
 
 function readJumpscareFrames(rootDir) {
-  const framesDir = path.resolve(rootDir, 'public', 'jumpscare-frames')
+  const framesDir = path.resolve(rootDir, 'public', 'images', 'jumpscare-frames')
   if (!fs.existsSync(framesDir)) return []
   return fs
     .readdirSync(framesDir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.(png|webp)$/i.test(entry.name))
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
-    .map((fileName) => `/jumpscare-frames/${encodeURIComponent(fileName)}`)
+    .map((fileName) => `/images/jumpscare-frames/${encodeURIComponent(fileName)}`)
 }
 
 function readJumpscareManifest(rootDir) {
   const publicDir = path.resolve(rootDir, 'public')
   const items = []
-  const audioDiskPath = path.join(publicDir, 'jumpscarefullaudio.mp3')
+  const audioDiskPath = path.join(publicDir, 'audio', 'sfx', 'jumpscare-full.mp3')
   if (fs.existsSync(audioDiskPath)) {
     const stat = fs.statSync(audioDiskPath)
     if (stat.isFile()) {
       items.push({
-        url: '/jumpscarefullaudio.mp3',
-        name: '/jumpscarefullaudio.mp3',
+        url: '/audio/sfx/jumpscare-full.mp3',
+        name: '/audio/sfx/jumpscare-full.mp3',
         type: 'audio',
         size: stat.size,
       })
@@ -188,8 +183,8 @@ function readJumpscareManifest(rootDir) {
   const frames = readJumpscareFrames(rootDir)
   for (let i = 0; i < frames.length; i += 1) {
     const url = frames[i]
-    const fileName = decodeURIComponent(url.replace(/^\/jumpscare-frames\//, ''))
-    const diskPath = path.join(publicDir, 'jumpscare-frames', fileName)
+    const fileName = decodeURIComponent(url.replace(/^\/images\/jumpscare-frames\//, ''))
+    const diskPath = path.join(publicDir, 'images', 'jumpscare-frames', fileName)
     let size = 150 * 1024
     if (fs.existsSync(diskPath)) {
       const stat = fs.statSync(diskPath)
@@ -197,7 +192,7 @@ function readJumpscareManifest(rootDir) {
     }
     items.push({
       url,
-      name: `/jumpscare-frames/${fileName}`,
+      name: `/images/jumpscare-frames/${fileName}`,
       type: 'frame',
       frameIndex: i,
       size,
@@ -227,7 +222,7 @@ function publicSongsPlugin() {
       return undefined
     },
     configureServer(server) {
-      const songsDir = path.resolve(rootDir, 'public', 'songs')
+      const songsDir = path.resolve(rootDir, 'public', 'audio', 'songs')
       server.watcher.add(songsDir)
       const invalidate = (changedPath) => {
         if (changedPath && path.resolve(changedPath).startsWith(songsDir)) {
@@ -301,7 +296,7 @@ function jumpscareFramesPlugin() {
       return undefined
     },
     configureServer(server) {
-      const framesDir = path.resolve(rootDir, 'public', 'jumpscare-frames')
+      const framesDir = path.resolve(rootDir, 'public', 'images', 'jumpscare-frames')
       server.watcher.add(framesDir)
       const invalidate = (changedPath) => {
         if (changedPath && path.resolve(changedPath).startsWith(framesDir)) {

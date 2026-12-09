@@ -1,0 +1,67 @@
+.sections-fixed-backdrop {
+  --mouse-x: -9999px;
+  --mouse-y: -9999px;
+  --reveal-radius: clamp(220px, 24vw, 340px);
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #030308;
+}
+
+.sections-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.sections-bg-base {
+  background-image: url('/images/backgrounds/bg-3.png');
+  z-index: 0;
+}
+
+.sections-bg-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(4, 3, 8, 0.72) 0%, rgba(4, 3, 8, 0.44) 18%, rgba(4, 3, 8, 0.34) 52%, rgba(3, 3, 7, 0.78) 100%),
+    linear-gradient(90deg, rgba(3, 3, 7, 0.68) 0%, rgba(3, 3, 7, 0.25) 48%, rgba(3, 3, 7, 0.48) 100%);
+}
+
+.sections-bg-reveal {
+  background-image: url('/images/backgrounds/bg-x.png');
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 280ms ease-out;
+  will-change: opacity, mask-image;
+  -webkit-mask-image: radial-gradient(
+    circle var(--reveal-radius) at var(--mouse-x) var(--mouse-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.94) 52%,
+    rgba(0, 0, 0, 0.38) 80%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--reveal-radius) at var(--mouse-x) var(--mouse-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.94) 52%,
+    rgba(0, 0, 0, 0.38) 80%,
+    transparent 100%
+  );
+}
+
+.sections-bg-reveal.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sections-bg-reveal {
+    transition: none !important;
+  }
+}

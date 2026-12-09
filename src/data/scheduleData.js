@@ -10,7 +10,7 @@ export const SCHEDULE_DAYS = [
     timeRange: '09:00 AM - 07:00 PM',
     venue: 'Academic Block Auditorium',
     beamColor: 0xff1a1a,
-    artwork: '/bg3.png',
+    artwork: '/images/backgrounds/bg-3.png',
     artworkAlt: 'XIM University campus at dusk during Day 1 arrival',
     milestones: [
       {
@@ -74,7 +74,7 @@ export const SCHEDULE_DAYS = [
     timeRange: '09:00 AM - 07:00 PM',
     venue: 'Main Auditorium',
     beamColor: 0xff2255,
-    artwork: '/bgx.png',
+    artwork: '/images/backgrounds/bg-x.png',
     artworkAlt: 'Crimson rift corridor for Day 2 experiment schedule',
     milestones: [
       {
@@ -138,7 +138,7 @@ export const SCHEDULE_DAYS = [
     timeRange: '09:00 AM - 08:00 PM',
     venue: 'Main Stage Lawn',
     beamColor: 0xff4a1a,
-    artwork: '/imgs/portal.png',
+    artwork: '/images/hero/portal.png',
     artworkAlt: 'Glowing crimson rift portal for Day 3 finale',
     milestones: [
       {

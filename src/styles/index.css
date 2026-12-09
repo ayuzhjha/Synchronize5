@@ -1,0 +1,49 @@
+@font-face {
+  font-family: 'ITC Benguiat Condensed Bold';
+  src: url('/fonts/itc-benguiat-condensed-bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #000000;
+}
+
+html,
+body,
+#root {
+  cursor: url('/cursors/cursor.cur') 1 1, auto;
+}
+
+a,
+button,
+[role='button'],
+input[type='button'],
+input[type='submit'],
+input[type='reset'],
+label[for],
+select {
+  cursor: url('/cursors/pointer.cur') 7 1, pointer;
+}
+
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}

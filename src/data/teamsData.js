@@ -241,7 +241,7 @@ export const TEAM_ZONES = RAW_TEAM_ZONES.map((zone, teamIdx) => ({
       ...member,
       ...cohort,
       id: `${zone.id}-${member.rollNo.toLowerCase()}`,
-      photo: `/team_photos/${member.rollNo}.jpg`,
+      photo: `/images/teams/${member.rollNo}.jpg`,
       email: `${member.rollNo.toLowerCase()}@stu.xim.edu.in`,
       seed: computeSeed(member.rollNo, teamIdx, memberIdx),
       teamIndex: teamIdx,

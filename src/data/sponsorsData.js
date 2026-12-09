@@ -6,7 +6,7 @@ export const SPONSOR_TIERS = [
       {
         id: 'green-salad',
         name: 'GREEN SALAD',
-        img: '/MAINLOGO.png',
+        img: '/images/brand/main-logo.png',
       },
     ],
   },
@@ -17,12 +17,12 @@ export const SPONSOR_TIERS = [
       {
         id: 'amul',
         name: 'AMUL',
-        img: '/imgs/portal.png',
+        img: '/images/hero/portal.png',
       },
       {
         id: 'nescafe',
         name: 'NESCAFE',
-        img: '/imgs/tv.png',
+        img: '/images/hero/tv.png',
       },
     ],
   },
@@ -33,32 +33,32 @@ export const SPONSOR_TIERS = [
       {
         id: 'kaffine',
         name: 'KAFFINE',
-        img: '/abouttv.png',
+        img: '/images/about/about-tv.png',
       },
       {
         id: 'pg-kaffine',
         name: 'PG KAFFIEN',
-        img: '/imgs/bricks/brick-2.png',
+        img: '/images/hero/bricks/brick-2.png',
       },
       {
         id: 'printer',
         name: 'Printer',
-        img: '/imgs/bricks/brick-4.png',
+        img: '/images/hero/bricks/brick-4.png',
       },
       {
         id: 'hungrycorner',
         name: 'HUNGRY CORNER',
-        img: '/sync4frame.png',
+        img: '/images/about/sync4-frame.png',
       },
       {
         id: 'kin-n-ken',
         name: 'kin n ken',
-        img: '/bgx.png',
+        img: '/images/backgrounds/bg-x.png',
       },
       {
         id: 'xim',
         name: 'XIM',
-        img: '/bg3.png',
+        img: '/images/backgrounds/bg-3.png',
       },
     ],
   },

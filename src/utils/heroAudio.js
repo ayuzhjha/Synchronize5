@@ -139,8 +139,8 @@ function createScrollBufferPair(src) {
   }
 }
 
-const scrollGlitchBuffers = createScrollBufferPair('/scrollglitch.mp3')
-const scrollRocksBuffers = createScrollBufferPair('/rocksinout.mp3')
+const scrollGlitchBuffers = createScrollBufferPair('/audio/sfx/scroll-glitch.mp3')
+const scrollRocksBuffers = createScrollBufferPair('/audio/sfx/rocks-in-out.mp3')
 
 export const preloadScrollGlitchAudio = scrollGlitchBuffers.preload
 export const preloadScrollRocksAudio = scrollRocksBuffers.preload
@@ -281,14 +281,14 @@ export function markHeroIntroPlayed() {
 }
 
 /**
- * Plays /introaudio.mp3 once when the loader exits and the hero section appears.
+ * Plays /audio/sfx/intro-audio.mp3 once when the loader exits and the hero section appears.
  * If browser autoplay blocks playback (e.g. ?skip without prior interaction),
  * waits for the first user gesture unless cancelled.
  */
 export function playHeroIntroAudio({ volume = 0.9, onPlay, onEnded } = {}) {
   if (typeof window === 'undefined') return () => {}
 
-  const audio = new Audio('/introaudio.mp3')
+  const audio = new Audio('/audio/sfx/intro-audio.mp3')
   audio.preload = 'auto'
   audio.volume = volume
   audio.muted = otherAudioMuted
@@ -546,14 +546,14 @@ export function createScrollRocksAudioController() {
 }
 
 /**
- * Manages /clock.mp3 playback with smooth fade-in/out while the hero countdown is hovered.
+ * Manages /audio/sfx/clock.mp3 playback with smooth fade-in/out while the hero countdown is hovered.
  */
 export function createClockAudioController({ targetVolume = 0.85 } = {}) {
   if (typeof window === 'undefined') {
     return { start: () => {}, stop: () => {}, dispose: () => {} }
   }
 
-  const audio = new Audio('/clock.mp3')
+  const audio = new Audio('/audio/sfx/clock.mp3')
   audio.preload = 'auto'
   audio.loop = true
   audio.volume = 0
@@ -760,11 +760,11 @@ function createOneShotSfx(src) {
   return { preload, play }
 }
 
-const smallGlitchSfx = createOneShotSfx('/smallglitch.wav')
-const rockHoverSfx = createOneShotSfx('/rock.mp3')
-const portalJumpSfx = createOneShotSfx('/portaljump.mp3')
-const glassTukSfx = createOneShotSfx('/glasstuk.mp3')
-const rippleSfx = createOneShotSfx('/ripple.mp3')
+const smallGlitchSfx = createOneShotSfx('/audio/sfx/small-glitch.wav')
+const rockHoverSfx = createOneShotSfx('/audio/sfx/rock.mp3')
+const portalJumpSfx = createOneShotSfx('/audio/sfx/portal-jump.mp3')
+const glassTukSfx = createOneShotSfx('/audio/sfx/glass-tuk.mp3')
+const rippleSfx = createOneShotSfx('/audio/sfx/ripple.mp3')
 
 unlockPreloaders.add(portalJumpSfx.preload)
 unlockPreloaders.add(glassTukSfx.preload)
@@ -773,7 +773,7 @@ unlockPreloaders.add(rippleSfx.preload)
 export const preloadSmallGlitchAudio = smallGlitchSfx.preload
 
 /**
- * Plays /smallglitch.wav starting right at the audible crackle onset (0.68s)
+ * Plays /audio/sfx/small-glitch.wav starting right at the audible crackle onset (0.68s)
  * synced to the left-stand glitch morph.
  */
 export function playSmallGlitchAudio({ volume = 0.8, offset = 0.68, duration = 0.85 } = {}) {
@@ -877,7 +877,7 @@ export function playJumpscareFullAudio({ volume = 1.0 } = {}) {
     }
   }
 
-  const audio = new Audio(jumpscareFullBlobUrl || '/jumpscarefullaudio.mp3')
+  const audio = new Audio(jumpscareFullBlobUrl || '/audio/sfx/jumpscare-full.mp3')
   audio.volume = clamp(volume, 0, 1)
   audio.currentTime = 0
   audio.play().catch(() => {})
@@ -895,7 +895,7 @@ export function preloadMagneticPullAudio() {
   if (!ctx || magneticBuffer) return Promise.resolve()
 
   if (!magneticLoadPromise) {
-    magneticLoadPromise = fetch('/magneticpulling.mp3')
+    magneticLoadPromise = fetch('/audio/sfx/magnetic-pulling.mp3')
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.arrayBuffer()
@@ -916,7 +916,7 @@ export function preloadMagneticPullAudio() {
 unlockPreloaders.add(preloadMagneticPullAudio)
 
 /**
- * Looping Web Audio controller for /magneticpulling.mp3 whose volume, pitch/rate,
+ * Looping Web Audio controller for /audio/sfx/magnetic-pulling.mp3 whose volume, pitch/rate,
  * and low-pass brightness scale with proximity [0..1] to the portal.
  */
 export function createMagneticPullController() {

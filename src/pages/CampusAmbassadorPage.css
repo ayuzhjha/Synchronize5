@@ -1,0 +1,238 @@
+/* ==========================================================================
+   Application Form View (REGISTER / Campus Ambassador)
+   ========================================================================== */
+.netflix-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  user-select: none;
+  line-height: 0.88;
+}
+
+.netflix-char {
+  display: inline-block;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.2rem, 4.4vw, 3.4rem);
+  font-weight: 700;
+  color: #ff2c02;
+  letter-spacing: clamp(2px, 0.45vw, 6px);
+  transform-origin: top center;
+  line-height: 0.88;
+}
+
+.netflix-space {
+  display: inline-block;
+  width: clamp(14px, 2vw, 24px);
+}
+
+.fest-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(11px, 1.1vw, 15px);
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  margin-top: 10px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.application-page {
+  position: relative;
+  z-index: 12;
+  width: min(100% - 2rem, 760px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(4.4rem, 8vw, 5.2rem) 0 4rem;
+  color: #fff;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.application-kicker {
+  color: #ff563e;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.application-title {
+  margin-top: 0.85rem;
+  color: #fff;
+  font-family: 'ITC Benguiat Condensed Bold', serif;
+  font-size: clamp(2.1rem, 6vw, 3.7rem);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 22px #e5290566;
+}
+
+.application-intro {
+  max-width: 650px;
+  margin: 0.8rem auto 0;
+  color: #d3c8c7;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  line-height: 1.8;
+}
+
+.apply-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 52px;
+  padding: 0.85rem 1.5rem;
+  border: 1px solid #ff563e;
+  background: #d82612;
+  box-shadow: 0 0 16px #e5290566;
+  color: #fff;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.apply-button:hover {
+  transform: translateY(-2px);
+  background: #f03620;
+  box-shadow: 0 0 26px #e5290599;
+}
+
+.apply-button:focus-visible,
+.back-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.back-button {
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: #d8caca;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.back-button span {
+  margin-right: 0.35rem;
+  color: #ff563e;
+}
+
+.application-heading {
+  margin: 2.3rem 0;
+  text-align: center;
+}
+
+.application-heading .netflix-title-wrap {
+  align-items: center;
+  line-height: 1;
+}
+
+.application-heading .netflix-char {
+  font-size: clamp(1.2rem, 4vw, 2rem);
+}
+
+.application-heading .fest-subtitle {
+  margin: 0.45rem 0 2rem;
+  font-size: 0.58rem;
+}
+
+.application-form {
+  padding: clamp(1.1rem, 4vw, 2rem);
+  border: 1px solid #e5290552;
+  background: #080808e8;
+  box-shadow: inset 0 0 40px #e529050c, 0 0 24px #e5290518;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  color: #eee2e0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.form-field > span,
+.form-note span {
+  color: #ff563e;
+}
+
+.form-field-wide {
+  grid-column: 1 / -1;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 0.75rem;
+  border: 1px solid #72504c;
+  border-radius: 0;
+  background: #100d0d;
+  color: #fff;
+  font: 400 0.85rem 'Montserrat', sans-serif;
+}
+
+.form-field textarea {
+  min-height: auto;
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: #ff563e;
+  outline: 1px solid #ff563e;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: #8d7f7e;
+}
+
+.form-note {
+  margin: 1.3rem 0;
+  color: #c4b8b8;
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+
+.form-submit {
+  width: 100%;
+}
+
+.form-status {
+  margin-top: 1rem;
+  color: #ffb1a6;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .fest-subtitle {
+    letter-spacing: 0.25em;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-field-wide {
+    grid-column: auto;
+  }
+
+  .application-heading .netflix-title-wrap {
+    transform: scale(0.86);
+  }
+}

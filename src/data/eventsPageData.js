@@ -37,7 +37,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 50,000',
     prizeValue: 50000,
     teamSize: '2 – 4 Members',
-    img: '/imgs/portal.png',
+    img: '/images/hero/portal.png',
   },
   {
     id: 'syntax-siege',
@@ -50,7 +50,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 20,000',
     prizeValue: 20000,
     teamSize: '1 Member',
-    img: '/bgx.png',
+    img: '/images/backgrounds/bg-x.png',
   },
   {
     id: 'roborumble',
@@ -63,7 +63,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 45,000',
     prizeValue: 45000,
     teamSize: '2 – 5 Members',
-    img: '/imgs/bricks/brick-2.png',
+    img: '/images/hero/bricks/brick-2.png',
   },
   {
     id: 'mechmaze',
@@ -76,7 +76,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 25,000',
     prizeValue: 25000,
     teamSize: '1 – 2 Members',
-    img: '/imgs/bricks/brick-4.png',
+    img: '/images/hero/bricks/brick-4.png',
   },
   {
     id: 'capture-the-flag',
@@ -89,7 +89,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 30,000',
     prizeValue: 30000,
     teamSize: '1 – 3 Members',
-    img: '/imgs/bg.png',
+    img: '/images/backgrounds/hero-bg.png',
   },
   {
     id: 'zeroday-heist',
@@ -102,7 +102,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 25,000',
     prizeValue: 25000,
     teamSize: '2 – 4 Members',
-    img: '/bg3.png',
+    img: '/images/backgrounds/bg-3.png',
   },
   {
     id: 'lan-showdown',
@@ -115,7 +115,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 35,000',
     prizeValue: 35000,
     teamSize: '5 Members',
-    img: '/abouttv.png',
+    img: '/images/about/about-tv.png',
   },
   {
     id: 'pixel-rumble',
@@ -128,7 +128,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 15,000',
     prizeValue: 15000,
     teamSize: '1 Member',
-    img: '/imgs/tv.png',
+    img: '/images/hero/tv.png',
   },
   {
     id: 'designathon',
@@ -141,7 +141,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 30,000',
     prizeValue: 30000,
     teamSize: '2 – 4 Members',
-    img: '/bg1.png',
+    img: '/images/backgrounds/bg-1.png',
   },
   {
     id: 'reelrush',
@@ -154,7 +154,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 20,000',
     prizeValue: 20000,
     teamSize: '3 – 5 Members',
-    img: '/sync4frame.png',
+    img: '/images/about/sync4-frame.png',
   },
   {
     id: 'ideathon',
@@ -167,7 +167,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 40,000',
     prizeValue: 40000,
     teamSize: '2 – 4 Members',
-    img: '/MAINLOGO.png',
+    img: '/images/brand/main-logo.png',
   },
   {
     id: 'pitch-portal',
@@ -180,7 +180,7 @@ export const EVENTS_PAGE_LIST = [
     prizePool: 'INR 25,000',
     prizeValue: 25000,
     teamSize: '1 – 3 Members',
-    img: '/imgs/floatingbricks.png',
+    img: '/images/hero/floating-bricks.png',
   },
 ]
 

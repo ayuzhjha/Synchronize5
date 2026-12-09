@@ -1,15 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import LoadingScreen from './components/LoadingScreen'
-import MainPage from './components/MainPage'
-import GlitchCursor from './components/GlitchCursor'
+import GlitchCursor from './components/effects/GlitchCursor'
 import { EVENT_CATEGORY_LABELS, LEGACY_CATEGORY_ALIASES } from './data/eventsPageData'
 import { initIntroSessionTracker } from './utils/heroAudio'
-import './App.css'
+import './styles/App.css'
 
-const TeamsPage = lazy(() => import('./components/TeamsPage'))
-const EventsPage = lazy(() => import('./components/EventsPage'))
-const AdminPage = lazy(() => import('./components/AdminPage'))
-const Schedule3DPage = lazy(() => import('./components/Schedule3DPage'))
+const loadMainPage = () => import('./pages/MainPage')
+const LoadingScreen = lazy(() => import('./components/effects/LoadingScreen'))
+const MainPage = lazy(loadMainPage)
+const TeamsPage = lazy(() => import('./pages/TeamsPage'))
+const EventsPage = lazy(() => import('./pages/EventsPage'))
+const AdminPage = lazy(() => import('./pages/AdminPage'))
+const Schedule3DPage = lazy(() => import('./pages/Schedule3DPage'))
 
 initIntroSessionTracker()
 
@@ -86,16 +87,24 @@ function App() {
   })
   const [mainMounted, setMainMounted] = useState(() => !loading)
 
+  useEffect(() => {
+    if (loading) {
+      loadMainPage()
+    }
+  }, [loading])
+
   return (
     <div className="app-container">
       <GlitchCursor />
       {loading && (
-        <LoadingScreen
-          text="XIM"
-          duration={4200}
-          onFadeStart={() => setMainMounted(true)}
-          onComplete={() => setLoading(false)}
-        />
+        <Suspense fallback={null}>
+          <LoadingScreen
+            text="XIM"
+            duration={4200}
+            onFadeStart={() => setMainMounted(true)}
+            onComplete={() => setLoading(false)}
+          />
+        </Suspense>
       )}
 
       {isAdminPage ? (
@@ -152,13 +161,15 @@ function App() {
         </Suspense>
       ) : (
         (mainMounted || trackSlug) && (
-          <MainPage
-            heroReady={!loading}
-            eventCategorySlug={trackSlug}
-            initialHash={navLocation.hash}
-            initialSearch={navLocation.search}
-            onNavigate={navigate}
-          />
+          <Suspense fallback={null}>
+            <MainPage
+              heroReady={!loading}
+              eventCategorySlug={trackSlug}
+              initialHash={navLocation.hash}
+              initialSearch={navLocation.search}
+              onNavigate={navigate}
+            />
+          </Suspense>
         )
       )}
     </div>
