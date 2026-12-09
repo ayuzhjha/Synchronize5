@@ -1381,7 +1381,7 @@ export default function HeroSection({
 
             <div className="title-wrapper hero-st-wrap">
               <div className="st-bar st-bar-top" />
-              <h1 className="st-title hero-depth-heading" aria-label="SYNCHRONIZE">
+              <h1 className="st-title hero-depth-heading" aria-label="Synchronize — Annual Technical Fest of XIM University (SCSE)">
                 <DepthText
                   text="SYNCHRONIZE"
                   className="hero-depth-title"
@@ -1643,7 +1643,7 @@ export default function HeroSection({
                 onEnded={handleNextSong}
               />
 
-              <img src="/images/hero/tv.png" alt="Retro CRT terminal" className="hero-tv-img" draggable="false" />
+              <img src="/images/hero/tv.png" alt="Synchronize Season 5 retro CRT terminal at XIM University" className="hero-tv-img" draggable="false" />
 
               <div className={`hero-crt-screen ${isCrtGlitching ? 'is-glitching' : ''}`}>
                 <span className="crt-scanlines" aria-hidden="true" />

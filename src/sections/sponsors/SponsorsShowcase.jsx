@@ -37,7 +37,7 @@ export default function SponsorsShowcase() {
                   <div className="sponsor-img-wrap">
                     <img
                       src={sponsor.img}
-                      alt={sponsor.name}
+                      alt={`${sponsor.name} — Synchronize Season 5 partner at XIM University`}
                       className="sponsor-logo-img"
                       draggable="false"
                     />

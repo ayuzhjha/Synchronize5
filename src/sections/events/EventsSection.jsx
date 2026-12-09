@@ -498,7 +498,7 @@ export default function EventsSection({ onNavigate }) {
 
                 <div className="events-details-body">
                   <div className="events-details-media">
-                    <img src={detailsEvent.img} alt={detailsEvent.name} draggable="false" />
+                    <img src={detailsEvent.img} alt={`${detailsEvent.name} — Synchronize Season 5 event`} draggable="false" />
                   </div>
                   <div className="events-details-copy">
                     <p className="events-details-desc">{detailsEvent.tagline}</p>
@@ -785,7 +785,7 @@ export default function EventsSection({ onNavigate }) {
                         >
                           <img
                             src={event.img}
-                            alt={event.name}
+                            alt={`${event.name} — Synchronize XIM University ${event.category.toLowerCase()} event`}
                             className="event-tile-img"
                             draggable="false"
                           />

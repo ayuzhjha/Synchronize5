@@ -1053,6 +1053,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
         <div className="sync-footer-grad-bottom" aria-hidden="true" />
 
         <div className="sync-footer-main">
+          <h2 className="sync-sr-only">Synchronize Season 5 Footer and Contact Information</h2>
           <div className="sync-hud-stage">
             {/* PANEL 1: EXPLORE */}
             <section

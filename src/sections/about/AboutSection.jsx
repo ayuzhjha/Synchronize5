@@ -343,9 +343,10 @@ export default function AboutSection() {
             </h2>
 
             <p className="about-description">
-              Synchronize is the annual flagship tech fest of SCSE, XIM University &mdash; a
-              convergence of technology, innovation and creativity, where curious minds, builders
-              and visionaries come together to ideate, build and compete.
+              Synchronize is the annual flagship technical fest of the School of Computer Science and
+              Engineering (SCSE), XIM University &mdash; a convergence of technology, innovation and
+              creativity in Odisha, where curious minds, builders and visionaries come together to
+              ideate, build and compete.
             </p>
 
             <div className="about-pillars-grid" role="list" aria-label="Fest highlights">
@@ -382,7 +383,7 @@ export default function AboutSection() {
             >
               <img
                 src="/images/about/sync4-frame.png"
-                alt="SCSE Synchronize Season 4 crew photo in a taped frame"
+                alt="SCSE Synchronize technical fest crew photo at XIM University"
                 className="about-sync4-img"
                 draggable="false"
               />
