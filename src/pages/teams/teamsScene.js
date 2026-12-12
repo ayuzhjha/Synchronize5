@@ -8,7 +8,7 @@ import { buildAllZoneStages, buildAmbientWorld } from './zoneStages'
 const V = THREE.Vector3
 const PI = Math.PI
 const TAU = PI * 2
-const LOOP_RADIUS = 225
+const LOOP_RADIUS = 195
 
 function clamp(val, min, max) {
   return Math.min(max, Math.max(min, val))
@@ -367,7 +367,7 @@ export function mountTeamsScene({
       startY: window.scrollY,
       endY: finalDest,
       startTime: performance.now(),
-      duration: clamp(480 + Math.abs(diff) * 1900, 520, 1150),
+      duration: clamp(420 + Math.abs(diff) * N * 130, 480, 1020),
     }
   }
 
@@ -532,10 +532,12 @@ export function mountTeamsScene({
     if (focusedPortrait) return
     const loopSpan = getLoopSpanPx()
     if (window.scrollY <= 3 && e.deltaY < 0) {
+      hasTraveled = true
       prog += 1
       targetProg += 1
       window.scrollTo({ top: loopSpan - 5, behavior: 'instant' })
     } else if (window.scrollY >= loopSpan - 3 && e.deltaY > 0) {
+      hasTraveled = true
       prog -= 1
       targetProg -= 1
       window.scrollTo({ top: 5, behavior: 'instant' })
@@ -555,11 +557,13 @@ export function mountTeamsScene({
     const dy = e.touches[0].clientY - touchStartY
     const loopSpan = getLoopSpanPx()
     if (window.scrollY <= 3 && dy > 16) {
+      hasTraveled = true
       prog += 1
       targetProg += 1
       window.scrollTo({ top: loopSpan - 5, behavior: 'instant' })
       touchStartY = e.touches[0].clientY
     } else if (window.scrollY >= loopSpan - 3 && dy < -16) {
+      hasTraveled = true
       prog -= 1
       targetProg -= 1
       window.scrollTo({ top: 5, behavior: 'instant' })
@@ -631,7 +635,7 @@ export function mountTeamsScene({
     const idx = Math.floor(s) % N
     const nextIdx = (idx + 1) % N
     const frac = s - Math.floor(s)
-    const easedFrac = smoothstep01((frac - 0.16) / 0.68)
+    const easedFrac = smoothstep01((frac - 0.18) / 0.64)
 
     // Smooth pointer parallax damping
     const mouseSmooth = 1 - Math.exp(-7.5 * dt)
@@ -855,7 +859,8 @@ export function mountTeamsScene({
       hoverLight.intensity += (3.8 - hoverLight.intensity) * (1 - Math.exp(-10 * dt))
 
       if (tip) {
-        tip.textContent = `${hoveredPortrait.member.name} · ${hoveredPortrait.member.role} (${hoveredPortrait.member.rollNo})`
+        const rollSuffix = hoveredPortrait.member.rollNo ? ` (${hoveredPortrait.member.rollNo})` : ''
+        tip.textContent = `${hoveredPortrait.member.name} · ${hoveredPortrait.member.role}${rollSuffix}`
         tip.style.opacity = '1'
         tip.style.borderColor = hoveredPortrait.zone.hex
       }

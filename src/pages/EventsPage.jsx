@@ -13,9 +13,9 @@ import './EventsPage.css'
 const SiteFooter = lazy(() => import('../components/layout/SiteFooter'))
 
 const SORT_OPTIONS = [
-  { value: 'upcoming', label: 'Sort: Upcoming' },
+  { value: 'upcoming', label: 'Sort: Featured' },
   { value: 'az', label: 'Sort: A – Z' },
-  { value: 'prize', label: 'Sort: Prize Pool' },
+  { value: 'category', label: 'Sort: Category' },
 ]
 
 function GridIcon() {
@@ -47,30 +47,12 @@ function RobotIcon() {
   )
 }
 
-function ShieldIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 3L5 5.8V11c0 4.6 3 7.9 7 9 4-1.1 7-4.4 7-9V5.8L12 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M9 11.8L11.2 14L15.2 9.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 function GamepadIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M7 8h10a5 5 0 0 1 4.8 6.3l-.7 2.5a2.5 2.5 0 0 1-4.4 1L15.5 16h-7l-1.2 1.8a2.5 2.5 0 0 1-4.4-1l-.7-2.5A5 5 0 0 1 7 8Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       <path d="M7.5 11v3M6 12.5h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
       <path d="M15.5 11.5h.01M17.8 13.5h.01" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function ClapperIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3.5" y="9" width="17" height="11" rx="1.6" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M3.5 9L5 4.8A1.5 1.5 0 0 1 6.4 3.8L19 6.6A1.5 1.5 0 0 1 20 8.2L20.5 9M8 4.5L10 9M13 5.2L15 9.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -118,14 +100,43 @@ function PinIcon() {
   )
 }
 
+function MusicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M9 18V5l11-2v13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="6.5" cy="18" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="17.5" cy="16" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
+function KeyPuzzleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="8" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 12h9M18 12v3.5M21 12v2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function TrophySportsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 7.5l3.2 2.4-1.2 3.8h-4L8.8 9.9 12 7.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 const CATEGORY_ICONS = {
   all: GridIcon,
-  tech: CodeIcon,
+  technical: CodeIcon,
   robotics: RobotIcon,
-  cybersecurity: ShieldIcon,
-  gaming: GamepadIcon,
-  'media-design': ClapperIcon,
-  innovation: BulbIcon,
+  cultural: MusicIcon,
+  esports: GamepadIcon,
+  'non-technical': KeyPuzzleIcon,
+  sports: TrophySportsIcon,
+  entrepreneurship: BulbIcon,
 }
 
 const CATEGORY_TABS = [
@@ -138,12 +149,12 @@ function sortEvents(events, sort) {
   if (sort === 'az') {
     return list.sort((a, b) => a.name.localeCompare(b.name))
   }
-  if (sort === 'prize') {
-    return list.sort((a, b) => b.prizeValue - a.prizeValue)
+  if (sort === 'category') {
+    return list.sort(
+      (a, b) => a.category.localeCompare(b.category) || b.prizeValue - a.prizeValue,
+    )
   }
-  return list.sort(
-    (a, b) => Math.min(...a.days) - Math.min(...b.days) || a.name.localeCompare(b.name),
-  )
+  return list.sort((a, b) => b.prizeValue - a.prizeValue)
 }
 
 export default function EventsPage({ category = null, onNavigate }) {

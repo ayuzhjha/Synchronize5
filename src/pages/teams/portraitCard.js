@@ -168,26 +168,28 @@ export function drawPortraitCanvas(canvas, member, zone, photoImg) {
   ctx.fillStyle = 'rgba(251, 238, 242, 0.56)'
   ctx.fillText(idxText, pad + 26, pad + 38)
 
-  // Top-right frosted glass pill for Roll Number
-  ctx.font = '600 22px "JetBrains Mono", Montserrat, monospace'
-  const rollLabel = member.rollNo
-  const rollW = Math.ceil(ctx.measureText(rollLabel).width) + 28
-  const rollH = 38
-  const rollX = W - pad - rollW - 20
-  const rollY = pad + 19
+  // Top-right frosted glass pill for Roll Number (when assigned)
+  if (member.rollNo) {
+    ctx.font = '600 22px "JetBrains Mono", Montserrat, monospace'
+    const rollLabel = member.rollNo
+    const rollW = Math.ceil(ctx.measureText(rollLabel).width) + 28
+    const rollH = 38
+    const rollX = W - pad - rollW - 20
+    const rollY = pad + 19
 
-  ctx.fillStyle = 'rgba(8, 6, 13, 0.72)'
-  roundRectPath(ctx, rollX, rollY, rollW, rollH, 10)
-  ctx.fill()
-  ctx.strokeStyle = `${accent}78`
-  ctx.lineWidth = 1.5
-  roundRectPath(ctx, rollX, rollY, rollW, rollH, 10)
-  ctx.stroke()
+    ctx.fillStyle = 'rgba(8, 6, 13, 0.72)'
+    roundRectPath(ctx, rollX, rollY, rollW, rollH, 10)
+    ctx.fill()
+    ctx.strokeStyle = `${accent}78`
+    ctx.lineWidth = 1.5
+    roundRectPath(ctx, rollX, rollY, rollW, rollH, 10)
+    ctx.stroke()
 
-  ctx.fillStyle = 'rgba(251, 240, 244, 0.92)'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(rollLabel, rollX + rollW * 0.5, rollY + rollH * 0.5 + 1)
+    ctx.fillStyle = 'rgba(251, 240, 244, 0.92)'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(rollLabel, rollX + rollW * 0.5, rollY + rollH * 0.5 + 1)
+  }
 
   // Gradient accent hairline rule separating portrait from typographic lockup
   const ruleY = H - 178

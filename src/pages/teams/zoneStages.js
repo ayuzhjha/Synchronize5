@@ -252,48 +252,46 @@ export function buildAllZoneStages({
   }
 
   const ZONE_BUILDERS = {
-    // 0: Coordinators (5) — The Sovereign Rotunda (tiered amphitheater dais + overhead volumetric light shafts + precision astrolabe)
+    // 0: Coordinators (6) — The Sovereign Rotunda (Secretary at center crown, 2 Coordinators flanking, 3 Deputies forward)
     coordinators: (zg, c, P, A, U) => {
-      P(0, poisedPos(-4.4, 2.75, -2.4, -0.8, 2.5, 28, 0.04, 0.0), 1.48)
-      P(1, poisedPos(4.4, 2.75, -2.4, 0.8, 2.5, 28, 0.04, 1.4), 1.48)
-      P(2, poisedPos(-8.6, -1.05, 1.8, -1.8, -0.8, 28, 0.04, 2.7), 1.4)
-      P(3, poisedPos(0, -1.25, 3.2, 0, -0.9, 28, 0.04, 4.1), 1.44)
-      P(4, poisedPos(8.6, -1.05, 1.8, 1.8, -0.8, 28, 0.04, 5.2), 1.4)
+      P(0, poisedPos(0, 3.0, -2.8, 0, 2.7, 28, 0.038, 0.0), 1.48)
+      P(1, poisedPos(-6.8, 2.45, -2.0, -1.2, 2.2, 28, 0.04, 1.3), 1.42)
+      P(2, poisedPos(6.8, 2.45, -2.0, 1.2, 2.2, 28, 0.04, 2.6), 1.42)
+      P(3, poisedPos(-7.4, -1.25, 2.2, -1.4, -0.9, 28, 0.04, 3.8), 1.36)
+      P(4, poisedPos(0, -1.35, 3.0, 0, -0.9, 28, 0.04, 4.9), 1.38)
+      P(5, poisedPos(7.4, -1.25, 2.2, 1.4, -0.9, 28, 0.04, 5.8), 1.36)
 
       // Three stepped dark obsidian dais tiers
-      A(createArchitecturalPlinth(15.2, 15.6, 0.45, 64, c), 0, -5.6, -0.5)
-      A(createArchitecturalPlinth(10.8, 11.2, 0.45, 64, c), 0, -5.15, -0.5)
-      A(createArchitecturalPlinth(6.4, 6.8, 0.45, 64, c), 0, -4.7, -0.5)
+      A(createArchitecturalPlinth(15.6, 16.0, 0.45, 64, c), 0, -5.6, -0.5)
+      A(createArchitecturalPlinth(11.0, 11.4, 0.45, 64, c), 0, -5.15, -0.5)
+      A(createArchitecturalPlinth(6.6, 7.0, 0.45, 64, c), 0, -4.7, -0.5)
 
       // Precision floor reticle
-      const floorDial = A(createReticle(14.6, c, { opacity: 0.34, ticks: 96, sweep: true }), 0, -5.36, -0.5)
+      const floorDial = A(createReticle(14.8, c, { opacity: 0.34, ticks: 96, sweep: true }), 0, -5.36, -0.5)
       floorDial.rotation.x = -PI / 2
 
       // Back horizon precision gimbal arcs (sleek thin metallic rings, not flat torus hoops)
       const gimbalMat = accentInlayMat(c, 0.75)
       const arcOuter = A(
-        new THREE.Mesh(trackGeom(new THREE.TorusGeometry(13.6, 0.045, 12, 96, PI)), obsidianMat),
+        new THREE.Mesh(trackGeom(new THREE.TorusGeometry(14.2, 0.045, 12, 96, PI)), obsidianMat),
         0,
         -5.0,
         -8.5,
       )
       const arcInlay = A(
-        new THREE.Mesh(trackGeom(new THREE.TorusGeometry(13.45, 0.02, 8, 96, PI)), gimbalMat),
+        new THREE.Mesh(trackGeom(new THREE.TorusGeometry(14.05, 0.02, 8, 96, PI)), gimbalMat),
         0,
         -5.0,
         -8.5,
       )
-      const backReticle = A(createReticle(9.5, c, { opacity: 0.28, ticks: 64, sweep: true }), 0, 1.8, -9.2)
+      const backReticle = A(createReticle(10.0, c, { opacity: 0.28, ticks: 64, sweep: true }), 0, 1.8, -9.2)
 
-      // Dramatic overhead volumetric shafts illuminating the leaders
-      ;[-4.4, 4.4].forEach((bx) => {
-        const shaft = createBeam(c, 26, 3.6, 0.14)
+      // Dramatic overhead volumetric shafts illuminating the Secretary & Coordinators
+      ;[-6.8, 0, 6.8].forEach((bx, idx) => {
+        const shaft = createBeam(c, 26, idx === 1 ? 4.2 : 3.4, idx === 1 ? 0.16 : 0.12)
         shaft.rotation.z = PI
-        A(shaft, bx, 11.5, -2.4)
+        A(shaft, bx, 11.5, idx === 1 ? -2.6 : -2.0)
       })
-      const centerShaft = createBeam(c, 28, 4.4, 0.11)
-      centerShaft.rotation.z = PI
-      A(centerShaft, 0, 11.5, 2.2)
 
       U((t) => {
         backReticle.rotation.z = t * 0.04
@@ -594,71 +592,6 @@ export function buildAllZoneStages({
         })
       })
     },
-
-    // 11: Hackathon (2) — Overclock Turbine Chambers
-    hackathon: (zg, c, P, A, U) => {
-      ;[-6.0, 6.0].forEach((x, j) => {
-        P(j, poisedPos(x, 0.65, 1.0, x * 0.16, 0.55, 28, 0.04, j * 1.7), 1.68)
-        A(createArchitecturalPlinth(3.4, 3.9, 0.55, 8, c), x, -3.7, 0.7)
-        const beam = createBeam(c, 30, 3.4, 0.15)
-        beam.rotation.z = PI
-        A(beam, x, 12, 0.4)
-      })
-      const coreRing = A(createReticle(9.2, c, { opacity: 0.44, ticks: 64, sweep: true }), 0, 0.9, -6.2)
-      U((t) => {
-        coreRing.rotation.z = -t * 0.14
-      })
-    },
-
-    // 12: DSA (2) — The Convergence Gate
-    dsa: (zg, c, P, A, U, Ln) => {
-      ;[-5.6, 5.6].forEach((x, j) => {
-        P(j, poisedPos(x, 0.55, 1.6, x * 0.14, 0.45, 28, 0.04, j * 2.0), 1.7)
-      })
-      const centerBeam = createBeam(c, 64, 4.2, 0.15)
-      centerBeam.rotation.z = PI
-      A(centerBeam, 0, 26, -2.5)
-      A(createArchitecturalPlinth(16.5, 17.0, 0.5, 64, c), 0, -5.5, -0.5)
-
-      const horizonReticle = A(createReticle(15.5, c, { opacity: 0.38, ticks: 96, sweep: true }), 0, -5.23, -0.5)
-      horizonReticle.rotation.x = -PI / 2
-
-      // Minimalist algorithmic constellation above the gate
-      const nodes = [
-        new V(-8.5, 6.8, -8.5),
-        new V(-2.8, 9.6, -10.0),
-        new V(2.8, 9.6, -10.0),
-        new V(8.5, 6.8, -8.5),
-        new V(0, 4.8, -9.2),
-      ]
-      const nodeMat = accentInlayMat(c, 1.3)
-      nodes.forEach((gn) => {
-        A(new THREE.Mesh(trackGeom(new THREE.SphereGeometry(0.26, 14, 14)), nodeMat), gn.x, gn.y, gn.z)
-      })
-      Ln(
-        [
-          nodes[0],
-          nodes[1],
-          nodes[1],
-          nodes[2],
-          nodes[2],
-          nodes[3],
-          nodes[0],
-          nodes[4],
-          nodes[4],
-          nodes[3],
-          nodes[1],
-          nodes[4],
-        ],
-        0.42,
-      )
-
-      A(createEditorialSign('SYNCHRONIZE SEASON 5', TEAM_ZONES[TEAM_ZONES.length - 1].hex, 26), 0, 12.8, -11)
-      const gateDial = A(createReticle(17.5, c, { opacity: 0.3, ticks: 108, sweep: true }), 0, 4.8, -13)
-      U((t) => {
-        gateDial.rotation.z = t * 0.05
-      })
-    },
   }
 
   TEAM_ZONES.forEach((zone, i) => {
@@ -693,11 +626,11 @@ export function buildAllZoneStages({
  * Shared procedural terrain height function for the 360-degree volcanic basalt world.
  * Keeps the central stage corridor level beneath stages while rising into ridges outside.
  */
-export function getTerrainHeight(x, z) {
+export function getTerrainHeight(x, z, loopRadius = 195) {
   const theta = Math.atan2(z, x)
   const r = Math.hypot(x, z)
   const loopY = Math.sin(theta * 2) * 14 - 6.6
-  const distFromCorridor = Math.max(0, Math.abs(r - 225) - 18)
+  const distFromCorridor = Math.max(0, Math.abs(r - loopRadius) - 18)
   const ridgeBlend = Math.min(1, distFromCorridor / 26)
   const ridge =
     (Math.sin(x * 0.036) * Math.cos(z * 0.036) * 3.8 +
@@ -707,7 +640,7 @@ export function getTerrainHeight(x, z) {
   return loopY + ridge
 }
 
-function createBasaltTerrainGeometry(innerR, outerR, radialSegs, angularSegs) {
+function createBasaltTerrainGeometry(innerR, outerR, radialSegs, angularSegs, loopRadius = 195) {
   const cols = angularSegs + 1
   const rows = radialSegs + 1
   const positions = new Float32Array(rows * cols * 3)
@@ -716,13 +649,13 @@ function createBasaltTerrainGeometry(innerR, outerR, radialSegs, angularSegs) {
 
   for (let ri = 0; ri < rows; ri += 1) {
     const tR = ri / radialSegs
-    // Concentrate vertex density near the 225 corridor while spanning wide to horizon
+    // Concentrate vertex density near the corridor while spanning wide to horizon
     const r = innerR + (outerR - innerR) * tR
     for (let ai = 0; ai < cols; ai += 1) {
       const theta = (ai / angularSegs) * TAU
       const x = Math.cos(theta) * r
       const z = Math.sin(theta) * r
-      const y = getTerrainHeight(x, z)
+      const y = getTerrainHeight(x, z, loopRadius)
       const idx = ri * cols + ai
       positions[idx * 3] = x
       positions[idx * 3 + 1] = y
@@ -992,7 +925,7 @@ export function buildAmbientWorld({
 
   // Real 3D undulating volcanic basalt ground with wet-puddle specular reflections
   const terrainGeom = trackGeom(
-    createBasaltTerrainGeometry(42, 430, isCompact ? 38 : 56, isCompact ? 140 : 200),
+    createBasaltTerrainGeometry(42, 400, isCompact ? 38 : 56, isCompact ? 140 : 200, loopRadius),
   )
   const terrainMat = trackMat(
     new THREE.MeshStandardMaterial({
@@ -1056,7 +989,7 @@ export function buildAmbientWorld({
       const vz = rootZ + Math.sin(dirAngle) * dist + Math.cos(dirAngle) * wiggle
       // Stay firmly rooted on the terrain surface and arch organically at the outer end
       const lift = f > 0.65 ? Math.pow((f - 0.65) / 0.35, 1.5) * randRange(3.5, 11.0) : 0
-      const vy = getTerrainHeight(vx, vz) + 0.12 + lift
+      const vy = getTerrainHeight(vx, vz, loopRadius) + 0.12 + lift
       mainPts.push(new V(vx, vy, vz))
     }
 
@@ -1077,7 +1010,7 @@ export function buildAmbientWorld({
         const bw = Math.sin(bf * 4.5 + k + b) * 1.6
         const bx = branchStart.x + Math.cos(branchAng) * bd - Math.sin(branchAng) * bw
         const bz = branchStart.z + Math.sin(branchAng) * bd + Math.cos(branchAng) * bw
-        const by = j === 0 ? branchStart.y : getTerrainHeight(bx, bz) + 0.08
+        const by = j === 0 ? branchStart.y : getTerrainHeight(bx, bz, loopRadius) + 0.08
         branchPts.push(new V(bx, by, bz))
       }
       const branchCurve = new THREE.CatmullRomCurve3(branchPts)
@@ -1122,7 +1055,7 @@ export function buildAmbientWorld({
       const r = loopRadius + side * randRange(30, 88)
       const px = Math.cos(theta) * r
       const pz = Math.sin(theta) * r
-      const groundY = getTerrainHeight(px, pz)
+      const groundY = getTerrainHeight(px, pz, loopRadius)
       const rootDepth = 14
       const visibleHeight = randRange(16, 44)
       const totalH = rootDepth + visibleHeight
@@ -1142,7 +1075,7 @@ export function buildAmbientWorld({
         const bz = pz + Math.sin(ang) * off
         boulderSpecs.push({
           x: bx,
-          y: getTerrainHeight(bx, bz) - 0.55,
+          y: getTerrainHeight(bx, bz, loopRadius) - 0.55,
           z: bz,
           s: w * randRange(0.55, 1.05),
           ry: randRange(0, TAU),

@@ -255,10 +255,12 @@ export default function TeamsPage({ onNavigate }) {
                       )}
                       <strong>{m.name}</strong>
                       <span>{m.role}</span>
-                      <code>{m.rollNo}</code>
-                      <a className="teams-fallback-email" href={`mailto:${m.email}`}>
-                        {m.email}
-                      </a>
+                      {m.rollNo && <code>{m.rollNo}</code>}
+                      {m.email && (
+                        <a className="teams-fallback-email" href={`mailto:${m.email}`}>
+                          {m.email}
+                        </a>
+                      )}
                     </article>
                   ))}
                 </div>
@@ -268,7 +270,11 @@ export default function TeamsPage({ onNavigate }) {
         </main>
       ) : (
         <>
-          <div className="teams-scroll-runway" aria-hidden="true" />
+          <div
+            className="teams-scroll-runway"
+            style={{ height: `${TEAM_ZONES.length * 100}vh` }}
+            aria-hidden="true"
+          />
           <canvas
             ref={canvasRef}
             className="teams-canvas"
@@ -334,7 +340,9 @@ export default function TeamsPage({ onNavigate }) {
                 <h2>{focused.member.name}</h2>
                 <div className="teams-panel-meta">
                   <span className="teams-panel-role">{focused.member.role}</span>
-                  <span className="teams-panel-roll">{focused.member.rollNo}</span>
+                  {focused.member.rollNo && (
+                    <span className="teams-panel-roll">{focused.member.rollNo}</span>
+                  )}
                 </div>
                 <p className="teams-panel-bio">{focused.zone.blurb}</p>
 
@@ -343,12 +351,14 @@ export default function TeamsPage({ onNavigate }) {
                     <dt>Department</dt>
                     <dd>{focused.member.department}</dd>
                   </div>
-                  <div className="teams-panel-detail">
-                    <dt>Cohort</dt>
-                    <dd>
-                      {focused.member.batch} ({focused.member.yearLabel})
-                    </dd>
-                  </div>
+                  {focused.member.batch && (
+                    <div className="teams-panel-detail">
+                      <dt>Cohort</dt>
+                      <dd>
+                        {focused.member.batch} ({focused.member.yearLabel})
+                      </dd>
+                    </div>
+                  )}
                   <div className="teams-panel-detail">
                     <dt>Focus Area</dt>
                     <dd>{focused.zone.focusArea}</dd>
@@ -361,21 +371,23 @@ export default function TeamsPage({ onNavigate }) {
 
                 <div className="teams-panel-contact">
                   <span className="teams-panel-contact-label">CONTACT // XIM UNIVERSITY</span>
-                  <div className="teams-panel-email-row">
-                    <a
-                      className="teams-panel-email"
-                      href={`mailto:${focused.member.email}`}
-                    >
-                      {focused.member.email}
-                    </a>
-                    <button
-                      type="button"
-                      className="teams-panel-copy"
-                      onClick={() => handleCopyEmail(focused.member.email)}
-                    >
-                      {copiedEmail === focused.member.email ? 'Copied' : 'Copy'}
-                    </button>
-                  </div>
+                  {focused.member.email && (
+                    <div className="teams-panel-email-row">
+                      <a
+                        className="teams-panel-email"
+                        href={`mailto:${focused.member.email}`}
+                      >
+                        {focused.member.email}
+                      </a>
+                      <button
+                        type="button"
+                        className="teams-panel-copy"
+                        onClick={() => handleCopyEmail(focused.member.email)}
+                      >
+                        {copiedEmail === focused.member.email ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                  )}
                   <p className="teams-panel-reach">
                     <strong>Reach out for:</strong> {focused.zone.reachOutFor}
                   </p>

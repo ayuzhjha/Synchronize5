@@ -31,13 +31,14 @@ const RAW_TEAM_ZONES = [
     id: 'coordinators',
     name: 'Coordinators',
     color: 0xff2a2a,
-    cameraDistance: 21,
+    cameraDistance: 22,
     tag: 'The command chamber where every thread converges.',
     blurb: 'Leads overall operations, timeline execution, and coordination across every team of Synchronize Season 5.',
     focusArea: 'Festival Command & Operations',
     deskLabel: 'Central Command Desk',
     reachOutFor: 'Overall fest queries, cross-team escalations & scheduling',
     members: [
+      { name: 'Subham Subhasis Rout', rollNo: 'UCSE24062', role: 'Secretary' },
       { name: 'Srimad Snehasis', rollNo: 'UCSE24061', role: 'Coordinator' },
       { name: 'Sadhna Routray', rollNo: 'UCSE24049', role: 'Coordinator' },
       { name: 'Jestin Jason', rollNo: 'UCSE24026', role: 'Deputy Coordinator' },
@@ -200,50 +201,31 @@ const RAW_TEAM_ZONES = [
       { name: 'Roni Thomas', rollNo: 'UCSE25029', role: 'Logistics Lead' },
     ],
   },
-  {
-    id: 'hackathon',
-    name: 'Hackathon',
-    color: 0xff4d4d,
-    cameraDistance: 19,
-    tag: 'Where sleepless prototypes break through the rift.',
-    blurb: 'Directs the flagship hackathon challenges, judging cadence, and nocturnal build sprints.',
-    focusArea: 'Flagship Build Tracks & Mentoring',
-    deskLabel: 'Hackathon Ops Arena',
-    reachOutFor: 'Problem statements, team rules & mentor checkpoints',
-    members: [
-      { name: 'Manish Ghatuary', rollNo: 'UCSE24065', role: 'Hackathon Lead' },
-      { name: 'Mario Jude Noronha', rollNo: 'UCSE24032', role: 'Hackathon Lead' },
-    ],
-  },
-  {
-    id: 'dsa',
-    name: 'DSA',
-    color: 0x98f542,
-    cameraDistance: 22,
-    tag: 'Every path converges at the final node.',
-    blurb: 'Commands algorithmic duels, competitive coding brackets, and the final horizon.',
-    focusArea: 'Competitive Coding & Algorithms',
-    deskLabel: 'Algorithmic Arena Desk',
-    reachOutFor: 'Contest brackets, problem sets & coding guidelines',
-    members: [
-      { name: 'Shreshta Dash', rollNo: 'UCSE25044', role: 'DSA Lead' },
-      { name: 'Soumya Arpan Barwa', rollNo: 'UCSE25047', role: 'DSA Lead' },
-    ],
-  },
 ]
 
 export const TEAM_ZONES = RAW_TEAM_ZONES.map((zone, teamIdx) => ({
   ...zone,
   hex: `#${zone.color.toString(16).padStart(6, '0')}`,
   members: zone.members.map((member, memberIdx) => {
-    const cohort = deriveCohortInfo(member.rollNo)
+    const hasRoll = Boolean(member.rollNo)
+    const cohort = hasRoll
+      ? deriveCohortInfo(member.rollNo)
+      : {
+          batch: '',
+          yearLabel: '',
+          department: 'SCSE · B.Tech CSE',
+          university: 'XIM University',
+        }
+    const slug = (member.rollNo || member.role || `member-${memberIdx}`)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
     return {
       ...member,
       ...cohort,
-      id: `${zone.id}-${member.rollNo.toLowerCase()}`,
-      photo: `/images/teams/${member.rollNo}.jpg`,
-      email: `${member.rollNo.toLowerCase()}@stu.xim.edu.in`,
-      seed: computeSeed(member.rollNo, teamIdx, memberIdx),
+      id: `${zone.id}-${slug}`,
+      photo: hasRoll ? `/images/teams/${member.rollNo}.jpg` : null,
+      email: hasRoll ? `${member.rollNo.toLowerCase()}@stu.xim.edu.in` : '',
+      seed: computeSeed(member.rollNo || member.role || member.name, teamIdx, memberIdx),
       teamIndex: teamIdx,
       memberIndex: memberIdx,
     }

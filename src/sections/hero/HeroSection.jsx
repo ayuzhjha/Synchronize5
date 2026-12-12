@@ -56,6 +56,23 @@ const FEST_TARGET_ISO = null
 const DEFAULT_OFFSET_MS = ((12 * 24 + 6) * 3600 + 34 * 60 + 27) * 1000
 const COUNTDOWN_STORAGE_KEY = 'sync5_hero_countdown_target'
 
+const COUNTDOWN_GLITCH_GLYPHS = '01234567890123456789?$X#%*&!@/'
+
+function randomGlitchPair() {
+  const a = COUNTDOWN_GLITCH_GLYPHS[Math.floor(Math.random() * COUNTDOWN_GLITCH_GLYPHS.length)]
+  const b = COUNTDOWN_GLITCH_GLYPHS[Math.floor(Math.random() * COUNTDOWN_GLITCH_GLYPHS.length)]
+  return `${a}${b}`
+}
+
+function createGlitchCountdown() {
+  return {
+    days: randomGlitchPair(),
+    hours: randomGlitchPair(),
+    minutes: randomGlitchPair(),
+    seconds: randomGlitchPair(),
+  }
+}
+
 const HERO_QUOTES = [
   'Hold and drag a stone into portal',
   'Registrations Open',
@@ -65,10 +82,10 @@ const HERO_QUOTES = [
 
 const FLOATING_BRICKS = [
   {
-    id: 'tech',
-    category: 'TECH',
-    title: 'Tech',
-    detail: 'Hackathons, algorithmic duels & system design.',
+    id: 'technical',
+    category: 'TECHNICAL',
+    title: 'Technical',
+    detail: '24-Hour Hybrid Hackathon & DSA-Based Coding Competition.',
     img: '/images/hero/bricks/brick-4.png',
     slotClass: 'brick-slot-technical',
     side: 'left',
@@ -78,47 +95,47 @@ const FLOATING_BRICKS = [
     id: 'robotics',
     category: 'ROBOTICS',
     title: 'Robotics',
-    detail: 'Autonomous bots, combat rigs, AI & hardware builds.',
+    detail: 'Robo Sumo War, Robo Line Follower & Robo Soccer.',
     img: '/images/hero/bricks/brick-2.png',
     slotClass: 'brick-slot-robotics',
     side: 'left',
     Icon: RobotArmBrickIcon,
   },
   {
-    id: 'cybersecurity',
-    category: 'CYBERSECURITY',
-    title: 'Cybersecurity',
-    detail: 'Capture the flag, vault breaches & offensive defense.',
+    id: 'esports',
+    category: 'ESPORTS',
+    title: 'Esports',
+    detail: 'BGMI Tournament & Free Fire survival squad brackets.',
     img: '/images/hero/bricks/brick-1.png',
     slotClass: 'brick-slot-esports',
     side: 'left',
-    Icon: CyberBrickIcon,
-  },
-  {
-    id: 'gaming',
-    category: 'GAMING',
-    title: 'Gaming',
-    detail: 'LAN showdowns, Valorant, BGMI & arcade brackets.',
-    img: '/images/hero/bricks/brick-3.png',
-    slotClass: 'brick-slot-cultural',
-    side: 'right',
     Icon: GamepadBrickIcon,
   },
   {
-    id: 'media-design',
-    category: 'MEDIA & DESIGN',
-    title: 'Media & Design',
-    detail: 'Designathons, short films, visual craft & storytelling.',
-    img: '/images/hero/bricks/brick-5.png',
-    slotClass: 'brick-slot-sports',
+    id: 'cultural',
+    category: 'CULTURAL',
+    title: 'Cultural',
+    detail: 'Singing & Dancing showcases on the main stage.',
+    img: '/images/hero/bricks/brick-3.png',
+    slotClass: 'brick-slot-cultural',
     side: 'right',
     Icon: MediaDesignBrickIcon,
   },
   {
-    id: 'innovation',
-    category: 'INNOVATION',
-    title: 'Innovation',
-    detail: 'Ideathons, moonshot pitches & rapid prototyping.',
+    id: 'sports',
+    category: 'SPORTS',
+    title: 'Sports',
+    detail: 'Fast-paced Futsal Tournament under the floodlights.',
+    img: '/images/hero/bricks/brick-5.png',
+    slotClass: 'brick-slot-sports',
+    side: 'right',
+    Icon: CyberBrickIcon,
+  },
+  {
+    id: 'entrepreneurship',
+    category: 'IDEATHON & QUESTS',
+    title: 'Ideathon & More',
+    detail: 'Startup Ideathon pitches & themed Escape Room quests.',
     img: '/images/hero/bricks/brick-2.png',
     slotClass: 'brick-slot-nontech',
     side: 'right',
@@ -275,8 +292,11 @@ export default function HeroSection({
   const enteredFullscreenRef = useRef(false)
   const catchupResumeTimerRef = useRef(0)
 
+  const isDateUndecided = !FEST_TARGET_ISO
   const targetMs = useMemo(() => getCountdownTargetMs(), [])
-  const [countdown, setCountdown] = useState(() => formatRemaining(targetMs))
+  const [countdown, setCountdown] = useState(() =>
+    isDateUndecided ? createGlitchCountdown() : formatRemaining(targetMs),
+  )
   const [crtSignalIndex, setCrtSignalIndex] = useState(0)
   const [crtGlitchText, setCrtGlitchText] = useState(null)
   const [isCrtGlitching, setIsCrtGlitching] = useState(false)
@@ -1043,11 +1063,29 @@ export default function HeroSection({
   }, [jumpscareStage])
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setCountdown(formatRemaining(targetMs))
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [targetMs])
+    if (!isDateUndecided) {
+      const timer = window.setInterval(() => {
+        setCountdown(formatRemaining(targetMs))
+      }, 1000)
+      return () => window.clearInterval(timer)
+    }
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    let timer = 0
+    const tickGlitch = () => {
+      if (!document.hidden) {
+        setCountdown(createGlitchCountdown())
+      }
+      const nextDelay = reducedMotion ? 850 : 26 + Math.floor(Math.random() * 22)
+      timer = window.setTimeout(tickGlitch, nextDelay)
+    }
+
+    timer = window.setTimeout(tickGlitch, reducedMotion ? 850 : 30)
+    return () => window.clearTimeout(timer)
+  }, [isDateUndecided, targetMs])
 
   // Play /audio/sfx/intro-audio.mp3 only on first load until all tabs are closed (TV songs only play when triggered from TV)
   useEffect(() => {
@@ -1528,7 +1566,7 @@ export default function HeroSection({
         <HeroClockOverlay
           active={isTimerHovered && !isJumpscareBlocking}
           showDaysText={isTimerHovered && !isJumpscareBlocking && showClockMessage}
-          daysRemaining={Number(countdown.days)}
+          daysRemaining={Number.isFinite(Number(countdown.days)) ? Number(countdown.days) : 12}
         />
 
         {isJumpscareOverlayActive && (
@@ -1746,7 +1784,7 @@ export default function HeroSection({
         {/* Bottom-Right Countdown */}
         <aside className="hero-countdown-wrap" aria-label="Countdown to Synchronize Season 5">
           <div
-            className={`hero-countdown-box ${isTimerHovered ? 'is-hovered' : ''}`}
+            className={`hero-countdown-box ${isTimerHovered ? 'is-hovered' : ''} ${isDateUndecided ? 'is-glitching' : ''}`}
             onMouseEnter={() => setTimerHoverActive(true)}
             onMouseLeave={() => setTimerHoverActive(false)}
           >

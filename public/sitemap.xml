@@ -1,9 +1,142 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
     <loc>https://synchronize-xim.in/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/backgrounds/hero-bg.png</image:loc>
+      <image:title>Synchronize Season 5 — XIM University Annual Technical Fest</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/brand/main-logo.png</image:loc>
+      <image:title>Synchronize Season 5 Official Logo</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/events</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/hackathon-24h.jpg</image:loc>
+      <image:title>24-Hour Hackathon — Synchronize 5.0</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/events/technical</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/hackathon-24h.jpg</image:loc>
+      <image:title>24-Hour Hackathon (Flagship Hybrid Event)</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/dsa-coding.jpg</image:loc>
+      <image:title>DSA-Based Coding Competition</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/events/robotics</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/robo-sumo.jpg</image:loc>
+      <image:title>Robo Sumo War</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/robo-line-follower.jpg</image:loc>
+      <image:title>Robo Line Follower</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/robo-soccer.jpg</image:loc>
+      <image:title>Robo Soccer</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/events/cultural</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/singing.jpg</image:loc>
+      <image:title>Singing — Synchronize 5.0</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/dancing.jpg</image:loc>
+      <image:title>Dancing — Synchronize 5.0</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/events/esports</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/bgmi-tournament.jpg</image:loc>
+      <image:title>BGMI Tournament</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/free-fire-tournament.jpg</image:loc>
+      <image:title>Free Fire Tournament</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/events/non-technical</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/escape-room.jpg</image:loc>
+      <image:title>Escape Room — Synchronize 5.0</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/events/sports</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/futsal-tournament.jpg</image:loc>
+      <image:title>Futsal Tournament</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/events/entrepreneurship</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://synchronize-xim.in/images/events/cards/ideathon.jpg</image:loc>
+      <image:title>Ideathon — Synchronize 5.0</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/schedule-3d</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://synchronize-xim.in/teams</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

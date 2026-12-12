@@ -1715,6 +1715,67 @@
   text-shadow: 0 0 12px rgba(255, 72, 48, 0.55);
 }
 
+.hero-countdown-box.is-glitching .countdown-val {
+  animation: countdown-digit-glitch 0.24s steps(3, end) infinite;
+}
+
+.hero-countdown-box.is-glitching .countdown-cell:nth-child(3) .countdown-val {
+  animation-delay: -0.07s;
+}
+
+.hero-countdown-box.is-glitching .countdown-cell:nth-child(5) .countdown-val {
+  animation-delay: -0.13s;
+}
+
+.hero-countdown-box.is-glitching .countdown-cell:nth-child(7) .countdown-val {
+  animation-delay: -0.19s;
+}
+
+.hero-countdown-box.is-glitching .countdown-colon {
+  animation: countdown-colon-glitch 0.22s steps(2, end) infinite;
+}
+
+@keyframes countdown-digit-glitch {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    text-shadow:
+      0 0 12px rgba(255, 72, 48, 0.7),
+      -1.5px 0 rgba(255, 36, 36, 0.65),
+      1.5px 0 rgba(88, 194, 255, 0.65);
+    opacity: 0.96;
+  }
+  33% {
+    transform: translate3d(-2px, 1px, 0) skewX(-7deg);
+    text-shadow:
+      -3px 0 rgba(255, 36, 36, 0.95),
+      3px 0 rgba(78, 198, 255, 0.9);
+    opacity: 0.68;
+  }
+  66% {
+    transform: translate3d(2px, -1px, 0) skewX(6deg);
+    text-shadow:
+      2.5px 0 rgba(255, 36, 36, 0.9),
+      -2.5px 0 rgba(78, 198, 255, 0.9);
+    opacity: 0.9;
+  }
+}
+
+@keyframes countdown-colon-glitch {
+  0%, 50%, 100% {
+    opacity: 1;
+  }
+  55%, 80% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-countdown-box.is-glitching .countdown-val,
+  .hero-countdown-box.is-glitching .countdown-colon {
+    animation: none;
+  }
+}
+
 .countdown-unit {
   margin-top: 0.22rem;
   font-family: 'Montserrat', sans-serif;
