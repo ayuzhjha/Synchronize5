@@ -5,9 +5,7 @@ import { ArrowUpRightIcon } from '../hero/HeroIcons'
 import ScheduleTimeline from '../schedule/ScheduleTimeline'
 import SponsorsShowcase from '../sponsors/SponsorsShowcase'
 import {
-  playGlassTukAudio,
   playSmallGlitchAudio,
-  preloadGlassTukAudio,
   preloadSmallGlitchAudio,
 } from '../../utils/heroAudio'
 import { isLowEndDevice } from '../../utils/devicePerf'
@@ -276,7 +274,6 @@ export default function EventsSection({ onNavigate }) {
   const standModeRef = useRef('events')
   const standInitializedRef = useRef(false)
   const glitchTimersRef = useRef({ raf: 0, swap: 0, end: 0 })
-  const stopGlassTukRef = useRef(null)
 
   const [featuredIndex, setFeaturedIndex] = useState(() =>
     Math.floor(Math.random() * EVENTS_LIST.length)
@@ -360,7 +357,6 @@ export default function EventsSection({ onNavigate }) {
   // Glitch-morph sticky stand between stand-events.png (Events), Schedule, and stand-sponsors.png (Sponsors)
   useEffect(() => {
     preloadSmallGlitchAudio()
-    preloadGlassTukAudio()
     let stopActiveSfx = null
 
     const clearGlitchTimers = () => {
@@ -419,13 +415,7 @@ export default function EventsSection({ onNavigate }) {
       window.removeEventListener('resize', syncStandMode)
       clearGlitchTimers()
       stopActiveSfx?.()
-      stopGlassTukRef.current?.()
     }
-  }, [])
-
-  const handleTileHover = useCallback(() => {
-    stopGlassTukRef.current?.()
-    stopGlassTukRef.current = playGlassTukAudio({ volume: 0.72 })
   }, [])
 
   const scrollTrackBy = (direction) => {
@@ -766,7 +756,6 @@ export default function EventsSection({ onNavigate }) {
                   <article
                     key={event.id}
                     className="event-tile-card"
-                    onMouseEnter={handleTileHover}
                   >
                     <div className="event-tile-3d">
                       <div className="event-tile-glass">
@@ -820,7 +809,6 @@ export default function EventsSection({ onNavigate }) {
                 <button
                   type="button"
                   className="event-tile-card event-tile-view-all"
-                  onMouseEnter={handleTileHover}
                   onClick={goToEventsPage}
                 >
                   <div className="event-tile-3d">

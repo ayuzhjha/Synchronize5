@@ -26,24 +26,30 @@ body {
   background-color: #000000;
 }
 
-html,
-body,
-#root {
+html:not(.no-custom-cursor),
+html:not(.no-custom-cursor) body,
+html:not(.no-custom-cursor) #root {
   cursor: url('/cursors/cursor.cur') 1 1, auto;
 }
 
-a,
-button,
-[role='button'],
-input[type='button'],
-input[type='submit'],
-input[type='reset'],
-label[for],
-select {
+html:not(.no-custom-cursor) a,
+html:not(.no-custom-cursor) button,
+html:not(.no-custom-cursor) [role='button'],
+html:not(.no-custom-cursor) input[type='button'],
+html:not(.no-custom-cursor) input[type='submit'],
+html:not(.no-custom-cursor) input[type='reset'],
+html:not(.no-custom-cursor) label[for],
+html:not(.no-custom-cursor) select {
   cursor: url('/cursors/pointer.cur') 7 1, pointer;
 }
 
-html.has-custom-cursor,
-html.has-custom-cursor * {
+html.no-custom-cursor,
+html.no-custom-cursor body,
+html.no-custom-cursor #root {
+  cursor: auto;
+}
+
+html.has-custom-cursor:not(.no-custom-cursor),
+html.has-custom-cursor:not(.no-custom-cursor) * {
   cursor: none !important;
 }

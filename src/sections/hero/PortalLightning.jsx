@@ -48,25 +48,20 @@ function strokeBolt(ctx, points, outerWidth, innerWidth, alpha, lowEnd = false) 
   for (let i = 1; i < points.length; i += 1) {
     ctx.lineTo(points[i].x, points[i].y)
   }
-  ctx.strokeStyle = `rgba(255, 42, 18, ${(0.72 * alpha).toFixed(3)})`
-  ctx.lineWidth = outerWidth
+
+  // Layered additive halo avoids expensive CPU/GPU shadowBlur passes during zoom transitions
   if (!lowEnd) {
-    ctx.shadowColor = '#ff2812'
-    ctx.shadowBlur = 14
+    ctx.strokeStyle = `rgba(255, 42, 18, ${(0.24 * alpha).toFixed(3)})`
+    ctx.lineWidth = outerWidth * 2.3
+    ctx.stroke()
   }
+
+  ctx.strokeStyle = `rgba(255, 48, 22, ${(0.72 * alpha).toFixed(3)})`
+  ctx.lineWidth = outerWidth
   ctx.stroke()
 
-  ctx.beginPath()
-  ctx.moveTo(points[0].x, points[0].y)
-  for (let i = 1; i < points.length; i += 1) {
-    ctx.lineTo(points[i].x, points[i].y)
-  }
   ctx.strokeStyle = `rgba(255, 224, 214, ${(0.95 * alpha).toFixed(3)})`
   ctx.lineWidth = innerWidth
-  if (!lowEnd) {
-    ctx.shadowColor = '#ff6b52'
-    ctx.shadowBlur = 6
-  }
   ctx.stroke()
   ctx.restore()
 }
@@ -160,15 +155,28 @@ export default function PortalLightning({ disturbRef = null }) {
         return
       }
 
+      if (disturbRef?.current?.jumping) {
+        if (!reduceMotion) {
+          rafId = window.requestAnimationFrame(renderFrame)
+        }
+        return
+      }
+
       const disturb = Math.min(1, Math.max(0, disturbRef?.current?.intensity ?? 0))
       const t = now * 0.001
       const stepInterval = lowEnd
         ? disturb > 0.05 ? 55 : 100
         : disturb > 0.05 ? 34 : 65
-      if (!cachedBolts.length || now - lastStep >= stepInterval) {
-        regenerateBolts(t, disturb)
-        lastStep = now
+
+      if (cachedBolts.length && now - lastStep < stepInterval) {
+        if (!reduceMotion) {
+          rafId = window.requestAnimationFrame(renderFrame)
+        }
+        return
       }
+
+      regenerateBolts(t, disturb)
+      lastStep = now
 
       ctx.clearRect(0, 0, size, size)
 
@@ -176,15 +184,14 @@ export default function PortalLightning({ disturbRef = null }) {
       ctx.save()
       ctx.beginPath()
       ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2)
-      ctx.strokeStyle = `rgba(255, 58, 32, ${Math.min(
-        0.92,
-        0.24 + 0.1 * Math.sin(t * 4.2) + disturb * 0.42
-      ).toFixed(3)})`
-      ctx.lineWidth = 6 + disturb * 4
+      const rimBaseAlpha = Math.min(0.92, 0.24 + 0.1 * Math.sin(t * 4.2) + disturb * 0.42)
       if (!lowEnd) {
-        ctx.shadowColor = '#ff2a14'
-        ctx.shadowBlur = 16 + disturb * 12
+        ctx.strokeStyle = `rgba(255, 42, 20, ${(rimBaseAlpha * 0.35).toFixed(3)})`
+        ctx.lineWidth = (6 + disturb * 4) * 2.2
+        ctx.stroke()
       }
+      ctx.strokeStyle = `rgba(255, 58, 32, ${rimBaseAlpha.toFixed(3)})`
+      ctx.lineWidth = 6 + disturb * 4
       ctx.stroke()
       ctx.restore()
 

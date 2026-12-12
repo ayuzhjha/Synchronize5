@@ -91,13 +91,21 @@ export default function AboutVideoHud({ open, onClose }) {
   const videoRef = useRef(null)
   const containerRef = useRef(null)
   const progressTrackRef = useRef(null)
+  const userMutedRef = useRef(false)
+  const unlockCleanupRef = useRef(null)
 
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
 
+  const clearGestureUnlock = useCallback(() => {
+    unlockCleanupRef.current?.()
+    unlockCleanupRef.current = null
+  }, [])
+
   const handleClose = useCallback(() => {
+    clearGestureUnlock()
     if (document.fullscreenElement === containerRef.current) {
       document.exitFullscreen().catch(() => {})
     }
@@ -109,7 +117,7 @@ export default function AboutVideoHud({ open, onClose }) {
     setIsPlaying(false)
     setCurrentTime(0)
     onClose?.()
-  }, [onClose])
+  }, [clearGestureUnlock, onClose])
 
   // Start /videos/about-archive.mp4 playback whenever the HUD popup opens
   useEffect(() => {
@@ -117,25 +125,57 @@ export default function AboutVideoHud({ open, onClose }) {
     if (!open || !video) return undefined
 
     let cancelled = false
-    video.currentTime = 0
+    userMutedRef.current = false
+    if (video.currentTime > 0.05) {
+      video.currentTime = 0
+    }
+    video.defaultMuted = false
     video.muted = false
+    video.volume = 1
+
+    const bindGestureUnmute = () => {
+      clearGestureUnlock()
+      const unmuteOnGesture = () => {
+        clearGestureUnlock()
+        if (cancelled || userMutedRef.current) return
+        const el = videoRef.current
+        if (!el) return
+        el.muted = false
+        el.volume = 1
+        setIsMuted(false)
+        if (el.paused) {
+          el.play().catch(() => {})
+        }
+      }
+      window.addEventListener('pointerdown', unmuteOnGesture, { capture: true, passive: true })
+      window.addEventListener('keydown', unmuteOnGesture, { capture: true, passive: true })
+      window.addEventListener('touchstart', unmuteOnGesture, { capture: true, passive: true })
+      unlockCleanupRef.current = () => {
+        window.removeEventListener('pointerdown', unmuteOnGesture, { capture: true })
+        window.removeEventListener('keydown', unmuteOnGesture, { capture: true })
+        window.removeEventListener('touchstart', unmuteOnGesture, { capture: true })
+      }
+    }
 
     const startPlayback = async () => {
       try {
         await video.play()
-        if (!cancelled) {
-          setIsMuted(false)
-          setIsPlaying(true)
-        }
-      } catch {
-        // Fallback to muted playback if browser blocks unmuted play on hover
+        if (cancelled) return
+        setIsMuted(video.muted)
+        setIsPlaying(true)
+      } catch (err) {
+        if (cancelled) return
+        // Ignore play/pause races (e.g., StrictMode cleanup or rapid re-open) so they never mute the video
+        if (err?.name === 'AbortError') return
+
+        // Fallback to muted playback only when browser autoplay policy blocks unmuted play on hover
         try {
           video.muted = true
           await video.play()
-          if (!cancelled) {
-            setIsMuted(true)
-            setIsPlaying(true)
-          }
+          if (cancelled) return
+          setIsMuted(true)
+          setIsPlaying(true)
+          bindGestureUnmute()
         } catch {
           if (!cancelled) {
             setIsPlaying(false)
@@ -156,10 +196,11 @@ export default function AboutVideoHud({ open, onClose }) {
 
     return () => {
       cancelled = true
+      clearGestureUnlock()
       window.removeEventListener('keydown', handleKeyDown)
       video.pause()
     }
-  }, [open, handleClose])
+  }, [open, handleClose, clearGestureUnlock])
 
   const togglePlay = () => {
     const video = videoRef.current
@@ -174,7 +215,11 @@ export default function AboutVideoHud({ open, onClose }) {
   const toggleMute = () => {
     const video = videoRef.current
     if (!video) return
-    video.muted = !video.muted
+    const nextMuted = !video.muted
+    userMutedRef.current = nextMuted
+    clearGestureUnlock()
+    video.muted = nextMuted
+    if (!nextMuted) video.volume = 1
     setIsMuted(video.muted)
   }
 
@@ -294,6 +339,7 @@ export default function AboutVideoHud({ open, onClose }) {
               onClick={togglePlay}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
+              onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
               onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
               onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
               onEnded={handleClose}

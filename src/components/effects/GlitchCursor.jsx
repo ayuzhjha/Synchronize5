@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useSiteSettings } from '../../utils/siteSettings'
 import './GlitchCursor.css'
 
 const CURSORS = {
@@ -72,6 +73,8 @@ function getCursorEligibility() {
 }
 
 export default function GlitchCursor() {
+  const [siteSettings] = useSiteSettings()
+  const isCustomCursorEnabled = siteSettings.customCursor
   const [isEligible, setIsEligible] = useState(getCursorEligibility)
   const [imageFailed, setImageFailed] = useState(false)
 
@@ -104,7 +107,8 @@ export default function GlitchCursor() {
 
   useEffect(() => {
     const html = document.documentElement
-    if (!isEligible || imageFailed) {
+    html.classList.toggle('no-custom-cursor', !isCustomCursorEnabled)
+    if (!isCustomCursorEnabled || !isEligible || imageFailed) {
       html.classList.remove('has-custom-cursor')
       return undefined
     }
@@ -290,9 +294,9 @@ export default function GlitchCursor() {
       window.removeEventListener('blur', hideCursor)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [isEligible, imageFailed])
+  }, [isCustomCursorEnabled, isEligible, imageFailed])
 
-  if (!isEligible || imageFailed || typeof document === 'undefined') {
+  if (!isCustomCursorEnabled || !isEligible || imageFailed || typeof document === 'undefined') {
     return null
   }
 

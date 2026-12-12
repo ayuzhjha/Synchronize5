@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import './AboutSection.css'
 
-const AboutVideoHud = lazy(() => import('./AboutVideoHud'))
+const loadAboutVideoHud = () => import('./AboutVideoHud')
+const AboutVideoHud = lazy(loadAboutVideoHud)
 const AboutPhotoOrbit = lazy(() => import('./AboutPhotoOrbit'))
 
 function HackathonTileIcon() {
@@ -215,12 +216,14 @@ export default function AboutSection() {
 
   const openVideoHud = useCallback(() => {
     clearTvBootSequence()
+    loadAboutVideoHud()
     setHasOpenedVideoHud(true)
     setIsVideoHudOpen(true)
   }, [clearTvBootSequence])
 
   const triggerTvBootSequence = useCallback(() => {
     if (isVideoHudOpen || tvPhase !== 'idle') return
+    loadAboutVideoHud()
 
     const enterGlitchThenPlayer = () => {
       window.clearTimeout(sequenceTimersRef.current.fallback)
