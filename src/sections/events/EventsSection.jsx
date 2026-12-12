@@ -9,6 +9,7 @@ import {
   preloadSmallGlitchAudio,
 } from '../../utils/heroAudio'
 import { isLowEndDevice } from '../../utils/devicePerf'
+import { useSiteSettings } from '../../utils/siteSettings'
 import './EventsSection.css'
 
 const STAND_ASSETS = {
@@ -268,6 +269,12 @@ function StandGraphicLayer({ src, alt, isActive, keyOuterBg = false }) {
 }
 
 export default function EventsSection({ onNavigate }) {
+  const [siteSettings] = useSiteSettings()
+  const liteSettingsRef = useRef(siteSettings)
+  useEffect(() => {
+    liteSettingsRef.current = siteSettings
+  }, [siteSettings])
+
   const trackRef = useRef(null)
   const scheduleRef = useRef(null)
   const sponsorsRef = useRef(null)
@@ -302,12 +309,12 @@ export default function EventsSection({ onNavigate }) {
 
   // Rotate random featured event automatically while banner is idle
   useEffect(() => {
-    if (isBannerHovered || detailsEvent || registerEvent) {
+    if (!siteSettings.liteAnimations || isBannerHovered || detailsEvent || registerEvent) {
       return undefined
     }
     const timer = window.setInterval(pickRandomEvent, 7000)
     return () => window.clearInterval(timer)
-  }, [isBannerHovered, detailsEvent, registerEvent, pickRandomEvent])
+  }, [siteSettings.liteAnimations, isBannerHovered, detailsEvent, registerEvent, pickRandomEvent])
 
   // Close open modals on Escape
   useEffect(() => {
@@ -391,6 +398,11 @@ export default function EventsSection({ onNavigate }) {
       standModeRef.current = nextMode
       clearGlitchTimers()
       stopActiveSfx?.()
+      if (!liteSettingsRef.current.liteAnimations || !liteSettingsRef.current.liteEffects) {
+        setIsStandGlitching(false)
+        setDisplayStandMode(nextMode)
+        return
+      }
       setIsStandGlitching(false)
       setGlitchBurstId((id) => id + 1)
 
@@ -422,7 +434,10 @@ export default function EventsSection({ onNavigate }) {
     const track = trackRef.current
     if (!track) return
     const step = Math.max(280, Math.round(track.clientWidth * 0.76))
-    track.scrollBy({ left: direction * step, behavior: 'smooth' })
+    track.scrollBy({
+      left: direction * step,
+      behavior: liteSettingsRef.current.liteAnimations ? 'smooth' : 'auto',
+    })
   }
 
   const scrollToPage = (pageIdx) => {
@@ -431,7 +446,10 @@ export default function EventsSection({ onNavigate }) {
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
     const targetLeft =
       scrollMeta.totalPages > 1 ? (pageIdx / (scrollMeta.totalPages - 1)) * maxScroll : 0
-    track.scrollTo({ left: targetLeft, behavior: 'smooth' })
+    track.scrollTo({
+      left: targetLeft,
+      behavior: liteSettingsRef.current.liteAnimations ? 'smooth' : 'auto',
+    })
   }
 
   const goToEventsPage = () => {

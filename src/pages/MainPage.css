@@ -142,16 +142,12 @@
   }
 }
 
-.main-page[data-portal-jump] .section-stepper {
+.main-page.is-portal-jumping .page-sections,
+.main-page.is-portal-jumping .section-stepper,
+.main-page.is-portal-jumping .sections-backdrop {
   opacity: 0 !important;
   pointer-events: none;
-  transition: opacity 0.32s ease-out;
-}
-
-.main-page[data-portal-jump] .page-sections,
-.main-page[data-portal-jump] .sections-backdrop {
-  visibility: hidden;
-  pointer-events: none;
+  transition: opacity 0.45s ease-out;
 }
 
 .main-page.is-jumpscare-blackout .netflix-rail,

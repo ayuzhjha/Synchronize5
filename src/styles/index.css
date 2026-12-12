@@ -53,3 +53,103 @@ html.has-custom-cursor:not(.no-custom-cursor),
 html.has-custom-cursor:not(.no-custom-cursor) * {
   cursor: none !important;
 }
+
+/* ==========================================================================
+   Lite Mode Optimization Overrides (persisted locally via siteSettings.js)
+   ========================================================================== */
+html.lite-no-animations,
+html.lite-no-animations * {
+  scroll-behavior: auto !important;
+}
+
+html.lite-no-animations *,
+html.lite-no-animations *::before,
+html.lite-no-animations *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0ms !important;
+}
+
+html.lite-no-animations .hero-settings-modal .hero-switch,
+html.lite-no-animations .hero-settings-modal .hero-switch .hero-switch-thumb,
+html.lite-no-animations .hero-settings-modal .hero-switch .hero-switch-label {
+  transition-duration: 220ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html.lite-no-animations .hero-ember,
+html.lite-no-animations .portal-main-logo,
+html.lite-no-animations .hero-portal-img,
+html.lite-no-animations .portal-inner-aura,
+html.lite-no-animations .portal-electric-corona,
+html.lite-no-animations .portal-ground-glow,
+html.lite-no-animations .brick-float-inner,
+html.lite-no-animations .brick-pulse-ring,
+html.lite-no-animations .about-orbit-ember,
+html.lite-no-animations .hero-tv-glitch-scan,
+html.lite-no-animations .about-tv-glitch-scan {
+  animation: none !important;
+}
+
+html.lite-no-3d .brick-tilt-plane,
+html.lite-no-3d .event-tile-3d,
+html.lite-no-3d .events-page-card,
+html.lite-no-3d .sync-hud-panel {
+  transform: none !important;
+  transform-style: flat !important;
+}
+
+html.lite-no-effects .crt-scanlines,
+html.lite-no-effects .crt-glitch-streak,
+html.lite-no-effects .hero-vignette,
+html.lite-no-effects .sections-bg-vignette,
+html.lite-no-effects .sections-bg-reveal,
+html.lite-no-effects .teams-vignette,
+html.lite-no-effects .teams-grain,
+html.lite-no-effects .portal-electric-corona,
+html.lite-no-effects .portal-inner-aura,
+html.lite-no-effects .portal-ground-glow,
+html.lite-no-effects .hero-embers,
+html.lite-no-effects .about-orbit-embers,
+html.lite-no-effects .hero-tv-glitch-scan,
+html.lite-no-effects .about-tv-glitch-scan {
+  display: none !important;
+}
+
+html.lite-no-effects .hero-status-inner,
+html.lite-no-effects .hero-countdown-box,
+html.lite-no-effects .hero-audio-dock,
+html.lite-no-effects .brick-hover-label,
+html.lite-no-effects .hero-settings-backdrop,
+html.lite-no-effects .about-hud-backdrop,
+html.lite-no-effects .events-modal-backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.lite-no-effects .hero-portal-img,
+html.lite-no-effects .portal-main-logo,
+html.lite-no-effects .brick-rock-img,
+html.lite-no-effects .brick-icon-overlay,
+html.lite-no-effects .hero-tv-img,
+html.lite-no-effects .st-title,
+html.lite-no-effects .hero-clock-svg {
+  filter: none !important;
+}
+
+html.lite-no-effects .hero-clock-aura {
+  display: none !important;
+}
+
+html.lite-mode-active .hero-tv-img {
+  cursor: pointer;
+}
+
+html.lite-mode-active .about-frame-wrap:hover,
+html.lite-mode-active .about-tv-wrap:hover,
+html.lite-mode-active .floating-brick:hover .brick-rock-img {
+  transform: none !important;
+  filter: none !important;
+}

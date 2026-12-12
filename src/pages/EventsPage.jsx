@@ -8,6 +8,7 @@ import {
   EVENT_VENUES,
 } from '../data/eventsPageData'
 import { playSmallGlitchAudio, preloadSmallGlitchAudio } from '../utils/heroAudio'
+import { useSiteSettings } from '../utils/siteSettings'
 import './EventsPage.css'
 
 const SiteFooter = lazy(() => import('../components/layout/SiteFooter'))
@@ -158,9 +159,13 @@ function sortEvents(events, sort) {
 }
 
 export default function EventsPage({ category = null, onNavigate }) {
+  const [siteSettings] = useSiteSettings()
+  const { liteAnimations, lite3d, liteEffects } = siteSettings
   const activeSlug = category && EVENT_CATEGORY_LABELS[category] ? category : 'all'
   const [displaySlug, setDisplaySlug] = useState(activeSlug)
   const [isGlitching, setIsGlitching] = useState(false)
+  const effectiveDisplaySlug = liteAnimations ? displaySlug : activeSlug
+  const effectiveIsGlitching = liteAnimations && isGlitching
   const [search, setSearch] = useState('')
   const [dayFilter, setDayFilter] = useState('all')
   const [venueFilter, setVenueFilter] = useState('all')
@@ -180,7 +185,7 @@ export default function EventsPage({ category = null, onNavigate }) {
 
   // Glitch-morph the card grid whenever the category in the URL changes.
   useEffect(() => {
-    if (activeSlug === displaySlug) return undefined
+    if (!liteAnimations || activeSlug === displaySlug) return undefined
     const timers = glitchTimersRef.current
     window.clearTimeout(timers.swap)
     window.clearTimeout(timers.end)
@@ -196,12 +201,12 @@ export default function EventsPage({ category = null, onNavigate }) {
       window.clearTimeout(timers.swap)
       window.clearTimeout(timers.end)
     }
-  }, [activeSlug, displaySlug])
+  }, [activeSlug, displaySlug, liteAnimations])
 
   const filteredEvents = useMemo(() => {
     const query = search.trim().toLowerCase()
     const list = EVENTS_PAGE_LIST.filter((event) => {
-      if (displaySlug !== 'all' && event.category !== displaySlug) return false
+      if (effectiveDisplaySlug !== 'all' && event.category !== effectiveDisplaySlug) return false
       if (dayFilter !== 'all' && !event.days.includes(Number(dayFilter))) return false
       if (venueFilter !== 'all' && event.venue !== venueFilter) return false
       if (
@@ -213,7 +218,7 @@ export default function EventsPage({ category = null, onNavigate }) {
       return true
     })
     return sortEvents(list, sort)
-  }, [displaySlug, search, dayFilter, venueFilter, sort])
+  }, [effectiveDisplaySlug, search, dayFilter, venueFilter, sort])
 
   const handleTabSelect = (slug) => {
     if (slug === activeSlug) return
@@ -246,6 +251,7 @@ export default function EventsPage({ category = null, onNavigate }) {
   }
 
   const handleCardTilt = (e) => {
+    if (!lite3d || !liteAnimations) return
     const card = e.currentTarget
     const rect = card.getBoundingClientRect()
     const px = (e.clientX - rect.left) / rect.width - 0.5
@@ -261,18 +267,20 @@ export default function EventsPage({ category = null, onNavigate }) {
   }
 
   const headingLabel =
-    displaySlug === 'all'
+    effectiveDisplaySlug === 'all'
       ? 'ALL EVENTS'
-      : `${EVENT_CATEGORY_LABELS[displaySlug].toUpperCase()} EVENTS`
+      : `${EVENT_CATEGORY_LABELS[effectiveDisplaySlug].toUpperCase()} EVENTS`
 
   return (
     <div className="events-page">
-      <div className="events-page-bg" aria-hidden="true">
-        <span className="events-page-portal-ring" />
-        <span className="events-page-nebula events-page-nebula-a" />
-        <span className="events-page-nebula events-page-nebula-b" />
-        <span className="events-page-grid-floor" />
-      </div>
+      {liteEffects && (
+        <div className="events-page-bg" aria-hidden="true">
+          <span className="events-page-portal-ring" />
+          <span className="events-page-nebula events-page-nebula-a" />
+          <span className="events-page-nebula events-page-nebula-b" />
+          <span className="events-page-grid-floor" />
+        </div>
+      )}
 
       <NetflixNavbar activeId="events" onSelect={handleNavSelect} />
       <BackButton withRailOffset label="Back" onClick={() => onNavigate?.('/')} />
@@ -436,10 +444,10 @@ export default function EventsPage({ category = null, onNavigate }) {
           </div>
         ) : (
           <div
-            className={`events-page-grid ${isGlitching ? 'is-glitching' : ''}`}
-            key={displaySlug}
+            className={`events-page-grid ${effectiveIsGlitching ? 'is-glitching' : ''}`}
+            key={effectiveDisplaySlug}
           >
-            {isGlitching && (
+            {effectiveIsGlitching && (
               <span className="events-page-glitch-scan" aria-hidden="true" />
             )}
             {filteredEvents.map((event) => {

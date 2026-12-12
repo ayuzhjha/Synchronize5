@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { isLowEndDevice } from '../../utils/devicePerf'
+import { useSiteSettings } from '../../utils/siteSettings'
 import './SectionsBackdrop.css'
 
 export default function SectionsBackdrop({ boundsRef }) {
+  const [siteSettings] = useSiteSettings()
+  const { liteAnimations, liteEffects } = siteSettings
+  const revealEnabled = liteAnimations && liteEffects
   const backdropRef = useRef(null)
   const visibleRef = useRef(false)
   const [isCursorActive, setIsCursorActive] = useState(false)
 
   useEffect(() => {
     const backdrop = backdropRef.current
-    if (!backdrop || isLowEndDevice()) return undefined
+    if (!backdrop || !revealEnabled || isLowEndDevice()) {
+      visibleRef.current = false
+      return undefined
+    }
 
     let rafId = 0
     let clientX = -9999
@@ -102,15 +109,17 @@ export default function SectionsBackdrop({ boundsRef }) {
       window.removeEventListener('blur', handleLeave)
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [boundsRef])
+  }, [boundsRef, revealEnabled])
 
   return (
     <div ref={backdropRef} className="sections-fixed-backdrop" aria-hidden="true">
       <div className="sections-bg-layer sections-bg-base" />
-      <div className="sections-bg-vignette" />
-      <div
-        className={`sections-bg-layer sections-bg-reveal ${isCursorActive ? 'is-visible' : ''}`}
-      />
+      {liteEffects && <div className="sections-bg-vignette" />}
+      {revealEnabled && (
+        <div
+          className={`sections-bg-layer sections-bg-reveal ${isCursorActive ? 'is-visible' : ''}`}
+        />
+      )}
     </div>
   )
 }

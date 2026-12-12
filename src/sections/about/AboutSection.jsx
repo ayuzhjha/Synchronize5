@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useSiteSettings } from '../../utils/siteSettings'
 import './AboutSection.css'
 
 const loadAboutVideoHud = () => import('./AboutVideoHud')
@@ -173,8 +174,16 @@ export default function AboutSection() {
   const lastPointerRef = useRef({ x: -9999, y: -9999 })
   const loaderAudioRef = useRef(null)
   const sequenceTimersRef = useRef({ fallback: 0, glitch: 0 })
+  const frameHoverTimerRef = useRef(0)
+
+  const [siteSettings] = useSiteSettings()
+  const liteSettingsRef = useRef(siteSettings)
+  useEffect(() => {
+    liteSettingsRef.current = siteSettings
+  }, [siteSettings])
 
   const [isTvHovered, setIsTvHovered] = useState(false)
+  const [isFrameHovered, setIsFrameHovered] = useState(false)
   const [tvPhase, setTvPhase] = useState('idle') // 'idle' | 'loading' | 'glitching'
   const [isVideoHudOpen, setIsVideoHudOpen] = useState(false)
   const [hasOpenedVideoHud, setHasOpenedVideoHud] = useState(false)
@@ -209,6 +218,7 @@ export default function AboutSection() {
     window.addEventListener('pointermove', trackPointer, { passive: true })
     return () => {
       window.removeEventListener('pointermove', trackPointer)
+      window.clearTimeout(frameHoverTimerRef.current)
       clearTvBootSequence()
       loaderAudioRef.current = null
     }
@@ -224,6 +234,12 @@ export default function AboutSection() {
   const triggerTvBootSequence = useCallback(() => {
     if (isVideoHudOpen || tvPhase !== 'idle') return
     loadAboutVideoHud()
+
+    if (!liteSettingsRef.current.liteAnimations || !liteSettingsRef.current.liteEffects) {
+      setHasOpenedVideoHud(true)
+      setIsVideoHudOpen(true)
+      return
+    }
 
     const enterGlitchThenPlayer = () => {
       window.clearTimeout(sequenceTimersRef.current.fallback)
@@ -279,6 +295,8 @@ export default function AboutSection() {
   }, [clearTvBootSequence])
 
   const handleTvMouseEnter = () => {
+    const s = liteSettingsRef.current
+    if (!s.liteAnimations || !s.lite3d || !s.liteEffects) return
     setIsTvHovered(true)
     if (requireLeaveRef.current) return
     if (performance.now() - lastClosedAtRef.current < 450) return
@@ -292,12 +310,18 @@ export default function AboutSection() {
   }
 
   const openPhotoOrbit = useCallback(() => {
+    window.clearTimeout(frameHoverTimerRef.current)
+    frameHoverTimerRef.current = 0
+    setIsFrameHovered(false)
     if (isVideoHudOpen || isPhotoOrbitOpen) return
     setHasOpenedPhotoOrbit(true)
     setIsPhotoOrbitOpen(true)
   }, [isPhotoOrbitOpen, isVideoHudOpen])
 
   const handleClosePhotoOrbit = useCallback(() => {
+    window.clearTimeout(frameHoverTimerRef.current)
+    frameHoverTimerRef.current = 0
+    setIsFrameHovered(false)
     lastOrbitClosedAtRef.current = performance.now()
     setIsPhotoOrbitOpen(false)
 
@@ -314,13 +338,23 @@ export default function AboutSection() {
   }, [])
 
   const handleFrameMouseEnter = () => {
+    const s = liteSettingsRef.current
+    if (!s.liteAnimations || !s.lite3d || !s.liteEffects) return
     if (frameRequireLeaveRef.current) return
     if (performance.now() - lastOrbitClosedAtRef.current < 320) return
-    openPhotoOrbit()
+    window.clearTimeout(frameHoverTimerRef.current)
+    setIsFrameHovered(true)
+    frameHoverTimerRef.current = window.setTimeout(() => {
+      frameHoverTimerRef.current = 0
+      openPhotoOrbit()
+    }, 1150)
   }
 
   const handleFrameMouseLeave = () => {
     frameRequireLeaveRef.current = false
+    window.clearTimeout(frameHoverTimerRef.current)
+    frameHoverTimerRef.current = 0
+    setIsFrameHovered(false)
   }
 
   return (
@@ -370,7 +404,7 @@ export default function AboutSection() {
           <div className="about-frame-col">
             <figure
               ref={frameWrapRef}
-              className="about-frame-wrap"
+              className={`about-frame-wrap ${isFrameHovered ? 'is-hover-charging' : ''}`}
               role="button"
               tabIndex={0}
               aria-label="Hover or activate photo frame to explore Synchronize floating photo gallery"

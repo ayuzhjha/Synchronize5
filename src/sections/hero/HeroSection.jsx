@@ -46,7 +46,7 @@ import {
   startBackgroundJumpscarePreload,
 } from '../../utils/jumpscarePreloader'
 import { isLowEndDevice } from '../../utils/devicePerf'
-import { useSiteSettings } from '../../utils/siteSettings'
+import { readSiteSettings, useSiteSettings } from '../../utils/siteSettings'
 import './HeroSection.css'
 
 const PortalJumpscare = lazy(() => import('./PortalJumpscare'))
@@ -243,13 +243,14 @@ function formatRemaining(targetMs) {
 }
 
 function scrollToTarget(selector) {
+  const behavior = readSiteSettings().liteAnimations ? 'smooth' : 'auto'
   if (selector === '#hero') {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior })
     return
   }
   const target = document.querySelector(selector)
   if (target) {
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    target.scrollIntoView({ behavior, block: 'start' })
   }
 }
 
@@ -257,24 +258,27 @@ const HeroCountdownBox = memo(function HeroCountdownBox({
   isDateUndecided,
   targetMs,
   isTimerHovered,
-  isPortalJumpingRef,
+  liteAnimations,
+  isPaused,
   onHoverChange,
 }) {
   const [countdown, setCountdown] = useState(() =>
-    isDateUndecided ? createGlitchCountdown() : formatRemaining(targetMs),
+    isDateUndecided
+      ? (liteAnimations ? createGlitchCountdown() : { days: '??', hours: '??', minutes: '??', seconds: '??' })
+      : formatRemaining(targetMs),
   )
 
   useEffect(() => {
     if (!isDateUndecided) {
       const timer = window.setInterval(() => {
-        if (!isPortalJumpingRef.current) {
+        if (!isPaused) {
           setCountdown(formatRemaining(targetMs))
         }
       }, 1000)
       return () => window.clearInterval(timer)
     }
 
-    if (isTimerHovered) return undefined
+    if (isTimerHovered || !liteAnimations || isPaused) return undefined
 
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -282,7 +286,7 @@ const HeroCountdownBox = memo(function HeroCountdownBox({
 
     let timer = 0
     const tickGlitch = () => {
-      if (!document.hidden && !isPortalJumpingRef.current) {
+      if (!document.hidden) {
         setCountdown(createGlitchCountdown())
       }
       const nextDelay = reducedMotion ? 850 : 26 + Math.floor(Math.random() * 22)
@@ -291,9 +295,9 @@ const HeroCountdownBox = memo(function HeroCountdownBox({
 
     timer = window.setTimeout(tickGlitch, reducedMotion ? 850 : 30)
     return () => window.clearTimeout(timer)
-  }, [isDateUndecided, isPortalJumpingRef, isTimerHovered, targetMs])
+  }, [isDateUndecided, isPaused, isTimerHovered, liteAnimations, targetMs])
 
-  const isStaticHold = isDateUndecided && isTimerHovered
+  const isStaticHold = isDateUndecided && (isTimerHovered || !liteAnimations)
   const view = isStaticHold
     ? { days: '??', hours: '??', minutes: '??', seconds: '??' }
     : countdown
@@ -301,7 +305,9 @@ const HeroCountdownBox = memo(function HeroCountdownBox({
   return (
     <aside className="hero-countdown-wrap" aria-label="Countdown to Synchronize Season 5">
       <div
-        className={`hero-countdown-box ${isTimerHovered ? 'is-hovered' : ''} ${isDateUndecided && !isTimerHovered ? 'is-glitching' : ''}`}
+        className={`hero-countdown-box ${isTimerHovered ? 'is-hovered' : ''} ${
+          isDateUndecided && !isTimerHovered && liteAnimations ? 'is-glitching' : ''
+        }`}
         onMouseEnter={() => onHoverChange(true)}
         onMouseLeave={() => onHoverChange(false)}
       >
@@ -363,15 +369,13 @@ export default function HeroSection({
   const portalAuraRef = useRef(null)
   const rippleTurbRef = useRef(null)
   const rippleDispRef = useRef(null)
-  const portalDisturbRef = useRef({ intensity: 0, jumping: false })
+  const portalDisturbRef = useRef({ intensity: 0 })
   const clockAudioRef = useRef(null)
   const magneticAudioRef = useRef(null)
   const clockMessageTimerRef = useRef(0)
   const brickPulseTimerRef = useRef(0)
   const dragHintTimerRef = useRef(0)
-  const jumpTimersRef = useRef({ expandTimer: 0, expandRaf: 0, openTimer: 0 })
-  const isPortalJumpingRef = useRef(false)
-  const jumpingBrickElRef = useRef(null)
+  const jumpTimersRef = useRef({ expandTimer: 0, openTimer: 0 })
   const onTimerHoverChangeRef = useRef(onTimerHoverChange)
   const onOpenBrickLinkRef = useRef(onOpenBrickLink)
   const onPortalJumpStartRef = useRef(onPortalJumpStart)
@@ -379,6 +383,12 @@ export default function HeroSection({
   const portalClickCountRef = useRef(0)
   const jumpscareBuildupRef = useRef(false)
   const [siteSettings, updateSiteSettings] = useSiteSettings()
+  const { liteAnimations, lite3d, liteEffects } = siteSettings
+  const isOptimizedMode = !liteAnimations || !lite3d || !liteEffects
+  const liteSettingsRef = useRef(siteSettings)
+  useEffect(() => {
+    liteSettingsRef.current = siteSettings
+  }, [siteSettings])
   const [isHeroTvHovered, setIsHeroTvHovered] = useState(false)
   const [heroTvPhase, setHeroTvPhase] = useState('idle') // 'idle' | 'loading' | 'glitching'
   const [isSettingsPanelOpen, setIsSettingsPanelOpen] = useState(false)
@@ -411,6 +421,7 @@ export default function HeroSection({
   const [showClockMessage, setShowClockMessage] = useState(false)
   const [pulsingBrickId, setPulsingBrickId] = useState(null)
   const [dragHintBrickId, setDragHintBrickId] = useState(null)
+  const [portalJumpState, setPortalJumpState] = useState(null)
   const [portalClickCount, setPortalClickCount] = useState(0)
   const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * HERO_QUOTES.length))
   const [jumpscareStage, setJumpscareStage] = useState('idle') // 'idle' | 'catchup' | 'buildup' | 'blackout' | 'monster' | 'revealing'
@@ -451,8 +462,14 @@ export default function HeroSection({
     crtIndexRef.current = nextIdx
     const nextSignal = CRT_SIGNALS[nextIdx]
 
-    setIsCrtGlitching(true)
     setCrtSignalIndex(nextIdx)
+    if (!liteSettingsRef.current.liteAnimations) {
+      setCrtGlitchText(null)
+      setIsCrtGlitching(false)
+      return
+    }
+
+    setIsCrtGlitching(true)
 
     crtTimersRef.current.scrambleInterval = window.setInterval(() => {
       setCrtGlitchText({
@@ -485,29 +502,20 @@ export default function HeroSection({
     const crtTimers = crtTimersRef.current
     const jumpTimers = jumpTimersRef.current
     const tvAudio = tvAudioRef.current
-    const portalDisturb = portalDisturbRef.current
-    const stageEl = stageRef.current
-    const autoCycle = window.setInterval(() => {
-      triggerCrtCycle(true)
-    }, 3800)
+    const autoCycle = liteAnimations
+      ? window.setInterval(() => {
+          triggerCrtCycle(true)
+        }, 3800)
+      : 0
 
     return () => {
-      window.clearInterval(autoCycle)
+      if (autoCycle) window.clearInterval(autoCycle)
       window.clearInterval(crtTimers.scrambleInterval)
       window.clearTimeout(crtTimers.settleTimer)
       window.clearTimeout(brickPulseTimerRef.current)
       window.clearTimeout(dragHintTimerRef.current)
       window.clearTimeout(jumpTimers.expandTimer)
-      if (jumpTimers.expandRaf) {
-        window.cancelAnimationFrame(jumpTimers.expandRaf)
-        jumpTimers.expandRaf = 0
-      }
       window.clearTimeout(jumpTimers.openTimer)
-      isPortalJumpingRef.current = false
-      portalDisturb.jumping = false
-      stageEl?.removeAttribute('data-jump')
-      jumpingBrickElRef.current?.classList.remove('is-jumping-in')
-      jumpingBrickElRef.current = null
       window.clearTimeout(catchupResumeTimerRef.current)
       if (magnetEffectsRafRef.current) {
         window.cancelAnimationFrame(magnetEffectsRafRef.current)
@@ -521,12 +529,12 @@ export default function HeroSection({
       onJumpscareModeChangeRef.current?.('idle')
       tvAudio?.pause()
     }
-  }, [triggerCrtCycle])
+  }, [liteAnimations, triggerCrtCycle])
 
   // Start loading jumpscare contents ONLY in the background once the website is loaded & presented
-  // Skip eager background download on low-end / data-saver devices (loads on demand via boostJumpscarePreload)
+  // Skip eager background download in optimize mode or on low-end / data-saver devices
   useEffect(() => {
-    if (!heroReady || isLowEndDevice()) return undefined
+    if (!heroReady || isOptimizedMode || isLowEndDevice()) return undefined
     let idleId = 0
     let timerId = 0
     const begin = () => {
@@ -543,11 +551,11 @@ export default function HeroSection({
       }
       if (timerId) window.clearTimeout(timerId)
     }
-  }, [heroReady])
+  }, [heroReady, isOptimizedMode])
 
   // Rotate random atmospheric quote in the hero sky until portal is clicked
   useEffect(() => {
-    if (portalClickCount > 0 || jumpscareStage !== 'idle') return undefined
+    if (!liteAnimations || portalClickCount > 0 || jumpscareStage !== 'idle') return undefined
     const timer = window.setInterval(() => {
       setQuoteIndex((prev) => {
         if (HERO_QUOTES.length <= 1) return 0
@@ -555,7 +563,7 @@ export default function HeroSection({
       })
     }, 4200)
     return () => window.clearInterval(timer)
-  }, [portalClickCount, jumpscareStage])
+  }, [jumpscareStage, liteAnimations, portalClickCount])
 
   useEffect(() => {
     onOpenBrickLinkRef.current = onOpenBrickLink
@@ -601,11 +609,12 @@ export default function HeroSection({
 
       const pull = pState.pull
       const t = now * 0.001
+      const { liteAnimations: animOn, liteEffects: fxOn } = liteSettingsRef.current
       stage.classList.add('is-magnet-active')
       stage.style.setProperty('--magnet-pull', pull.toFixed(3))
 
       // Water-like displacement on background synced with stone distance
-      if (!reduceMotion && scrollProgressRef.current <= 0.04 && bgPhoto && dispRef.current && turbRef.current) {
+      if (!reduceMotion && animOn && fxOn && scrollProgressRef.current <= 0.04 && bgPhoto && dispRef.current && turbRef.current) {
         const waterScale = 82 * Math.pow(pull, 0.85)
         const freqX = 0.008 + pull * 0.012 + Math.sin(t * 2.1) * 0.0018
         const freqY = 0.02 + pull * 0.025 + Math.cos(t * 1.7) * 0.0024
@@ -615,7 +624,7 @@ export default function HeroSection({
       }
 
       // Glowing portal glitch effects synced with distance from rock
-      if (!reduceMotion && scrollProgressRef.current <= 0.04) {
+      if (!reduceMotion && animOn && fxOn && scrollProgressRef.current <= 0.04) {
         const burst = Math.sin(t * 24) * Math.cos(t * 53)
         const jitterX = burst * (3 + pull * 28)
         const skew = Math.sin(t * 36) * (0.8 + pull * 9.5)
@@ -638,54 +647,42 @@ export default function HeroSection({
     magnetEffectsRafRef.current = window.requestAnimationFrame(step)
   }, [stopMagnetEffects])
 
-  const triggerPortalJump = useCallback((brick, brickEl) => {
-    if (isPortalJumpingRef.current) return
-    isPortalJumpingRef.current = true
+  const triggerPortalJump = useCallback((brick) => {
     preloadEventsPageChunk()
 
-    window.clearTimeout(jumpTimersRef.current.expandTimer)
-    if (jumpTimersRef.current.expandRaf) {
-      window.cancelAnimationFrame(jumpTimersRef.current.expandRaf)
-      jumpTimersRef.current.expandRaf = 0
+    if (!liteSettingsRef.current.liteAnimations) {
+      portalClickCountRef.current = 0
+      stopMagnetEffects()
+      magneticAudioRef.current?.stop()
+      setDragHintBrickId((prev) => (prev ? null : prev))
+      onOpenBrickLinkRef.current?.(brick)
+      return
     }
+
+    window.clearTimeout(jumpTimersRef.current.expandTimer)
     window.clearTimeout(jumpTimersRef.current.openTimer)
 
     portalClickCountRef.current = 0
-    portalDisturbRef.current.jumping = true
     stopMagnetEffects()
     magneticAudioRef.current?.stop()
     playPortalJumpAudio({ volume: 0.92 })
     onPortalJumpStartRef.current?.(brick)
-    setDragHintBrickId((prev) => (prev ? null : prev))
-
-    jumpingBrickElRef.current = brickEl || null
-    brickEl?.classList.add('is-jumping-in')
-    stageRef.current?.setAttribute('data-jump', 'glitch')
+    setDragHintBrickId(null)
+    setPortalJumpState({ brickId: brick.id, phase: 'glitch' })
 
     jumpTimersRef.current.expandTimer = window.setTimeout(() => {
-      jumpTimersRef.current.expandRaf = window.requestAnimationFrame(() => {
-        jumpTimersRef.current.expandRaf = 0
-        stageRef.current?.setAttribute('data-jump', 'expand')
-      })
-    }, 170)
+      setPortalJumpState({ brickId: brick.id, phase: 'expand' })
+    }, 280)
 
     jumpTimersRef.current.openTimer = window.setTimeout(() => {
-      isPortalJumpingRef.current = false
-      portalDisturbRef.current.jumping = false
-      stageRef.current?.removeAttribute('data-jump')
-      if (jumpingBrickElRef.current) {
-        jumpingBrickElRef.current.classList.remove('is-jumping-in')
-        jumpingBrickElRef.current.style.setProperty('--drag-x', '0px')
-        jumpingBrickElRef.current.style.setProperty('--drag-y', '0px')
-        jumpingBrickElRef.current = null
-      }
       onOpenBrickLinkRef.current?.(brick)
-    }, 780)
+      setPortalJumpState(null)
+    }, 960)
   }, [stopMagnetEffects])
 
   const handleBrickPointerDown = useCallback(
     (e, brick) => {
-      if (e.button !== 0 || isPortalJumpingRef.current || isJumpscareBlocking) return
+      if (e.button !== 0 || portalJumpState || isJumpscareBlocking) return
       e.preventDefault()
       preloadEventsPageChunk()
 
@@ -694,13 +691,6 @@ export default function HeroSection({
       if (!stage) return
 
       const saved = brickOffsetsRef.current[brick.id] || { x: 0, y: 0 }
-      const stageRect = stage.getBoundingClientRect()
-      const stoneRect = el.getBoundingClientRect()
-      const portalRect = portalWrapRef.current?.getBoundingClientRect() || null
-      const portalRadius = portalRect ? Math.max(portalRect.width, portalRect.height) * 0.5 : 0
-      const portalCx = portalRect ? portalRect.left + portalRect.width * 0.5 : 0
-      const portalCy = portalRect ? portalRect.top + portalRect.height * 0.5 : 0
-
       const session = {
         id: brick.id,
         brick,
@@ -711,17 +701,6 @@ export default function HeroSection({
         baseY: saved.y,
         curX: saved.x,
         curY: saved.y,
-        stageLeft: stageRect.left,
-        stageTop: stageRect.top,
-        maxX: Math.max(120, stageRect.width * 0.44),
-        maxY: Math.max(120, stageRect.height * 0.42),
-        stoneStartCx: stoneRect.left + stoneRect.width * 0.5,
-        stoneStartCy: stoneRect.top + stoneRect.height * 0.5,
-        hasPortal: Boolean(portalRect),
-        portalCx,
-        portalCy,
-        dropRadius: Math.max(58, portalRadius * 0.68),
-        magnetRange: Math.max(360, portalRadius * 2.6),
         moved: false,
         pull: 0,
         dropReady: false,
@@ -744,33 +723,45 @@ export default function HeroSection({
           setDragHintBrickId((prev) => (prev ? null : prev))
         }
 
-        const nextX = Math.min(s.maxX, Math.max(-s.maxX, s.baseX + rawDx))
-        const nextY = Math.min(s.maxY, Math.max(-s.maxY, s.baseY + rawDy))
+        const stageRect = stage.getBoundingClientRect()
+        const maxX = Math.max(120, stageRect.width * 0.44)
+        const maxY = Math.max(120, stageRect.height * 0.42)
+        const nextX = Math.min(maxX, Math.max(-maxX, s.baseX + rawDx))
+        const nextY = Math.min(maxY, Math.max(-maxY, s.baseY + rawDy))
         s.curX = nextX
         s.curY = nextY
 
         el.style.setProperty('--drag-x', `${nextX.toFixed(1)}px`)
         el.style.setProperty('--drag-y', `${nextY.toFixed(1)}px`)
 
-        if (s.hasPortal) {
-          const stoneCx = s.stoneStartCx + (nextX - s.baseX)
-          const stoneCy = s.stoneStartCy + (nextY - s.baseY)
+        const portalEl = portalWrapRef.current
+        if (portalEl) {
+          const stoneRect = el.getBoundingClientRect()
+          const portalRect = portalEl.getBoundingClientRect()
+          const stoneCx = stoneRect.left + stoneRect.width * 0.5
+          const stoneCy = stoneRect.top + stoneRect.height * 0.5
+          const portalCx = portalRect.left + portalRect.width * 0.5
+          const portalCy = portalRect.top + portalRect.height * 0.5
 
-          const dist = Math.hypot(s.portalCx - stoneCx, s.portalCy - stoneCy)
+          const dist = Math.hypot(portalCx - stoneCx, portalCy - stoneCy)
+          const portalRadius = Math.max(portalRect.width, portalRect.height) * 0.5
+          const dropRadius = Math.max(58, portalRadius * 0.68)
+          const magnetRange = Math.max(360, portalRadius * 2.6)
+
           const pull =
-            dist <= s.magnetRange
+            dist <= magnetRange
               ? Math.min(
                 1,
-                Math.max(0, 1 - (dist - s.dropRadius) / Math.max(1, s.magnetRange - s.dropRadius))
+                Math.max(0, 1 - (dist - dropRadius) / Math.max(1, magnetRange - dropRadius))
               )
               : 0
 
           s.pull = pull
-          s.dropReady = s.moved && dist <= s.dropRadius
-          const sx = stoneCx - s.stageLeft
-          const sy = stoneCy - s.stageTop
-          const px = s.portalCx - s.stageLeft
-          const py = s.portalCy - s.stageTop
+          s.dropReady = s.moved && dist <= dropRadius
+          const sx = stoneCx - stageRect.left
+          const sy = stoneCy - stageRect.top
+          const px = portalCx - stageRect.left
+          const py = portalCy - stageRect.top
 
           plasmaStateRef.current = {
             active: pull > 0.01,
@@ -782,7 +773,10 @@ export default function HeroSection({
           }
 
           el.style.setProperty('--stone-pull', pull.toFixed(3))
-          magneticAudioRef.current?.setPull(pull)
+          const cfg = liteSettingsRef.current
+          if (cfg.liteAnimations && cfg.lite3d && cfg.liteEffects) {
+            magneticAudioRef.current?.setPull(pull)
+          }
 
           if (pull > 0.01) {
             plasmaTetherRef.current?.wake()
@@ -810,6 +804,12 @@ export default function HeroSection({
         if (!s) return
 
         if (!s.moved) {
+          const cfg = liteSettingsRef.current
+          if (!cfg.liteAnimations || !cfg.lite3d || !cfg.liteEffects) {
+            onOpenBrickLinkRef.current?.(brick)
+            return
+          }
+
           window.clearTimeout(brickPulseTimerRef.current)
           window.clearTimeout(dragHintTimerRef.current)
           setPulsingBrickId(brick.id)
@@ -829,7 +829,9 @@ export default function HeroSection({
 
         if (s.dropReady) {
           brickOffsetsRef.current[brick.id] = { x: 0, y: 0 }
-          triggerPortalJump(brick, el)
+          el.style.setProperty('--drag-x', '0px')
+          el.style.setProperty('--drag-y', '0px')
+          triggerPortalJump(brick)
           return
         }
 
@@ -843,6 +845,7 @@ export default function HeroSection({
     [
       isJumpscareBlocking,
       onInspectBrick,
+      portalJumpState,
       startMagnetEffects,
       stopMagnetEffects,
       triggerPortalJump,
@@ -942,12 +945,18 @@ export default function HeroSection({
     clockMessageTimerRef.current = 0
 
     if (hovered) {
+      const s = liteSettingsRef.current
+      const optimized = !s.liteAnimations || !s.lite3d || !s.liteEffects
       setIsTimerHovered(true)
       onTimerHoverChangeRef.current?.(true)
-      clockMessageTimerRef.current = window.setTimeout(() => {
+      if (optimized) {
         setShowClockMessage(true)
-        clockMessageTimerRef.current = 0
-      }, 4500)
+      } else {
+        clockMessageTimerRef.current = window.setTimeout(() => {
+          setShowClockMessage(true)
+          clockMessageTimerRef.current = 0
+        }, 4500)
+      }
     } else {
       setIsTimerHovered(false)
       setShowClockMessage(false)
@@ -1023,7 +1032,11 @@ export default function HeroSection({
   }, [setTimerHoverActive, stopMagnetEffects])
 
   const handlePortalTriggerClick = useCallback(() => {
-    if (jumpscareStage !== 'idle' || isPortalJumpingRef.current || isHeroScrolledOut) return false
+    const cfg = liteSettingsRef.current
+    if (!cfg.liteAnimations || !cfg.lite3d || !cfg.liteEffects) {
+      return false
+    }
+    if (jumpscareStage !== 'idle' || portalJumpState || isHeroScrolledOut) return false
 
     unlockJumpscareFullAudio()
 
@@ -1043,7 +1056,7 @@ export default function HeroSection({
 
     startJumpscareSequence()
     return true
-  }, [isHeroScrolledOut, jumpscareStage, startJumpscareSequence])
+  }, [isHeroScrolledOut, jumpscareStage, portalJumpState, startJumpscareSequence])
 
   const handleCatchupComplete = useCallback(() => {
     setJumpscareStage('idle')
@@ -1244,6 +1257,11 @@ export default function HeroSection({
   const triggerHeroTvBootSequence = useCallback(() => {
     if (isSettingsPanelOpen || heroTvPhase !== 'idle') return
 
+    if (!liteSettingsRef.current.liteAnimations || !liteSettingsRef.current.liteEffects) {
+      setIsSettingsPanelOpen(true)
+      return
+    }
+
     const enterGlitchThenPanel = () => {
       window.clearTimeout(heroTvSeqTimersRef.current.fallback)
       heroTvSeqTimersRef.current.fallback = 0
@@ -1309,6 +1327,8 @@ export default function HeroSection({
 
   const handleHeroTvPointerOver = useCallback(
     (e) => {
+      const s = liteSettingsRef.current
+      if (!s.liteAnimations || !s.lite3d || !s.liteEffects) return
       const insideInner =
         e.target instanceof Element && Boolean(e.target.closest('.hero-crt-screen'))
       if (insideInner) {
@@ -1323,6 +1343,17 @@ export default function HeroSection({
       triggerHeroTvBootSequence()
     },
     [clearHeroTvBoot, isJumpscareBlocking, isSettingsPanelOpen, triggerHeroTvBootSequence],
+  )
+
+  const handleHeroTvClick = useCallback(
+    (e) => {
+      const insideInner =
+        e.target instanceof Element && Boolean(e.target.closest('.hero-crt-screen'))
+      if (insideInner || isSettingsPanelOpen) return
+      clearHeroTvBoot()
+      setIsSettingsPanelOpen(true)
+    },
+    [clearHeroTvBoot, isSettingsPanelOpen],
   )
 
   const handleHeroTvMouseLeave = useCallback(() => {
@@ -1385,6 +1416,7 @@ export default function HeroSection({
     let initialized = false
 
     const applyProgress = (p, nowMs, isSettled) => {
+      const { liteAnimations: animOn, liteEffects: fxOn } = liteSettingsRef.current
       scrollProgressRef.current = p
       stage.style.setProperty('--sp', p.toFixed(4))
 
@@ -1398,13 +1430,15 @@ export default function HeroSection({
         stage.style.setProperty('--portal-op', '1')
         stage.style.setProperty('--portal-sx', '1')
         stage.style.setProperty('--portal-sy', '1')
-        glitchAudio.update(0, nowMs, isSettled)
-        rocksAudio.update(0, nowMs, isSettled)
+        if (animOn) {
+          glitchAudio.update(0, nowMs, isSettled)
+          rocksAudio.update(0, nowMs, isSettled)
+        }
         return
       }
 
       // Water drift displacement on background
-      if (!reduceMotion && dispRef.current && turbRef.current) {
+      if (!reduceMotion && animOn && fxOn && dispRef.current && turbRef.current) {
         const waterScale = 96 * Math.pow(p, 0.85)
         const freqX = 0.007 + p * 0.011
         const freqY = 0.019 + p * 0.028
@@ -1415,19 +1449,21 @@ export default function HeroSection({
         bgPhoto.style.filter = 'none'
       }
 
-      // Portal dimensional glitch-out sequence (finishes before #about sweeps over center)
+      // Portal dimensional exit: fade cleanly in sync while bricks go left/right & hero bg fades away
       const gp = Math.min(1, Math.max(0, (p - 0.04) / 0.48))
-      glitchAudio.update(gp, nowMs, isSettled)
+      if (animOn) {
+        glitchAudio.update(gp, nowMs, isSettled)
+        const rp = Math.min(1, Math.max(0, p / 0.72))
+        rocksAudio.update(rp, nowMs, isSettled)
+      }
 
-      // Floating rocks/shards split out & come back in across --sp [0..0.72]
-      const rp = Math.min(1, Math.max(0, p / 0.72))
-      rocksAudio.update(rp, nowMs, isSettled)
-
-      if (reduceMotion) {
+      if (reduceMotion || !animOn || !fxOn) {
         stage.style.setProperty('--portal-op', Math.max(0, 1 - gp).toFixed(3))
         stage.style.setProperty('--portal-sx', '1')
         stage.style.setProperty('--portal-sy', '1')
         stage.style.setProperty('--glitch-op', '0')
+        stage.style.setProperty('--glitch-x', '0px')
+        stage.style.setProperty('--glitch-skew', '0deg')
         return
       }
 
@@ -1462,7 +1498,7 @@ export default function HeroSection({
     }
 
     const tick = (now) => {
-      if (reduceMotion) {
+      if (reduceMotion || !liteSettingsRef.current.liteAnimations) {
         currentP = targetP
       } else {
         currentP += (targetP - currentP) * 0.38
@@ -1523,62 +1559,64 @@ export default function HeroSection({
       glitchAudio.dispose()
       rocksAudio.dispose()
     }
-  }, [setTimerHoverActive])
+  }, [liteAnimations, liteEffects, setTimerHoverActive])
 
   return (
     <div id="hero" ref={runwayRef} className="hero-scroll-runway">
-      {/* SVG Displacement filter for water-drift background exit */}
-      <svg width="0" height="0" className="hero-svg-defs" aria-hidden="true">
-        <defs>
-          <filter id="hero-water-drift" x="-12%" y="-12%" width="124%" height="124%">
-            <feTurbulence
-              ref={turbRef}
-              type="fractalNoise"
-              baseFrequency="0.008 0.022"
-              numOctaves="2"
-              seed="7"
-              result="waterNoise"
-            />
-            <feDisplacementMap
-              ref={dispRef}
-              in="SourceGraphic"
-              in2="waterNoise"
-              scale="0"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-          <filter id="portal-ripple-distort" x="-16%" y="-16%" width="132%" height="132%">
-            <feTurbulence
-              ref={rippleTurbRef}
-              type="fractalNoise"
-              baseFrequency="0.024 0.028"
-              numOctaves="2"
-              seed="11"
-              result="portalNoise"
-            />
-            <feDisplacementMap
-              ref={rippleDispRef}
-              in="SourceGraphic"
-              in2="portalNoise"
-              scale="0"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
+      {liteEffects && liteAnimations && (
+        <svg width="0" height="0" className="hero-svg-defs" aria-hidden="true">
+          <defs>
+            <filter id="hero-water-drift" x="-12%" y="-12%" width="124%" height="124%">
+              <feTurbulence
+                ref={turbRef}
+                type="fractalNoise"
+                baseFrequency="0.008 0.022"
+                numOctaves="2"
+                seed="7"
+                result="waterNoise"
+              />
+              <feDisplacementMap
+                ref={dispRef}
+                in="SourceGraphic"
+                in2="waterNoise"
+                scale="0"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+            <filter id="portal-ripple-distort" x="-16%" y="-16%" width="132%" height="132%">
+              <feTurbulence
+                ref={rippleTurbRef}
+                type="fractalNoise"
+                baseFrequency="0.024 0.028"
+                numOctaves="2"
+                seed="11"
+                result="portalNoise"
+              />
+              <feDisplacementMap
+                ref={rippleDispRef}
+                in="SourceGraphic"
+                in2="portalNoise"
+                scale="0"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
+      )}
 
       <section
         ref={stageRef}
         className={`hero-stage ${isTimerHovered ? 'is-timer-hovered' : ''} ${
-          jumpscareStage === 'buildup' ? 'is-jumpscare-buildup' : ''
-        } ${jumpscareStage === 'blackout' || jumpscareStage === 'catchup'
+          portalJumpState ? `is-portal-jumping is-jump-${portalJumpState.phase}` : ''
+        } ${jumpscareStage === 'buildup' ? 'is-jumpscare-buildup' : ''} ${
+          jumpscareStage === 'blackout' || jumpscareStage === 'catchup'
             ? 'is-jumpscare-blackout'
             : jumpscareStage === 'monster'
               ? 'is-jumpscare-red-blur'
               : ''
-          }`}
+        }`}
         aria-label="Synchronize Season 5"
       >
         <div ref={bgPhotoRef} className="hero-bg-photo" aria-hidden="true" />
@@ -1586,21 +1624,23 @@ export default function HeroSection({
         <div className="hero-bottom-fade" aria-hidden="true" />
         <div className="hero-hover-dimmer" aria-hidden="true" />
 
-        <div className="hero-embers" aria-hidden="true">
-          {EMBERS.map((ember) => (
-            <span
-              key={ember.id}
-              className="hero-ember"
-              style={{
-                left: ember.left,
-                width: ember.size,
-                height: ember.size,
-                animationDelay: ember.delay,
-                animationDuration: ember.duration,
-              }}
-            />
-          ))}
-        </div>
+        {liteEffects && liteAnimations && (
+          <div className="hero-embers" aria-hidden="true">
+            {EMBERS.map((ember) => (
+              <span
+                key={ember.id}
+                className="hero-ember"
+                style={{
+                  left: ember.left,
+                  width: ember.size,
+                  height: ember.size,
+                  animationDelay: ember.delay,
+                  animationDuration: ember.duration,
+                }}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Mobile Top-Left Brand + Top-Right Register Action */}
         <a
@@ -1676,6 +1716,8 @@ export default function HeroSection({
                   shadow
                   outline
                   intro
+                  disable3d={!lite3d}
+                  disableMotion={!liteAnimations}
                 />
               </h1>
               <div className="st-bar st-bar-bottom" />
@@ -1684,16 +1726,17 @@ export default function HeroSection({
             <p className="hero-season-tag">SEASON 5</p>
 
             {(() => {
-              const quoteText =
-                portalClickCount === 1
+              const displayQuote = isOptimizedMode
+                ? 'Click a stone to explore tracks'
+                : portalClickCount === 1
                   ? 'DONT CLICK ON THE PORTAL'
                   : portalClickCount >= 2
                     ? 'THIS IS LAST WARNING, I SAID DONT'
                     : HERO_QUOTES[quoteIndex]
               const quoteVariantClass =
-                portalClickCount === 1
+                !isOptimizedMode && portalClickCount === 1
                   ? 'black-ops-one-regular is-warning-1'
-                  : portalClickCount >= 2
+                  : !isOptimizedMode && portalClickCount >= 2
                     ? 'black-ops-one-regular is-warning-2'
                     : 'black-ops-one-regular'
               return (
@@ -1701,7 +1744,7 @@ export default function HeroSection({
                   className={`hero-portal-quote ${quoteVariantClass}`}
                   aria-live="polite"
                 >
-                  {`“ ${quoteText} ”`}
+                  {`“ ${displayQuote} ”`}
                 </p>
               )
             })()}
@@ -1710,7 +1753,7 @@ export default function HeroSection({
           {/* Central Portal Over Campus Building + Centered Main Logo + Glitch Layers */}
           <div ref={portalWrapRef} className="hero-portal-wrap">
             <div className="portal-glitch-stage">
-              <div className="portal-ground-glow" aria-hidden="true" />
+              {liteEffects && <div className="portal-ground-glow" aria-hidden="true" />}
               <img
                 ref={portalLogoRef}
                 src="/images/brand/main-logo.png"
@@ -1719,7 +1762,7 @@ export default function HeroSection({
                 className="portal-main-logo"
                 draggable="false"
               />
-              <div ref={portalAuraRef} className="portal-inner-aura" aria-hidden="true" />
+              {liteEffects && <div ref={portalAuraRef} className="portal-inner-aura" aria-hidden="true" />}
               <img
                 src="/images/hero/portal.png"
                 alt=""
@@ -1727,32 +1770,47 @@ export default function HeroSection({
                 className="hero-portal-img"
                 draggable="false"
               />
-              <div className="portal-electric-corona" aria-hidden="true" />
-              <PortalLightning disturbRef={portalDisturbRef} />
-              <PortalRipple
-                disabled={isHeroScrolledOut || isJumpscareBlocking}
-                onPortalClick={handlePortalTriggerClick}
-                disturbRef={portalDisturbRef}
-                portalWrapRef={portalWrapRef}
-                logoRef={portalLogoRef}
-                auraRef={portalAuraRef}
-                turbRef={rippleTurbRef}
-                dispRef={rippleDispRef}
-              />
-              <img
-                src="/images/hero/portal.png"
-                alt=""
-                aria-hidden="true"
-                className="portal-glitch-layer portal-glitch-r"
-                draggable="false"
-              />
-              <img
-                src="/images/hero/portal.png"
-                alt=""
-                aria-hidden="true"
-                className="portal-glitch-layer portal-glitch-c"
-                draggable="false"
-              />
+              {liteEffects && <div className="portal-electric-corona" aria-hidden="true" />}
+              {liteEffects && liteAnimations && <PortalLightning disturbRef={portalDisturbRef} />}
+              {liteEffects ? (
+                <PortalRipple
+                  disabled={Boolean(portalJumpState) || isHeroScrolledOut || isJumpscareBlocking}
+                  onPortalClick={handlePortalTriggerClick}
+                  disturbRef={portalDisturbRef}
+                  portalWrapRef={portalWrapRef}
+                  logoRef={portalLogoRef}
+                  auraRef={portalAuraRef}
+                  turbRef={rippleTurbRef}
+                  dispRef={rippleDispRef}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="portal-inner-trigger"
+                  disabled={Boolean(portalJumpState) || isHeroScrolledOut || isJumpscareBlocking}
+                  tabIndex={Boolean(portalJumpState) || isHeroScrolledOut || isJumpscareBlocking ? -1 : 0}
+                  onClick={handlePortalTriggerClick}
+                  aria-label="Touch the portal core"
+                />
+              )}
+              {liteEffects && liteAnimations && (
+                <>
+                  <img
+                    src="/images/hero/portal.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="portal-glitch-layer portal-glitch-r"
+                    draggable="false"
+                  />
+                  <img
+                    src="/images/hero/portal.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="portal-glitch-layer portal-glitch-c"
+                    draggable="false"
+                  />
+                </>
+              )}
             </div>
           </div>
 
@@ -1795,7 +1853,9 @@ export default function HeroSection({
           </div>
         </div>
 
-        <PortalPlasmaTether ref={plasmaTetherRef} stateRef={plasmaStateRef} />
+        {lite3d && liteEffects && (
+          <PortalPlasmaTether ref={plasmaTetherRef} stateRef={plasmaStateRef} />
+        )}
 
         {/* Ghostly Wireframe Clock Apparition (visible on countdown hover) */}
         <HeroClockOverlay
@@ -1804,7 +1864,7 @@ export default function HeroSection({
           daysRemaining={!isDateUndecided ? Number(formatRemaining(targetMs).days) : 12}
         />
 
-        {isJumpscareOverlayActive && (
+        {!isOptimizedMode && isJumpscareOverlayActive && (
           <Suspense fallback={null}>
             <PortalJumpscare
               active={isJumpscareOverlayActive}
@@ -1817,7 +1877,7 @@ export default function HeroSection({
           </Suspense>
         )}
 
-        {jumpscareStage === 'catchup' &&
+        {!isOptimizedMode && jumpscareStage === 'catchup' &&
           typeof document !== 'undefined' &&
           createPortal(
             <Suspense fallback={null}>
@@ -1847,17 +1907,21 @@ export default function HeroSection({
             const { id, title, img, slotClass, side, Icon } = brick
             const isPulsing = pulsingBrickId === id
             const showDragHint = dragHintBrickId === id
+            const isJumpingIn = portalJumpState?.brickId === id
             return (
               <button
                 key={id}
                 type="button"
-                className={`floating-brick ${slotClass} brick-side-${side} ${isPulsing ? 'is-pulsing' : ''}`}
+                className={`floating-brick ${slotClass} brick-side-${side} ${isPulsing ? 'is-pulsing' : ''} ${
+                  isJumpingIn ? 'is-jumping-in' : ''
+                }`}
                 onMouseEnter={() => {
+                  if (isOptimizedMode) return
                   stopRockAudioRef.current?.()
                   stopRockAudioRef.current = playRockAudio({ volume: 0.65 })
                 }}
                 onMouseMove={(e) => {
-                  if (dragSessionRef.current || isPortalJumpingRef.current) return
+                  if (!lite3d || !liteAnimations || dragSessionRef.current) return
                   const rect = e.currentTarget.getBoundingClientRect()
                   if (!rect.width || !rect.height) return
                   const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
@@ -1872,10 +1936,14 @@ export default function HeroSection({
                 onPointerDown={(e) => handleBrickPointerDown(e, brick)}
                 onContextMenu={(e) => {
                   e.preventDefault()
-                  if (isPortalJumpingRef.current) return
+                  if (portalJumpState) return
                   onOpenBrickLinkRef.current?.(brick)
                 }}
-                aria-label={`${title} track — left click or drag into portal, right click to open`}
+                aria-label={
+                  isOptimizedMode
+                    ? `${title} track — click to open`
+                    : `${title} track — left click or drag into portal, right click to open`
+                }
               >
                 {showDragHint && (
                   <span className="brick-drag-hint" role="status">
@@ -1911,6 +1979,7 @@ export default function HeroSection({
               } ${heroTvPhase === 'glitching' ? 'is-glitching' : ''}`}
               onMouseOver={handleHeroTvPointerOver}
               onMouseLeave={handleHeroTvMouseLeave}
+              onClick={handleHeroTvClick}
             >
               <audio
                 ref={tvAudioRef}
@@ -2028,7 +2097,8 @@ export default function HeroSection({
           isDateUndecided={isDateUndecided}
           targetMs={targetMs}
           isTimerHovered={isTimerHovered}
-          isPortalJumpingRef={isPortalJumpingRef}
+          liteAnimations={liteAnimations}
+          isPaused={Boolean(portalJumpState)}
           onHoverChange={setTimerHoverActive}
         />
       </section>
@@ -2084,16 +2154,13 @@ export default function HeroSection({
                   </button>
                 </div>
 
-                {/* Dummy Lite Version Section */}
+                {/* Lite Mode Overrides */}
                 <div className="hero-setting-group">
                   <div className="hero-setting-row is-master">
                     <div className="hero-setting-copy">
-                      <div className="hero-setting-title-row">
-                        <strong>Use Lite Version</strong>
-                        <span className="hero-setting-badge">PREVIEW</span>
-                      </div>
+                      <strong>Use Lite Version</strong>
                       <span>
-                        Lightweight experience toggle for low-power devices (wiring in progress).
+                        Turn off animations, 3D scenes, and heavy visual effects.
                       </span>
                     </div>
                     <button

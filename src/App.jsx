@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import GlitchCursor from './components/effects/GlitchCursor'
 import { EVENT_CATEGORY_LABELS, LEGACY_CATEGORY_ALIASES } from './data/eventsPageData'
 import { initIntroSessionTracker } from './utils/heroAudio'
+import { readSiteSettings } from './utils/siteSettings'
 import './styles/App.css'
 
 const loadMainPage = () => import('./pages/MainPage')
@@ -82,7 +83,8 @@ function App() {
     return (
       typeof window !== 'undefined' &&
       normalizedPath === '/' &&
-      !window.location.search.includes('skip')
+      !window.location.search.includes('skip') &&
+      readSiteSettings().liteAnimations
     )
   })
   const [mainMounted, setMainMounted] = useState(() => !loading)

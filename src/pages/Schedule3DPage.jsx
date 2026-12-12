@@ -3,9 +3,12 @@ import NetflixNavbar from '../components/layout/NetflixNavbar'
 import BackButton from '../components/layout/BackButton'
 import { SCHEDULE_DAYS } from '../data/scheduleData'
 import { mountSchedule3dScene } from './schedule3d/schedule3dScene'
+import { useSiteSettings } from '../utils/siteSettings'
 import './Schedule3DPage.css'
 
 export default function Schedule3DPage({ onNavigate }) {
+  const [siteSettings] = useSiteSettings()
+  const is3dEnabled = siteSettings.lite3d
   const canvasRef = useRef(null)
   const runwayRef = useRef(null)
   const hdRef = useRef(null)
@@ -25,6 +28,7 @@ export default function Schedule3DPage({ onNavigate }) {
   const events = currentDay.milestones || []
 
   useEffect(() => {
+    if (!is3dEnabled) return undefined
     const canvas = canvasRef.current
     const runwayEl = runwayRef.current
     if (!canvas || !runwayEl) return undefined
@@ -56,7 +60,7 @@ export default function Schedule3DPage({ onNavigate }) {
       ctrl.dispose()
       sceneCtrlRef.current = null
     }
-  }, [])
+  }, [is3dEnabled])
 
   useEffect(() => {
     cardRefs.current = cardRefs.current.slice(0, events.length)
@@ -125,7 +129,7 @@ export default function Schedule3DPage({ onNavigate }) {
         onClick={() => onNavigate?.('/#schedule')}
       />
 
-      {webglUnavailable ? (
+      {webglUnavailable || !is3dEnabled ? (
         <main className="s3d-fallback" aria-label="Synchronize Season 5 Event Schedule">
           <header className="s3d-fallback-head">
             <span className="s3d-fallback-kicker">SYNCHRONIZE SEASON 5 // 3 DAYS</span>

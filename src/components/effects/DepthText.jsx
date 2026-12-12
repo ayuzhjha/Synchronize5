@@ -57,6 +57,8 @@ const DepthText = ({
   shadow = true,
   outline = false,
   intro = true,
+  disable3d = false,
+  disableMotion = false,
   className = '',
   style = {}
 }) => {
@@ -64,19 +66,22 @@ const DepthText = ({
   const stageRef = useRef(null);
   const rotationRef = useRef(null);
   const motionRef = useRef({ push: 0, velocity: 0, float: 0 });
-  const introRef = useRef(intro ? 0 : 1);
-  const [introDone, setIntroDone] = useState(!intro);
+  const introRef = useRef(intro && !disableMotion && !disable3d ? 0 : 1);
+  const [introDone, setIntroDone] = useState(() => !intro || disableMotion || disable3d);
 
-  const safeLayers = clamp(Math.round(Number(layers) || 1), 2, MAX_LAYERS);
-  const safeDepth = clamp(Number(depth) || 0, 0, 12);
-  const safeTilt = clamp(Number(tilt) || 0, 0, 12);
+  const safeLayers = disable3d ? 0 : clamp(Math.round(Number(layers) || 1), 2, MAX_LAYERS);
+  const safeDepth = disable3d ? 0 : clamp(Number(depth) || 0, 0, 12);
+  const safeTilt = disable3d ? 0 : clamp(Number(tilt) || 0, 0, 12);
   const safeSmoothing = clamp(Number(smoothing) || 0.14, 0.02, 0.35);
   const safePerspective = clamp(Number(perspective) || 900, 300, 2000);
   const safeOrbitSpeed = clamp(Number(orbitSpeed) || 0, 0, 2);
   const safePush = clamp(Number(hoverPush) || 0, 0, 1);
   const extent = safeLayers * safeDepth;
 
-  const baseRotation = useMemo(() => ({ x: -safeTilt * 0.32, y: safeTilt * 0.42 }), [safeTilt]);
+  const baseRotation = useMemo(
+    () => (disable3d ? { x: 0, y: 0 } : { x: -safeTilt * 0.32, y: safeTilt * 0.42 }),
+    [disable3d, safeTilt]
+  );
   const [initialTransform] = useState(() => getTransform(baseRotation.x, baseRotation.y));
 
   const depthLayers = useMemo(
@@ -100,9 +105,10 @@ const DepthText = ({
     if (!root || !stage || typeof window === 'undefined') return undefined;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isStaticMode = reducedMotion || disableMotion || disable3d;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const canTrackPointer = pointerTracking && finePointer && !reducedMotion;
-    const listensToHover = (safePush > 0 || float) && !reducedMotion;
+    const canTrackPointer = !isStaticMode && pointerTracking && finePointer;
+    const listensToHover = !isStaticMode && (safePush > 0 || float);
 
     let frameId = 0;
     let visible = true;
@@ -138,13 +144,15 @@ const DepthText = ({
       stage.style.setProperty('--depth-text-grow', value === 1 ? '1' : value.toFixed(4));
     };
 
-    if (reducedMotion) {
+    if (isStaticMode) {
       introRef.current = 1;
       motion.push = 0;
       motion.velocity = 0;
       motion.float = 0;
       applyGrow();
-      setIntroDone(true);
+      if (reducedMotion && !disableMotion && !disable3d) {
+        setIntroDone(true);
+      }
       current.x = baseRotation.x;
       current.y = baseRotation.y;
       applyTransform();
@@ -314,17 +322,21 @@ const DepthText = ({
       resizeObserver?.disconnect();
       stop();
     };
-  }, [autoOrbit, baseRotation, pointerTracking, safeOrbitSpeed, safeSmoothing, safeTilt, safePush, float, extent]);
+  }, [autoOrbit, baseRotation, disable3d, disableMotion, pointerTracking, safeOrbitSpeed, safeSmoothing, safeTilt, safePush, float, extent]);
+
+  const effectiveGrow = introDone || disableMotion || disable3d ? 1 : 0;
 
   const rootStyle = {
     ...style,
-    '--depth-text-perspective': `${safePerspective}px`,
+    '--depth-text-perspective': disable3d ? 'none' : `${safePerspective}px`,
     '--depth-text-font-size': fontSize,
     '--depth-text-font-weight': fontWeight,
     '--depth-text-face-color': faceColor,
     '--depth-text-shadow':
-      shadow && !gradientDepth ? `0 0.18em 0.32em color-mix(in srgb, ${depthColor} 24%, rgba(0, 0, 0, 0.42))` : 'none',
-    '--depth-text-face-shadow': shadow ? '0 0.035em 0.07em rgba(0, 0, 0, 0.28)' : 'none'
+      shadow && !gradientDepth && !disable3d
+        ? `0 0.18em 0.32em color-mix(in srgb, ${depthColor} 24%, rgba(0, 0, 0, 0.42))`
+        : 'none',
+    '--depth-text-face-shadow': shadow && !disable3d ? '0 0.035em 0.07em rgba(0, 0, 0, 0.28)' : 'none'
   };
 
   return (
@@ -336,7 +348,7 @@ const DepthText = ({
       <span
         ref={stageRef}
         className="depth-text__stage"
-        style={{ transform: initialTransform, '--depth-text-grow': introDone ? 1 : 0 }}
+        style={{ transform: initialTransform, '--depth-text-grow': effectiveGrow }}
       >
         {depthLayers.map(layer => (
           <span

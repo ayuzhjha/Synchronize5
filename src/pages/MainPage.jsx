@@ -5,6 +5,7 @@ import EventsSection from '../sections/events/EventsSection'
 import SectionsBackdrop from '../components/layout/SectionsBackdrop'
 import NetflixNavbar from '../components/layout/NetflixNavbar'
 import SectionStepper from '../components/layout/SectionStepper'
+import { readSiteSettings } from '../utils/siteSettings'
 import './MainPage.css'
 
 const SiteFooter = lazy(() => import('../components/layout/SiteFooter'))
@@ -20,13 +21,14 @@ const PAGE_SECTIONS = [
 ]
 
 function scrollToSection(id) {
+  const behavior = readSiteSettings().liteAnimations ? 'smooth' : 'auto'
   if (id === 'hero') {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior })
     return
   }
   const el = document.getElementById(id)
   if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    el.scrollIntoView({ behavior, block: 'start' })
   }
 }
 
@@ -46,17 +48,8 @@ export default function MainPage({
   const [activeSectionId, setActiveSectionId] = useState('hero')
   const [hudNotice, setHudNotice] = useState(null)
   const [isHeroTimerHovered, setIsHeroTimerHovered] = useState(false)
+  const [isPortalJumping, setIsPortalJumping] = useState(false)
   const [jumpscareMode, setJumpscareMode] = useState('idle') // 'idle' | 'catchup' | 'buildup' | 'blackout' | 'monster'
-
-  const setPortalJumpAttr = useCallback((active) => {
-    const el = containerRef.current
-    if (!el) return
-    if (active) {
-      el.setAttribute('data-portal-jump', '1')
-    } else {
-      el.removeAttribute('data-portal-jump')
-    }
-  }, [])
 
   useEffect(() => {
     if (!initialHash) {
@@ -116,7 +109,7 @@ export default function MainPage({
 
   const openApplication = () => {
     setIsHeroTimerHovered(false)
-    setPortalJumpAttr(false)
+    setIsPortalJumping(false)
     if (eventCategorySlug) {
       onNavigate?.('/')
     }
@@ -142,7 +135,7 @@ export default function MainPage({
   const handleNavSelect = (navId) => {
     if (navId === 'teams') {
       setIsHeroTimerHovered(false)
-      setPortalJumpAttr(false)
+      setIsPortalJumping(false)
       onNavigate?.('/teams')
       return
     }
@@ -161,7 +154,7 @@ export default function MainPage({
     const target = PAGE_SECTIONS.find((s) => s.navId === navId)
     if (target) {
       const wasCategoryOpen = Boolean(eventCategorySlug)
-      setPortalJumpAttr(false)
+      setIsPortalJumping(false)
       if (wasCategoryOpen) {
         onNavigate?.('/')
       }
@@ -178,6 +171,8 @@ export default function MainPage({
     <main
       ref={containerRef}
       className={`main-page ${isHeroTimerHovered ? 'is-timer-hovered' : ''} ${
+        isPortalJumping ? 'is-portal-jumping' : ''
+      } ${
         jumpscareMode === 'blackout' || jumpscareMode === 'catchup'
           ? 'is-jumpscare-blackout'
           : jumpscareMode === 'monster'
@@ -233,12 +228,12 @@ export default function MainPage({
                   setJumpscareMode(mode)
                 }}
                 onPortalJumpStart={() => {
-                  setHudNotice((prev) => (prev ? null : prev))
-                  setPortalJumpAttr(true)
+                  setHudNotice(null)
+                  setIsPortalJumping(true)
                 }}
                 onOpenBrickLink={(brick) => {
-                  setPortalJumpAttr(false)
-                  setHudNotice((prev) => (prev ? null : prev))
+                  setIsPortalJumping(false)
+                  setHudNotice(null)
                   onNavigate?.(`/events/${brick.id}`)
                 }}
                 onInspectBrick={(brick) =>

@@ -3,9 +3,12 @@ import NetflixNavbar from '../components/layout/NetflixNavbar'
 import BackButton from '../components/layout/BackButton'
 import { TEAM_ZONES, TOTAL_TEAM_MEMBERS } from '../data/teamsData'
 import { mountTeamsScene } from './teams/teamsScene'
+import { useSiteSettings } from '../utils/siteSettings'
 import './TeamsPage.css'
 
 export default function TeamsPage({ onNavigate }) {
+  const [siteSettings] = useSiteSettings()
+  const is3dEnabled = siteSettings.lite3d
   const rootRef = useRef(null)
   const canvasRef = useRef(null)
   const zoneHudRef = useRef(null)
@@ -30,6 +33,7 @@ export default function TeamsPage({ onNavigate }) {
   )
 
   useEffect(() => {
+    if (!is3dEnabled) return undefined
     const canvas = canvasRef.current
     if (!canvas) return undefined
 
@@ -67,7 +71,7 @@ export default function TeamsPage({ onNavigate }) {
       ctrl?.dispose?.()
       sceneCtrlRef.current = null
     }
-  }, [])
+  }, [is3dEnabled])
 
   useEffect(() => {
     return () => {
@@ -230,7 +234,7 @@ export default function TeamsPage({ onNavigate }) {
         <span>{isMuted ? 'Muted' : 'Sound'}</span>
       </button>
 
-      {webglUnavailable ? (
+      {webglUnavailable || !is3dEnabled ? (
         <main className="teams-fallback" aria-label="Synchronize Season 5 Core Team Directory">
           <header className="teams-fallback-header">
             <h1>SYNCHRONIZE SEASON 5 &mdash; CORE TEAM</h1>

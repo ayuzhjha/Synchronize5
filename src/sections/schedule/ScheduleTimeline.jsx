@@ -379,7 +379,7 @@ export default function ScheduleTimeline({ onOpen3dView }) {
         >
           <span className="chamfer-inner">
             <Cube3dIcon />
-            <span>3D VIEW</span>
+            <span>DETAILED VIEW</span>
             <ArrowUpRightIcon className="btn-arrow-icon" />
           </span>
         </a>

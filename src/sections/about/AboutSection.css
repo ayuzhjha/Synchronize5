@@ -211,17 +211,18 @@
     drop-shadow(0 20px 44px rgba(0, 0, 0, 0.92))
     drop-shadow(0 0 24px rgba(255, 42, 20, 0.24));
   transition:
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 240ms ease,
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 650ms ease,
     opacity 240ms ease;
 }
 
 .about-frame-wrap:hover,
+.about-frame-wrap.is-hover-charging,
 .about-frame-wrap:focus-visible {
   transform: translateY(-4px) scale(1.015);
   filter:
     drop-shadow(0 24px 48px rgba(0, 0, 0, 0.95))
-    drop-shadow(0 0 28px rgba(255, 58, 30, 0.56));
+    drop-shadow(0 0 32px rgba(255, 58, 30, 0.68));
   outline: none;
 }
 

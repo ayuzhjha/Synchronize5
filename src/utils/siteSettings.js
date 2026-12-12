@@ -11,21 +11,50 @@ export const DEFAULT_SITE_SETTINGS = {
   liteEffects: true,
 }
 
+function normalizeSettings(rawObj) {
+  const merged = { ...DEFAULT_SITE_SETTINGS, ...(rawObj && typeof rawObj === 'object' ? rawObj : {}) }
+  const customCursor = Boolean(merged.customCursor)
+  const liteAnimations = Boolean(merged.liteAnimations)
+  const lite3d = Boolean(merged.lite3d)
+  const liteEffects = Boolean(merged.liteEffects)
+  const liteMode = !liteAnimations && !lite3d && !liteEffects
+  return {
+    customCursor,
+    liteMode,
+    liteAnimations,
+    lite3d,
+    liteEffects,
+  }
+}
+
+export function syncSiteSettingsToDom(settings) {
+  if (typeof document === 'undefined') return
+  const html = document.documentElement
+  html.classList.toggle('no-custom-cursor', !settings.customCursor)
+  html.classList.toggle('lite-no-animations', !settings.liteAnimations)
+  html.classList.toggle('lite-no-3d', !settings.lite3d)
+  html.classList.toggle('lite-no-effects', !settings.liteEffects)
+  html.classList.toggle(
+    'lite-mode-active',
+    !settings.liteAnimations || !settings.lite3d || !settings.liteEffects,
+  )
+}
+
 export function readSiteSettings() {
   if (typeof window === 'undefined') return { ...DEFAULT_SITE_SETTINGS }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return { ...DEFAULT_SITE_SETTINGS }
-    const parsed = JSON.parse(raw)
-    return { ...DEFAULT_SITE_SETTINGS, ...parsed }
+    return normalizeSettings(JSON.parse(raw))
   } catch {
     return { ...DEFAULT_SITE_SETTINGS }
   }
 }
 
 export function writeSiteSettings(patch) {
-  const next = { ...readSiteSettings(), ...patch }
+  const next = normalizeSettings({ ...readSiteSettings(), ...patch })
   if (typeof window !== 'undefined') {
+    syncSiteSettingsToDom(next)
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     } catch {
@@ -36,18 +65,28 @@ export function writeSiteSettings(patch) {
   return next
 }
 
+if (typeof window !== 'undefined') {
+  syncSiteSettingsToDom(readSiteSettings())
+}
+
 export function useSiteSettings() {
   const [settings, setSettings] = useState(readSiteSettings)
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined
 
+    syncSiteSettingsToDom(readSiteSettings())
+
     const handleChange = (e) => {
-      setSettings(e.detail || readSiteSettings())
+      const next = e.detail ? normalizeSettings(e.detail) : readSiteSettings()
+      syncSiteSettingsToDom(next)
+      setSettings(next)
     }
     const handleStorage = (e) => {
       if (e.key === STORAGE_KEY) {
-        setSettings(readSiteSettings())
+        const next = readSiteSettings()
+        syncSiteSettingsToDom(next)
+        setSettings(next)
       }
     }
 

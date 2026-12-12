@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { isLowEndDevice } from '../../utils/devicePerf'
+import { useSiteSettings } from '../../utils/siteSettings'
 import './SiteFooter.css'
 
 const POLICY_CONTENT = {
@@ -160,6 +161,8 @@ const RESTING_ANGLES = {
 }
 
 export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
+  const [siteSettings] = useSiteSettings()
+  const { liteAnimations, lite3d, liteEffects } = siteSettings
   const footerRef = useRef(null)
   const canvasRef = useRef(null)
   const coreSlotRef = useRef(null)
@@ -252,7 +255,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
 
   // GSAP entrance reveal when footer enters viewport
   useEffect(() => {
-    if (!footerInView || sceneStateRef.current.reducedMotion) return
+    if (!footerInView || !liteAnimations || sceneStateRef.current.reducedMotion) return
     const footerEl = footerRef.current
     if (!footerEl || footerEl.dataset.revealedOnce === 'true') return
     footerEl.dataset.revealedOnce = 'true'
@@ -291,7 +294,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
     } catch {
       // Decorative reveal only
     }
-  }, [footerInView])
+  }, [footerInView, liteAnimations])
 
   // Escape key closes open modals
   useEffect(() => {
@@ -308,6 +311,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
 
   // Initialize and manage Three.js 3D footer scene (paused when offscreen to save GPU/CPU)
   useEffect(() => {
+    if (!lite3d) return undefined
     const footerEl = footerRef.current
     const canvas = canvasRef.current
     const coreSlotEl = coreSlotRef.current
@@ -318,12 +322,12 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
       typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
         : null
-    sceneState.reducedMotion = Boolean(mediaQuery?.matches)
+    sceneState.reducedMotion = Boolean(mediaQuery?.matches) || !liteAnimations
     const lowEnd = isLowEndDevice()
     sceneState.lowEnd = lowEnd
 
     const handleMotionChange = (e) => {
-      sceneState.reducedMotion = e.matches
+      sceneState.reducedMotion = e.matches || !liteAnimations
     }
     mediaQuery?.addEventListener?.('change', handleMotionChange)
 
@@ -868,7 +872,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
       mediaQuery?.removeEventListener?.('change', handleMotionChange)
       return undefined
     }
-  }, [])
+  }, [liteAnimations, lite3d])
 
   const handleFooterClick = (e) => {
     if (
@@ -879,7 +883,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
       return
     }
     triggerCorePulse(2.4)
-    if (sceneStateRef.current.reducedMotion || sceneStateRef.current.lowEnd || !footerRef.current) {
+    if (!liteEffects || !liteAnimations || sceneStateRef.current.reducedMotion || sceneStateRef.current.lowEnd || !footerRef.current) {
       return
     }
     const rect = footerRef.current.getBoundingClientRect()
@@ -892,7 +896,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
   }
 
   const handleFooterMouseMove = (e) => {
-    if (sceneStateRef.current.lowEnd || sceneStateRef.current.reducedMotion) return
+    if (!lite3d || !liteAnimations || sceneStateRef.current.lowEnd || sceneStateRef.current.reducedMotion) return
     const footerEl = footerRef.current
     if (!footerEl) return
     const rect = footerEl.getBoundingClientRect()
@@ -908,6 +912,8 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
   const handlePanelMouseMove = (type) => (e) => {
     const panel = e.currentTarget
     if (
+      !lite3d ||
+      !liteAnimations ||
       sceneStateRef.current.reducedMotion ||
       sceneStateRef.current.lowEnd ||
       window.innerWidth < 1200 ||
@@ -934,6 +940,8 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
   const handlePanelMouseLeave = (type) => (e) => {
     const panel = e.currentTarget
     if (
+      !lite3d ||
+      !liteAnimations ||
       sceneStateRef.current.reducedMotion ||
       sceneStateRef.current.lowEnd ||
       window.innerWidth < 1200 ||
@@ -1031,7 +1039,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
   const handleScrollToTop = (e) => {
     e.stopPropagation()
     triggerCorePulse(1.4)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: liteAnimations ? 'smooth' : 'auto' })
   }
 
   const activePolicy = policyKey ? POLICY_CONTENT[policyKey] : null
@@ -1047,7 +1055,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
         onMouseMove={handleFooterMouseMove}
         onMouseLeave={handleFooterMouseLeave}
       >
-        <canvas ref={canvasRef} id="footer-webgl-canvas" aria-hidden="true" />
+        {lite3d && <canvas ref={canvasRef} id="footer-webgl-canvas" aria-hidden="true" />}
 
         <div className="sync-footer-grad-top" aria-hidden="true" />
         <div className="sync-footer-grad-bottom" aria-hidden="true" />

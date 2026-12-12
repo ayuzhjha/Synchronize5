@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useSiteSettings } from '../../utils/siteSettings'
 import './AboutPhotoOrbit.css'
 
 const ORBIT_PHOTOS = [
@@ -57,6 +58,9 @@ const EMBERS = Array.from({ length: 14 }, (_, idx) => ({
 }))
 
 export default function AboutPhotoOrbit({ open, onClose }) {
+  const [siteSettings] = useSiteSettings()
+  const { liteAnimations, lite3d, liteEffects } = siteSettings
+  const isStaticOrbit = !liteAnimations || !lite3d
   const stageRef = useRef(null)
   const cardRefs = useRef([])
   const hoveredCardRef = useRef(-1)
@@ -73,7 +77,8 @@ export default function AboutPhotoOrbit({ open, onClose }) {
     if (!open || typeof window === 'undefined') return undefined
 
     const reduceMotion =
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+      isStaticOrbit ||
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -169,7 +174,7 @@ export default function AboutPhotoOrbit({ open, onClose }) {
       hoveredCardRef.current = -1
       setHoveredCardIdx(-1)
     }
-  }, [open])
+  }, [isStaticOrbit, open])
 
   if (typeof document === 'undefined') {
     return null
@@ -188,23 +193,25 @@ export default function AboutPhotoOrbit({ open, onClose }) {
         }
       }}
     >
-      <div className="about-orbit-ambient-glow" aria-hidden="true" />
+      {liteEffects && <div className="about-orbit-ambient-glow" aria-hidden="true" />}
 
-      <div className="about-orbit-embers" aria-hidden="true">
-        {EMBERS.map((ember) => (
-          <span
-            key={ember.id}
-            className="about-orbit-ember"
-            style={{
-              left: ember.left,
-              width: ember.size,
-              height: ember.size,
-              animationDelay: ember.delay,
-              animationDuration: ember.duration,
-            }}
-          />
-        ))}
-      </div>
+      {liteEffects && liteAnimations && (
+        <div className="about-orbit-embers" aria-hidden="true">
+          {EMBERS.map((ember) => (
+            <span
+              key={ember.id}
+              className="about-orbit-ember"
+              style={{
+                left: ember.left,
+                width: ember.size,
+                height: ember.size,
+                animationDelay: ember.delay,
+                animationDuration: ember.duration,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       <button
         type="button"
