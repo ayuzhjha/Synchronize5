@@ -1473,12 +1473,12 @@
 
 @media (max-width: 900px) {
   .events-schedule-band {
-    padding: 3.4rem 1.25rem 3.8rem;
+    padding: 2.25rem 1rem 2.5rem;
   }
 
   .events-schedule-grid {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.1rem;
   }
 
   .stand-sticky-rail {
@@ -1492,7 +1492,7 @@
   }
 
   .events-stand-frame {
-    max-width: 310px;
+    max-width: 240px;
   }
 
   .events-stage,
@@ -1500,7 +1500,7 @@
   .sponsors-stage {
     grid-column: 1;
     min-height: auto;
-    padding-block: 1.25rem;
+    padding-block: 0.75rem;
   }
 
   .events-stage {
@@ -1509,12 +1509,12 @@
 
   .schedule-stage {
     grid-row: 3;
-    min-height: 48vh;
+    min-height: auto;
   }
 
   .sponsors-stage {
     grid-row: 4;
-    padding-top: 2rem;
+    padding-top: 1.25rem;
   }
 
   .sponsors-mobile-stand {
@@ -1524,7 +1524,7 @@
   }
 
   .sponsors-mobile-stand .events-stand-frame {
-    max-width: 280px;
+    max-width: 220px;
   }
 
   .events-rock-banner {
@@ -1533,7 +1533,7 @@
     margin-inline: auto;
     aspect-ratio: auto;
     container-type: normal;
-    min-height: 250px;
+    min-height: 200px;
     border: 1px solid rgba(255, 62, 42, 0.48);
     border-radius: 12px;
     background: rgba(10, 6, 12, 0.85);

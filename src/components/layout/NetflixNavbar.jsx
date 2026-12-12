@@ -115,6 +115,8 @@ function TeamsNavIcon() {
   )
 }
 
+const MOBILE_DOCK_IDS = new Set(['search', 'home', 'events', 'schedule', 'teams'])
+
 const RAIL_ITEMS = [
   { id: 'search', label: 'Search', Icon: SearchNavIcon },
   { id: 'home', label: 'Home', Icon: HomeNavIcon },
@@ -280,7 +282,7 @@ export default function NetflixNavbar({
 
       {/* Mobile bottom Netflix-style dock */}
       <nav className="netflix-mobile-dock" aria-label="Mobile navigation">
-        {RAIL_ITEMS.map(({ id, label, Icon }) => {
+        {RAIL_ITEMS.filter((item) => MOBILE_DOCK_IDS.has(item.id)).map(({ id, label, Icon }) => {
           const isActive = id === 'search' ? searchOpen : activeId === id
           return (
             <button

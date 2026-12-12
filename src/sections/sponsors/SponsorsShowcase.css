@@ -304,9 +304,17 @@
 
 @media (max-width: 720px) {
   .sponsors-grid-platinum,
-  .sponsors-grid-partners,
   .sponsors-inquiry-grid {
     grid-template-columns: 1fr;
+  }
+
+  .sponsors-grid-partners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .sponsor-glass-card {
+    padding: 0.75rem;
   }
 }
 
