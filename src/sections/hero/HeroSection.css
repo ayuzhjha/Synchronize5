@@ -2328,7 +2328,7 @@
     right: auto !important;
     top: auto !important;
     width: 100% !important;
-    transform: none;
+    transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0);
     opacity: 1;
     display: flex;
     flex-direction: column;

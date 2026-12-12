@@ -6,7 +6,6 @@ import {
   VERY_SLOW_NETWORK_MESSAGE,
 } from '../../data/loaderMessages'
 import {
-  formatMb,
   getSitePreloadSnapshot,
   startSitePreload,
   subscribeToSitePreload,
@@ -88,7 +87,7 @@ const EffectLumieres = memo(function EffectLumieres() {
 
 const LetterIntro = memo(function LetterIntro({ letter }) {
   return (
-    <netflixintro letter={letter}>
+    <div className="netflixintro" data-letter={letter}>
       <div className="helper-1">
         <EffectBrush />
         <EffectLumieres />
@@ -102,7 +101,7 @@ const LetterIntro = memo(function LetterIntro({ letter }) {
       <div className="helper-4">
         <EffectBrush />
       </div>
-    </netflixintro>
+    </div>
   )
 })
 
@@ -469,25 +468,13 @@ export default function LoadingScreen({
           </div>
 
           <div className="loader-telemetry-wrap" aria-live="polite">
-            <div className={`loader-file-status ${isRingHovered ? 'is-expanded' : ''}`}>
-              <span className="loader-file-count">
-                {preload.loadedCount} / {preload.totalCount} FILES
-              </span>
-              <span className="loader-file-sep" aria-hidden="true">
-                ·
-              </span>
-              <span className="loader-file-bytes">
-                {formatMb(preload.loadedBytes)} / {formatMb(preload.totalBytes)}
-              </span>
-            </div>
-
-            <p className="loader-active-file">
-              {isRingHovered
-                ? isTelekineticBoost
+            {isRingHovered && (
+              <p className="loader-active-file">
+                {isTelekineticBoost
                   ? 'ELEVEN LINK ACTIVE // ALL TELEMETRY LOCKED'
-                  : 'SIGNAL LOCKED // HOVER MAGIC WORKS SITE-WIDE'
-                : preload.currentFile}
-            </p>
+                  : 'SIGNAL LOCKED // HOVER MAGIC WORKS SITE-WIDE'}
+              </p>
+            )}
 
             {preload.isSlowNetwork && (
               <div className="loader-slow-banner" role="status">
@@ -546,7 +533,7 @@ export default function LoadingScreen({
           </div>
           <div className="loader-ready-copy">
             <span className="loader-ready-badge">
-              100% SYNCED · {preload.totalCount} / {preload.totalCount} FILES READY
+              100% READY
             </span>
             <p className="loader-ready-prompt">CLICK PLAY TO ENTER SYNCHRONIZE SEASON 5</p>
           </div>

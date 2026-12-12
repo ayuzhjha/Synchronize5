@@ -933,6 +933,11 @@ export function mountSchedule3dScene({
       disposables.geometries.forEach((g) => g.dispose())
       disposables.materials.forEach((m) => m.dispose())
       disposables.textures.forEach((t) => t.dispose())
+      const gl = renderer.getContext?.()
+      if (gl) {
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+      }
       renderer.dispose()
     },
   }

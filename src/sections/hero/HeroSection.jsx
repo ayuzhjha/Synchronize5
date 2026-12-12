@@ -682,13 +682,20 @@ export default function HeroSection({
 
   const handleBrickPointerDown = useCallback(
     (e, brick) => {
-      if (e.button !== 0 || portalJumpState || isJumpscareBlocking) return
+      if ((e.pointerType !== 'touch' && e.button !== 0) || portalJumpState || isJumpscareBlocking) return
       e.preventDefault()
       preloadEventsPageChunk()
 
       const el = e.currentTarget
       const stage = stageRef.current
       if (!stage) return
+
+      const activePointerId = e.pointerId
+      try {
+        el.setPointerCapture?.(activePointerId)
+      } catch {
+        // Ignore if pointer capture is unsupported for this event
+      }
 
       const saved = brickOffsetsRef.current[brick.id] || { x: 0, y: 0 }
       const session = {
@@ -713,6 +720,7 @@ export default function HeroSection({
       el.classList.add('is-dragging')
 
       const onPointerMove = (moveEvent) => {
+        if (moveEvent.pointerId !== activePointerId) return
         const s = dragSessionRef.current
         if (!s || s.id !== brick.id) return
 
@@ -787,10 +795,18 @@ export default function HeroSection({
         }
       }
 
-      const endDrag = () => {
+      const endDrag = (endEvent) => {
+        if (endEvent && endEvent.pointerId !== activePointerId) return
         window.removeEventListener('pointermove', onPointerMove)
         window.removeEventListener('pointerup', endDrag)
         window.removeEventListener('pointercancel', endDrag)
+        try {
+          if (el.hasPointerCapture?.(activePointerId)) {
+            el.releasePointerCapture(activePointerId)
+          }
+        } catch {
+          // Ignore if already released
+        }
 
         const s = dragSessionRef.current
         dragSessionRef.current = null

@@ -866,6 +866,11 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
         sceneState.coreGroup = null
         plaqueTex?.dispose()
         disposables.forEach((item) => item?.dispose?.())
+        const gl = renderer?.getContext?.()
+        if (gl) {
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+        }
         renderer?.dispose()
       }
     } catch {

@@ -166,13 +166,34 @@ export default function EventsPage({ category = null, onNavigate }) {
   const [isGlitching, setIsGlitching] = useState(false)
   const effectiveDisplaySlug = liteAnimations ? displaySlug : activeSlug
   const effectiveIsGlitching = liteAnimations && isGlitching
-  const [search, setSearch] = useState('')
+  const initialParams =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
+  const [search, setSearch] = useState(() => initialParams?.get('q') || '')
   const [dayFilter, setDayFilter] = useState('all')
   const [venueFilter, setVenueFilter] = useState('all')
   const [sort, setSort] = useState('upcoming')
-  const [expandedId, setExpandedId] = useState(null)
+  const [expandedId, setExpandedId] = useState(() => initialParams?.get('event') || null)
   const [notice, setNotice] = useState('')
   const glitchTimersRef = useRef({ swap: 0, end: 0 })
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search)
+      const qParam = params.get('q')
+      const eventParam = params.get('event')
+      if (qParam !== null) setSearch(qParam)
+      if (eventParam !== null) {
+        setExpandedId(eventParam)
+        window.setTimeout(() => {
+          const target = document.querySelector(`[data-event-id="${CSS.escape(eventParam)}"]`)
+          target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }, 120)
+      }
+    }
+    syncFromUrl()
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
+  }, [category])
 
   useEffect(() => {
     preloadSmallGlitchAudio()
@@ -192,7 +213,8 @@ export default function EventsPage({ category = null, onNavigate }) {
     setIsGlitching(true)
     timers.swap = window.setTimeout(() => {
       setDisplaySlug(activeSlug)
-      setExpandedId(null)
+      const urlEvent = new URLSearchParams(window.location.search).get('event')
+      setExpandedId(urlEvent || null)
     }, 280)
     timers.end = window.setTimeout(() => {
       setIsGlitching(false)
@@ -455,6 +477,7 @@ export default function EventsPage({ category = null, onNavigate }) {
               return (
                 <article
                   key={event.id}
+                  data-event-id={event.id}
                   className={`events-page-card ${isExpanded ? 'is-expanded' : ''}`}
                   onMouseMove={handleCardTilt}
                   onMouseLeave={resetCardTilt}

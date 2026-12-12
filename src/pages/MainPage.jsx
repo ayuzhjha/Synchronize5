@@ -143,14 +143,6 @@ export default function MainPage({
       openApplication()
       return
     }
-    if (navId === 'search') {
-      setHudNotice({
-        kicker: 'SECTIONS // SYNCHRONIZE S5',
-        title: 'JUMP TO A SECTION',
-        detail: 'Use the left rail or right counter (01–05) to move between Home, About, Events, Schedule, and Sponsors.',
-      })
-      return
-    }
     const target = PAGE_SECTIONS.find((s) => s.navId === navId)
     if (target) {
       const wasCategoryOpen = Boolean(eventCategorySlug)

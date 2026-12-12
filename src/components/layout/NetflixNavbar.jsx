@@ -1,3 +1,9 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  EVENT_CATEGORIES,
+  EVENT_CATEGORY_LABELS,
+  EVENTS_PAGE_LIST,
+} from '../../data/eventsPageData'
 import { BrandMarkX } from '../../sections/hero/HeroIcons'
 import './NetflixNavbar.css'
 
@@ -110,7 +116,7 @@ function TeamsNavIcon() {
 }
 
 const RAIL_ITEMS = [
-  { id: 'search', label: 'Tracks', Icon: SearchNavIcon },
+  { id: 'search', label: 'Search', Icon: SearchNavIcon },
   { id: 'home', label: 'Home', Icon: HomeNavIcon },
   { id: 'about', label: 'About', Icon: SignalTvNavIcon },
   { id: 'events', label: 'Events', Icon: EventsNavIcon },
@@ -123,7 +129,113 @@ const RAIL_ITEMS = [
 export default function NetflixNavbar({
   activeId,
   onSelect,
+  onNavigate,
 }) {
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('all')
+  const [highlightedIdx, setHighlightedIdx] = useState(0)
+  const inputRef = useRef(null)
+
+  const navigateTo = useCallback(
+    (to) => {
+      if (onNavigate) {
+        onNavigate(to)
+        return
+      }
+      if (typeof window !== 'undefined') {
+        const url = new URL(to, window.location.origin)
+        const nextFull = `${url.pathname}${url.search}${url.hash}`
+        const curFull = `${window.location.pathname}${window.location.search}${window.location.hash}`
+        if (curFull !== nextFull) {
+          window.history.pushState({}, '', nextFull)
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        } else {
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        }
+        if (!url.hash) {
+          window.scrollTo(0, 0)
+        }
+      }
+    },
+    [onNavigate],
+  )
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return EVENTS_PAGE_LIST.filter((event) => {
+      if (categoryFilter !== 'all' && event.category !== categoryFilter) return false
+      if (!q) return true
+      const catLabel = EVENT_CATEGORY_LABELS[event.category] || ''
+      const haystack = `${event.name} ${event.tagline} ${catLabel} ${event.venue} ${event.dayLabel} ${event.teamSize}`.toLowerCase()
+      return haystack.includes(q)
+    })
+  }, [query, categoryFilter])
+
+  const openSearch = useCallback(() => {
+    setSearchOpen(true)
+    setHighlightedIdx(0)
+  }, [])
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false)
+  }, [])
+
+  const openEventResult = useCallback(
+    (event) => {
+      setSearchOpen(false)
+      navigateTo(`/events/${event.category}?event=${encodeURIComponent(event.id)}`)
+    },
+    [navigateTo],
+  )
+
+  const openAllResults = useCallback(() => {
+    const trimmed = query.trim()
+    setSearchOpen(false)
+    const base = categoryFilter === 'all' ? '/events' : `/events/${categoryFilter}`
+    navigateTo(trimmed ? `${base}?q=${encodeURIComponent(trimmed)}` : base)
+  }, [categoryFilter, navigateTo, query])
+
+  useEffect(() => {
+    if (!searchOpen) return undefined
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 20)
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setSearchOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [searchOpen])
+
+  useEffect(() => {
+    const onShortcut = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onShortcut)
+    return () => window.removeEventListener('keydown', onShortcut)
+  }, [])
+
+  const handleItemClick = (id) => {
+    if (id === 'search') {
+      if (searchOpen) {
+        closeSearch()
+      } else {
+        openSearch()
+      }
+      return
+    }
+    setSearchOpen(false)
+    onSelect?.(id)
+  }
+
   return (
     <>
       <aside
@@ -133,7 +245,7 @@ export default function NetflixNavbar({
         <button
           type="button"
           className="netflix-rail-brand"
-          onClick={() => onSelect('home')}
+          onClick={() => handleItemClick('home')}
           aria-label="Synchronize Season 5 Home"
         >
           <BrandMarkX className="netflix-rail-logo" />
@@ -145,14 +257,14 @@ export default function NetflixNavbar({
 
         <nav className="netflix-rail-nav" aria-label="Section navigation">
           {RAIL_ITEMS.map(({ id, label, Icon }) => {
-            const isActive = activeId === id
+            const isActive = id === 'search' ? searchOpen : activeId === id
             return (
               <button
                 key={id}
                 type="button"
                 className={`netflix-rail-item ${isActive ? 'is-active' : ''}`}
-                onClick={() => onSelect(id)}
-                title={label}
+                onClick={() => handleItemClick(id)}
+                title={id === 'search' ? 'Search Events (Ctrl+K)' : label}
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span className="netflix-rail-icon-wrap">
@@ -168,14 +280,14 @@ export default function NetflixNavbar({
 
       {/* Mobile bottom Netflix-style dock */}
       <nav className="netflix-mobile-dock" aria-label="Mobile navigation">
-        {RAIL_ITEMS.filter((item) => item.id !== 'search').map(({ id, label, Icon }) => {
-          const isActive = activeId === id
+        {RAIL_ITEMS.map(({ id, label, Icon }) => {
+          const isActive = id === 'search' ? searchOpen : activeId === id
           return (
             <button
               key={id}
               type="button"
               className={`netflix-dock-item ${isActive ? 'is-active' : ''}`}
-              onClick={() => onSelect(id)}
+              onClick={() => handleItemClick(id)}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
             >
@@ -187,6 +299,170 @@ export default function NetflixNavbar({
           )
         })}
       </nav>
+
+      {searchOpen && (
+        <div
+          className="nav-search-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search Synchronize 5.0 events"
+          onClick={closeSearch}
+        >
+          <div className="nav-search-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="nav-search-input-row">
+              <span className="nav-search-icon" aria-hidden="true">
+                <SearchNavIcon />
+              </span>
+              <input
+                ref={inputRef}
+                type="search"
+                className="nav-search-input"
+                placeholder="Search events, categories, venues, day..."
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setHighlightedIdx(0)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault()
+                    setHighlightedIdx((prev) =>
+                      results.length ? (prev + 1) % results.length : 0,
+                    )
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault()
+                    setHighlightedIdx((prev) =>
+                      results.length ? (prev - 1 + results.length) % results.length : 0,
+                    )
+                  } else if (e.key === 'Enter') {
+                    e.preventDefault()
+                    const target = results[highlightedIdx] || results[0]
+                    if (target) {
+                      openEventResult(target)
+                    } else {
+                      openAllResults()
+                    }
+                  }
+                }}
+              />
+              {query && (
+                <button
+                  type="button"
+                  className="nav-search-clear"
+                  onClick={() => {
+                    setQuery('')
+                    setHighlightedIdx(0)
+                    inputRef.current?.focus()
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                type="button"
+                className="nav-search-close"
+                onClick={closeSearch}
+                aria-label="Close search"
+              >
+                ESC
+              </button>
+            </div>
+
+            <div className="nav-search-chips" role="tablist" aria-label="Filter by track">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={categoryFilter === 'all'}
+                className={`nav-search-chip ${categoryFilter === 'all' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setCategoryFilter('all')
+                  setHighlightedIdx(0)
+                }}
+              >
+                All ({EVENTS_PAGE_LIST.length})
+              </button>
+              {EVENT_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={categoryFilter === cat.slug}
+                  className={`nav-search-chip ${categoryFilter === cat.slug ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setCategoryFilter(cat.slug)
+                    setHighlightedIdx(0)
+                  }}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="nav-search-results">
+              {results.length === 0 ? (
+                <div className="nav-search-empty">
+                  <p>No events match &ldquo;{query}&rdquo;.</p>
+                  <button
+                    type="button"
+                    className="nav-search-reset-btn"
+                    onClick={() => {
+                      setQuery('')
+                      setCategoryFilter('all')
+                      inputRef.current?.focus()
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              ) : (
+                results.map((event, idx) => (
+                  <button
+                    key={event.id}
+                    type="button"
+                    className={`nav-search-item ${idx === highlightedIdx ? 'is-highlighted' : ''}`}
+                    onMouseEnter={() => setHighlightedIdx(idx)}
+                    onClick={() => openEventResult(event)}
+                  >
+                    <img
+                      src={event.img}
+                      alt=""
+                      className="nav-search-thumb"
+                      loading="lazy"
+                    />
+                    <span className="nav-search-item-body">
+                      <span className="nav-search-item-top">
+                        <strong>{event.name}</strong>
+                        <span className="nav-search-cat-pill">
+                          {EVENT_CATEGORY_LABELS[event.category]}
+                        </span>
+                      </span>
+                      <span className="nav-search-item-meta">
+                        {event.dayLabel} &bull; {event.venue} &bull; {event.teamSize}
+                      </span>
+                    </span>
+                    <span className="nav-search-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+
+            <div className="nav-search-footer">
+              <span>
+                {results.length} {results.length === 1 ? 'event' : 'events'} found
+              </span>
+              <button
+                type="button"
+                className="nav-search-all-btn"
+                onClick={openAllResults}
+              >
+                Open in Events Page →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }
