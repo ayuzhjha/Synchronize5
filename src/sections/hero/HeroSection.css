@@ -46,7 +46,7 @@
 .hero-bg-photo {
   position: absolute;
   inset: -4%;
-  background-image: url('/images/backgrounds/hero-bg.png');
+  background-image: url('/images/backgrounds/hero-bg.webp');
   background-size: cover;
   background-position: center 52%;
   background-repeat: no-repeat;

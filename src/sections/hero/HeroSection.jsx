@@ -94,7 +94,7 @@ const FLOATING_BRICKS = [
     category: 'TECHNICAL',
     title: 'Technical',
     detail: '24-Hour Hybrid Hackathon & DSA-Based Coding Competition.',
-    img: '/images/hero/bricks/brick-4.png',
+    img: '/images/hero/bricks/brick-4.webp',
     slotClass: 'brick-slot-technical',
     side: 'left',
     Icon: CodeBrickIcon,
@@ -104,7 +104,7 @@ const FLOATING_BRICKS = [
     category: 'ROBOTICS',
     title: 'Robotics',
     detail: 'Robo Sumo War, Robo Line Follower & Robo Soccer.',
-    img: '/images/hero/bricks/brick-2.png',
+    img: '/images/hero/bricks/brick-2.webp',
     slotClass: 'brick-slot-robotics',
     side: 'left',
     Icon: RobotArmBrickIcon,
@@ -114,7 +114,7 @@ const FLOATING_BRICKS = [
     category: 'ESPORTS',
     title: 'Esports',
     detail: 'BGMI Tournament & Free Fire survival squad brackets.',
-    img: '/images/hero/bricks/brick-1.png',
+    img: '/images/hero/bricks/brick-1.webp',
     slotClass: 'brick-slot-esports',
     side: 'left',
     Icon: GamepadBrickIcon,
@@ -124,7 +124,7 @@ const FLOATING_BRICKS = [
     category: 'CULTURAL',
     title: 'Cultural',
     detail: 'Singing & Dancing showcases on the main stage.',
-    img: '/images/hero/bricks/brick-3.png',
+    img: '/images/hero/bricks/brick-3.webp',
     slotClass: 'brick-slot-cultural',
     side: 'right',
     Icon: MediaDesignBrickIcon,
@@ -134,7 +134,7 @@ const FLOATING_BRICKS = [
     category: 'SPORTS',
     title: 'Sports',
     detail: 'Fast-paced Futsal Tournament under the floodlights.',
-    img: '/images/hero/bricks/brick-5.png',
+    img: '/images/hero/bricks/brick-5.webp',
     slotClass: 'brick-slot-sports',
     side: 'right',
     Icon: CyberBrickIcon,
@@ -144,7 +144,7 @@ const FLOATING_BRICKS = [
     category: 'IDEATHON & QUESTS',
     title: 'Ideathon & More',
     detail: 'Startup Ideathon pitches & themed Escape Room quests.',
-    img: '/images/hero/bricks/brick-2.png',
+    img: '/images/hero/bricks/brick-2.webp',
     slotClass: 'brick-slot-nontech',
     side: 'right',
     Icon: InnovationBrickIcon,
@@ -152,9 +152,9 @@ const FLOATING_BRICKS = [
 ]
 
 const AMBIENT_SHARDS = [
-  { src: '/images/hero/bricks/brick-10.png', className: 'shard-1 shard-left' },
-  { src: '/images/hero/bricks/brick-11.png', className: 'shard-2 shard-right' },
-  { src: '/images/hero/bricks/brick-12.png', className: 'shard-3 shard-right' },
+  { src: '/images/hero/bricks/brick-10.webp', className: 'shard-1 shard-left' },
+  { src: '/images/hero/bricks/brick-11.webp', className: 'shard-2 shard-right' },
+  { src: '/images/hero/bricks/brick-12.webp', className: 'shard-3 shard-right' },
 ]
 
 const CRT_SIGNALS = [
@@ -1769,7 +1769,7 @@ export default function HeroSection({
               {liteEffects && <div className="portal-ground-glow" aria-hidden="true" />}
               <img
                 ref={portalLogoRef}
-                src="/images/brand/main-logo.png"
+                src="/images/brand/main-logo.webp"
                 alt=""
                 aria-hidden="true"
                 className="portal-main-logo"
@@ -1777,7 +1777,7 @@ export default function HeroSection({
               />
               {liteEffects && <div ref={portalAuraRef} className="portal-inner-aura" aria-hidden="true" />}
               <img
-                src="/images/hero/portal.png"
+                src="/images/hero/portal.webp"
                 alt=""
                 aria-hidden="true"
                 className="hero-portal-img"
@@ -1809,14 +1809,14 @@ export default function HeroSection({
               {liteEffects && liteAnimations && (
                 <>
                   <img
-                    src="/images/hero/portal.png"
+                    src="/images/hero/portal.webp"
                     alt=""
                     aria-hidden="true"
                     className="portal-glitch-layer portal-glitch-r"
                     draggable="false"
                   />
                   <img
-                    src="/images/hero/portal.png"
+                    src="/images/hero/portal.webp"
                     alt=""
                     aria-hidden="true"
                     className="portal-glitch-layer portal-glitch-c"
@@ -2001,7 +2001,7 @@ export default function HeroSection({
                 onEnded={handleNextSong}
               />
 
-              <img src="/images/hero/tv.png" alt="Synchronize Season 5 retro CRT terminal at XIM University" className="hero-tv-img" draggable="false" />
+              <img src="/images/hero/tv.webp" alt="Synchronize Season 5 retro CRT terminal at XIM University" className="hero-tv-img" draggable="false" />
               {heroTvPhase === 'glitching' && (
                 <span className="hero-tv-glitch-scan" aria-hidden="true" />
               )}

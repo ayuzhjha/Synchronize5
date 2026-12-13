@@ -419,7 +419,7 @@ export default function AboutSection() {
               }}
             >
               <img
-                src="/images/about/sync4-frame.png"
+                src="/images/about/sync4-frame.webp"
                 alt="SCSE Synchronize technical fest crew photo at XIM University"
                 className="about-sync4-img"
                 draggable="false"
@@ -472,7 +472,7 @@ export default function AboutSection() {
                     : 'SIGNAL // PLAYBACK READY'}
               </span>
               <img
-                src="/images/about/about-tv.png"
+                src="/images/about/about-tv.webp"
                 alt="Retro CRT TV displaying XIM University SCSE campus scan"
                 className="about-tv-img"
                 draggable="false"

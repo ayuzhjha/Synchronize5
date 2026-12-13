@@ -14,17 +14,17 @@ import './EventsSection.css'
 
 const STAND_ASSETS = {
   events: {
-    src: '/images/events/stand-events.png',
+    src: '/images/events/stand-events.webp',
     alt: 'Featured Events telemetry stand',
     keyOuterBg: false,
   },
   schedule: {
-    src: '/images/events/stand-schedule.png',
+    src: '/images/events/stand-schedule.webp',
     alt: 'Event Schedule telemetry stand',
     keyOuterBg: false,
   },
   sponsors: {
-    src: '/images/events/stand-sponsors.png',
+    src: '/images/events/stand-sponsors.webp',
     alt: 'Our Sponsors telemetry stand',
     keyOuterBg: true,
   },
@@ -691,7 +691,7 @@ export default function EventsSection({ onNavigate }) {
             onMouseLeave={() => setIsBannerHovered(false)}
           >
             <img
-              src="/images/events/rock-banner.png"
+              src="/images/events/rock-banner.webp"
               alt=""
               aria-hidden="true"
               className="rock-banner-img"

@@ -20,7 +20,7 @@
 }
 
 .sections-bg-base {
-  background-image: url('/images/backgrounds/bg-3.png');
+  background-image: url('/images/backgrounds/bg-3.webp');
   z-index: 0;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .sections-bg-reveal {
-  background-image: url('/images/backgrounds/bg-x.png');
+  background-image: url('/images/backgrounds/bg-x.webp');
   z-index: 2;
   opacity: 0;
   transition: opacity 280ms ease-out;

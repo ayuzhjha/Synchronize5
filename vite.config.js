@@ -26,10 +26,10 @@ function classifyAssetPriority(relPath, type) {
   const lower = relPath.toLowerCase()
   if (lower === '/audio/sfx/intro.mp3' || type === 'font') return 0
   if (
-    lower === '/images/brand/main-logo.png' ||
-    lower === '/images/backgrounds/hero-bg.png' ||
-    lower === '/images/hero/portal.png' ||
-    lower === '/images/hero/tv.png' ||
+    lower === '/images/brand/main-logo.webp' ||
+    lower === '/images/backgrounds/hero-bg.webp' ||
+    lower === '/images/hero/portal.webp' ||
+    lower === '/images/hero/tv.webp' ||
     lower.startsWith('/images/hero/bricks/') ||
     lower === '/audio/sfx/intro-audio.mp3' ||
     lower === '/audio/sfx/clock.mp3' ||

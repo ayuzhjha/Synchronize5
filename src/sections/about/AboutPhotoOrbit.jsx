@@ -9,7 +9,7 @@ const ORBIT_PHOTOS = [
     num: '01',
     title: 'SYNCHRONIZE #4',
     subtitle: 'The Archive Crew Frame',
-    src: '/images/about/sync4-frame.png',
+    src: '/images/about/sync4-frame.webp',
     isFramedArchive: true,
   },
   {
@@ -24,28 +24,28 @@ const ORBIT_PHOTOS = [
     num: '03',
     title: 'THE RIFT GATE',
     subtitle: 'Season 5 Awakening',
-    src: '/images/backgrounds/hero-bg.png',
+    src: '/images/backgrounds/hero-bg.webp',
   },
   {
     id: 'upside-campus',
     num: '04',
     title: 'ASHEN QUAD',
     subtitle: 'Beyond the Campus',
-    src: '/images/backgrounds/bg-3.png',
+    src: '/images/backgrounds/bg-3.webp',
   },
   {
     id: 'hawkins-crew',
     num: '05',
     title: 'SIGNAL BREACH',
     subtitle: 'The Midnight Watch',
-    src: '/images/backgrounds/bg-x.png',
+    src: '/images/backgrounds/bg-x.webp',
   },
   {
     id: 'rift-monolith',
     num: '06',
     title: 'EMBER HORIZON',
     subtitle: 'Echoes of Season 4',
-    src: '/images/events/rock-banner.png',
+    src: '/images/events/rock-banner.webp',
   },
 ]
 

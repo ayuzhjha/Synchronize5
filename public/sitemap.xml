@@ -9,11 +9,11 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://synchronize-xim.in/images/backgrounds/hero-bg.png</image:loc>
+      <image:loc>https://synchronize-xim.in/images/backgrounds/hero-bg.webp</image:loc>
       <image:title>Synchronize Season 5 — XIM University Annual Technical Fest</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://synchronize-xim.in/images/brand/main-logo.png</image:loc>
+      <image:loc>https://synchronize-xim.in/images/brand/main-logo.webp</image:loc>
       <image:title>Synchronize Season 5 Official Logo</image:title>
     </image:image>
   </url>
