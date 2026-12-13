@@ -73,14 +73,6 @@ function TimelineNavIcon() {
   )
 }
 
-function PlusRegisterIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 4.5V19.5M4.5 12H19.5" stroke="currentColor" strokeWidth="1.95" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 function SponsorsNavIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -125,7 +117,6 @@ const RAIL_ITEMS = [
   { id: 'schedule', label: 'Schedule', Icon: TimelineNavIcon },
   { id: 'teams', label: 'Teams', Icon: TeamsNavIcon },
   { id: 'sponsors', label: 'Sponsors', Icon: SponsorsNavIcon },
-  { id: 'register', label: 'Register', Icon: PlusRegisterIcon },
 ]
 
 export default function NetflixNavbar({

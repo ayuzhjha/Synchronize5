@@ -10,7 +10,6 @@ const LoadingScreen = lazy(() => import('./components/effects/LoadingScreen'))
 const MainPage = lazy(loadMainPage)
 const TeamsPage = lazy(() => import('./pages/TeamsPage'))
 const EventsPage = lazy(() => import('./pages/EventsPage'))
-const AdminPage = lazy(() => import('./pages/AdminPage'))
 const Schedule3DPage = lazy(() => import('./pages/Schedule3DPage'))
 
 initIntroSessionTracker()
@@ -60,7 +59,6 @@ function App() {
   }, [])
 
   const normalizedPath = navLocation.pathname.replace(/\/+$/, '') || '/'
-  const isAdminPage = normalizedPath === '/admin'
   const isTeamsPage = normalizedPath === '/teams' || normalizedPath === '/team'
   const isSchedule3DPage =
     normalizedPath === '/schedule-3d' || normalizedPath === '/schedule/3d'
@@ -109,11 +107,7 @@ function App() {
         </Suspense>
       )}
 
-      {isAdminPage ? (
-        <Suspense fallback={null}>
-          <AdminPage onNavigate={navigate} />
-        </Suspense>
-      ) : isSchedule3DPage ? (
+      {isSchedule3DPage ? (
         <Suspense
           fallback={
             <div
@@ -168,7 +162,6 @@ function App() {
               heroReady={!loading}
               eventCategorySlug={trackSlug}
               initialHash={navLocation.hash}
-              initialSearch={navLocation.search}
               onNavigate={navigate}
             />
           </Suspense>

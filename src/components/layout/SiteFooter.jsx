@@ -977,7 +977,7 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
 
     if (item.id === 'home') {
       const path = typeof window !== 'undefined' ? window.location.pathname : '/'
-      if (path === '/' && !window.location.search.includes('register=1')) {
+      if (path === '/') {
         window.scrollTo({ top: 0, behavior: 'smooth' })
       } else {
         onNavigate?.('/')

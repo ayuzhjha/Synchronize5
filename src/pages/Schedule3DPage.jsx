@@ -107,10 +107,6 @@ export default function Schedule3DPage({ onNavigate }) {
       onNavigate?.('/events')
       return
     }
-    if (navId === 'register') {
-      onNavigate?.('/?register=1')
-      return
-    }
     if (navId === 'about' || navId === 'sponsors') {
       onNavigate?.(`/#${navId}`)
       return

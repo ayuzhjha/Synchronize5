@@ -342,7 +342,6 @@ const HeroCountdownBox = memo(function HeroCountdownBox({
 export default function HeroSection({
   heroReady = true,
   playIntroOnLoad = true,
-  onOpenRegister,
   onInspectBrick,
   onOpenBrickLink,
   onPortalJumpStart,

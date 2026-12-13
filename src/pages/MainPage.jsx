@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import HeroSection from '../sections/hero/HeroSection'
 import AboutSection from '../sections/about/AboutSection'
 import EventsSection from '../sections/events/EventsSection'
@@ -10,7 +10,6 @@ import './MainPage.css'
 
 const SiteFooter = lazy(() => import('../components/layout/SiteFooter'))
 const TrackPage = lazy(() => import('./TrackPage'))
-const CampusAmbassadorPage = lazy(() => import('./CampusAmbassadorPage'))
 
 const PAGE_SECTIONS = [
   { id: 'hero', navId: 'home', num: '01', label: 'Hero' },
@@ -36,15 +35,10 @@ export default function MainPage({
   heroReady = true,
   eventCategorySlug = null,
   initialHash = '',
-  initialSearch = '',
   onNavigate,
 }) {
   const containerRef = useRef(null)
   const pageSectionsRef = useRef(null)
-  const [hasOpenedApplication, setHasOpenedApplication] = useState(false)
-  const [showApplicationState, setShowApplicationState] = useState(false)
-  const isRegisterQuery = Boolean(initialSearch && initialSearch.includes('register=1'))
-  const showApplication = showApplicationState || isRegisterQuery
   const [activeSectionId, setActiveSectionId] = useState('hero')
   const [hudNotice, setHudNotice] = useState(null)
   const [isHeroTimerHovered, setIsHeroTimerHovered] = useState(false)
@@ -55,15 +49,15 @@ export default function MainPage({
     if (!initialHash) {
       window.scrollTo(0, 0)
     }
-  }, [showApplication, initialHash])
+  }, [initialHash])
 
   useEffect(() => {
-    if (!initialHash || showApplication) return undefined
+    if (!initialHash) return undefined
     const targetId = initialHash.replace(/^#/, '')
     if (!targetId) return undefined
     const rafId = window.requestAnimationFrame(() => scrollToSection(targetId))
     return () => window.cancelAnimationFrame(rafId)
-  }, [initialHash, showApplication])
+  }, [initialHash])
 
   useEffect(() => {
     if (!hudNotice) return undefined
@@ -73,8 +67,6 @@ export default function MainPage({
 
   // Sync active section across Hero, About, Events, Schedule, and Sponsors
   useEffect(() => {
-    if (showApplication) return undefined
-
     const updateActiveFromScroll = () => {
       const vh = window.innerHeight || 900
       if (window.scrollY < vh * 0.45) {
@@ -102,45 +94,16 @@ export default function MainPage({
       window.removeEventListener('scroll', updateActiveFromScroll)
       window.removeEventListener('resize', updateActiveFromScroll)
     }
-  }, [showApplication])
+  }, [])
 
   const activeNavId =
     PAGE_SECTIONS.find((s) => s.id === activeSectionId)?.navId || 'home'
-
-  const openApplication = () => {
-    setIsHeroTimerHovered(false)
-    setIsPortalJumping(false)
-    if (eventCategorySlug) {
-      onNavigate?.('/')
-    }
-    setHasOpenedApplication(true)
-    setShowApplicationState(true)
-  }
-
-  const handleApplicationBack = useCallback(() => {
-    setShowApplicationState(false)
-    if (isRegisterQuery) {
-      onNavigate?.('/')
-    }
-  }, [isRegisterQuery, onNavigate])
-
-  const handleApplicationFooterNavigate = useCallback(
-    (to) => {
-      setShowApplicationState(false)
-      onNavigate?.(to)
-    },
-    [onNavigate],
-  )
 
   const handleNavSelect = (navId) => {
     if (navId === 'teams') {
       setIsHeroTimerHovered(false)
       setIsPortalJumping(false)
       onNavigate?.('/teams')
-      return
-    }
-    if (navId === 'register') {
-      openApplication()
       return
     }
     const target = PAGE_SECTIONS.find((s) => s.navId === navId)
@@ -172,115 +135,107 @@ export default function MainPage({
             : ''
       }`}
     >
-      {showApplication ? (
-        <Suspense fallback={null}>
-          <CampusAmbassadorPage
-            onBack={handleApplicationBack}
-            onFooterNavigate={handleApplicationFooterNavigate}
-          />
-        </Suspense>
+      <SectionsBackdrop boundsRef={pageSectionsRef} />
+      <NetflixNavbar
+        activeId={eventCategorySlug ? 'events' : activeNavId}
+        onSelect={handleNavSelect}
+      />
+
+      {eventCategorySlug ? (
+        <>
+          <Suspense fallback={null}>
+            <TrackPage
+              category={eventCategorySlug}
+              onBack={() => onNavigate?.('/')}
+            />
+          </Suspense>
+          <Suspense fallback={null}>
+            <SiteFooter hasLeftRail onNavigate={onNavigate} />
+          </Suspense>
+        </>
       ) : (
         <>
-          <SectionsBackdrop boundsRef={pageSectionsRef} />
-          <NetflixNavbar
-            activeId={eventCategorySlug ? 'events' : activeNavId}
-            onSelect={handleNavSelect}
+          <SectionStepper
+            items={PAGE_SECTIONS}
+            activeId={activeSectionId}
+            onSelect={(item) => {
+              setActiveSectionId(item.id)
+              scrollToSection(item.id)
+            }}
           />
 
-          {eventCategorySlug ? (
-            <>
-              <Suspense fallback={null}>
-                <TrackPage
-                  category={eventCategorySlug}
-                  onBack={() => onNavigate?.('/')}
-                />
-              </Suspense>
-              <Suspense fallback={null}>
-                <SiteFooter hasLeftRail onNavigate={onNavigate} />
-              </Suspense>
-            </>
-          ) : (
-            <>
-              <SectionStepper
-                items={PAGE_SECTIONS}
-                activeId={activeSectionId}
-                onSelect={(item) => {
-                  setActiveSectionId(item.id)
-                  scrollToSection(item.id)
-                }}
-              />
+          <HeroSection
+            heroReady={heroReady}
+            playIntroOnLoad={heroReady}
+            onTimerHoverChange={setIsHeroTimerHovered}
+            onJumpscareModeChange={(mode) => {
+              if (mode !== 'idle') setHudNotice(null)
+              setJumpscareMode(mode)
+            }}
+            onPortalJumpStart={() => {
+              setHudNotice(null)
+              setIsPortalJumping(true)
+            }}
+            onOpenBrickLink={(brick) => {
+              setIsPortalJumping(false)
+              setHudNotice(null)
+              onNavigate?.(`/events/${brick.id}`)
+            }}
+            onInspectBrick={(brick) =>
+              setHudNotice({
+                id: brick.id,
+                kicker: 'TRACK MODULE DETECTED',
+                title: brick.title.toUpperCase(),
+                detail: brick.detail,
+              })
+            }
+          />
 
-              <HeroSection
-                heroReady={heroReady}
-                playIntroOnLoad={heroReady && !hasOpenedApplication}
-                onOpenRegister={openApplication}
-                onTimerHoverChange={setIsHeroTimerHovered}
-                onJumpscareModeChange={(mode) => {
-                  if (mode !== 'idle') setHudNotice(null)
-                  setJumpscareMode(mode)
-                }}
-                onPortalJumpStart={() => {
-                  setHudNotice(null)
-                  setIsPortalJumping(true)
-                }}
-                onOpenBrickLink={(brick) => {
-                  setIsPortalJumping(false)
-                  setHudNotice(null)
-                  onNavigate?.(`/events/${brick.id}`)
-                }}
-                onInspectBrick={(brick) =>
-                  setHudNotice({
-                    kicker: 'TRACK MODULE DETECTED',
-                    title: brick.title.toUpperCase(),
-                    detail: brick.detail,
-                  })
-                }
-              />
+          <div ref={pageSectionsRef} className="page-sections">
+            <AboutSection />
 
-              <div ref={pageSectionsRef} className="page-sections">
-                <AboutSection />
+            <EventsSection onNavigate={onNavigate} />
 
-                <EventsSection onNavigate={onNavigate} />
-
-                <Suspense fallback={null}>
-                  <SiteFooter hasLeftRail onNavigate={onNavigate} />
-                </Suspense>
-              </div>
-            </>
-          )}
-
-          {hudNotice && (
-            <div className="hero-hud-toast" role="status" aria-live="polite">
-              <div className="hero-hud-toast-inner">
-                <div className="toast-copy">
-                  <span className="toast-kicker">{hudNotice.kicker}</span>
-                  <strong className="toast-title">{hudNotice.title}</strong>
-                  <p className="toast-detail">{hudNotice.detail}</p>
-                </div>
-                <div className="toast-actions">
-                  <button
-                    type="button"
-                    className="toast-cta"
-                    onClick={() => {
-                      setHudNotice(null)
-                      openApplication()
-                    }}
-                  >
-                    Apply Now
-                  </button>
-                  <button
-                    type="button"
-                    className="toast-close"
-                    aria-label="Dismiss notification"
-                    onClick={() => setHudNotice(null)}
-                  >
-                    &times;
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+            <Suspense fallback={null}>
+              <SiteFooter hasLeftRail onNavigate={onNavigate} />
+            </Suspense>
+          </div>
         </>
+      )}
+
+      {hudNotice && (
+        <div className="hero-hud-toast" role="status" aria-live="polite">
+          <div className="hero-hud-toast-inner">
+            <div className="toast-copy">
+              <span className="toast-kicker">{hudNotice.kicker}</span>
+              <strong className="toast-title">{hudNotice.title}</strong>
+              <p className="toast-detail">{hudNotice.detail}</p>
+            </div>
+            <div className="toast-actions">
+              {hudNotice.id && (
+                <button
+                  type="button"
+                  className="toast-cta"
+                  onClick={() => {
+                    const targetId = hudNotice.id
+                    setHudNotice(null)
+                    onNavigate?.(`/events/${targetId}`)
+                  }}
+                >
+                  Open Track
+                </button>
+              )}
+              <button
+                type="button"
+                className="toast-close"
+                aria-label="Dismiss notification"
+                onClick={() => setHudNotice(null)}
+              >
+                &times;
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   )

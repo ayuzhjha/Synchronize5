@@ -181,10 +181,6 @@ export default function TeamsPage({ onNavigate }) {
       onNavigate?.('/events')
       return
     }
-    if (navId === 'register') {
-      onNavigate?.('/?register=1')
-      return
-    }
     if (navId === 'about' || navId === 'schedule' || navId === 'sponsors') {
       onNavigate?.(`/#${navId}`)
       return

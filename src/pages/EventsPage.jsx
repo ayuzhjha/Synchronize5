@@ -261,10 +261,6 @@ export default function EventsPage({ category = null, onNavigate }) {
       onNavigate?.('/teams')
       return
     }
-    if (navId === 'register') {
-      onNavigate?.('/?register=1')
-      return
-    }
     if (navId === 'about' || navId === 'schedule' || navId === 'sponsors') {
       onNavigate?.(`/#${navId}`)
       return
