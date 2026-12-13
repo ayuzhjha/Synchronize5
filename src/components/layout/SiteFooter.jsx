@@ -235,13 +235,13 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
     const observer =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
-            (entries) => {
-              isIntersecting = entries.some((entry) => entry.isIntersecting)
-              setFooterInView(isIntersecting)
-              updateScrollTopVisibility()
-            },
-            { threshold: 0.08 },
-          )
+          (entries) => {
+            isIntersecting = entries.some((entry) => entry.isIntersecting)
+            setFooterInView(isIntersecting)
+            updateScrollTopVisibility()
+          },
+          { threshold: 0.08 },
+        )
         : null
 
     observer?.observe(footerEl)
@@ -619,21 +619,21 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
       const ringsGroup = new THREE.Group()
       coreGroup.add(ringsGroup)
 
-      ;[
-        { r: 1.9, tube: 0.03, color: 0xff1e38, tiltX: 1.15, tiltZ: 0.35, speed: 0.58 },
-        { r: 2.25, tube: 0.022, color: 0xff4d67, tiltX: 1.38, tiltZ: -0.45, speed: -0.44 },
-        { r: 2.55, tube: 0.018, color: 0x00b4ff, tiltX: 0.95, tiltZ: 0.65, speed: 0.3 },
-      ].forEach((cfg) => {
-        const ring = new THREE.Mesh(
-          track(new THREE.TorusGeometry(cfg.r, cfg.tube, 8, 52, Math.PI * 1.65)),
-          track(new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.88 })),
-        )
-        ring.rotation.x = cfg.tiltX
-        ring.rotation.z = cfg.tiltZ
-        ring.userData = { speed: cfg.speed }
-        ringsGroup.add(ring)
-        ringMeshes.push(ring)
-      })
+        ;[
+          { r: 1.9, tube: 0.03, color: 0xff1e38, tiltX: 1.15, tiltZ: 0.35, speed: 0.58 },
+          { r: 2.25, tube: 0.022, color: 0xff4d67, tiltX: 1.38, tiltZ: -0.45, speed: -0.44 },
+          { r: 2.55, tube: 0.018, color: 0x00b4ff, tiltX: 0.95, tiltZ: 0.65, speed: 0.3 },
+        ].forEach((cfg) => {
+          const ring = new THREE.Mesh(
+            track(new THREE.TorusGeometry(cfg.r, cfg.tube, 8, 52, Math.PI * 1.65)),
+            track(new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.88 })),
+          )
+          ring.rotation.x = cfg.tiltX
+          ring.rotation.z = cfg.tiltZ
+          ring.userData = { speed: cfg.speed }
+          ringsGroup.add(ring)
+          ringMeshes.push(ring)
+        })
 
       const rockCount = lowEnd || isMobile ? 8 : 16
       const rockMat = track(
@@ -670,17 +670,17 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
       const cableMat = track(
         new THREE.MeshStandardMaterial({ color: 0x0d0912, metalness: 0.72, roughness: 0.38 }),
       )
-      ;[
-        [new THREE.Vector3(-10, 4.2, -3), new THREE.Vector3(-7.6, 1.3, -1.5), new THREE.Vector3(-8.2, -2.6, -2)],
-        [new THREE.Vector3(10.2, 4.0, -3.5), new THREE.Vector3(7.6, 1.0, -1.8), new THREE.Vector3(8.4, -2.6, -2.2)],
-      ].forEach((pts) => {
-        scene.add(
-          new THREE.Mesh(
-            track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.085, 6, false)),
-            cableMat,
-          ),
-        )
-      })
+        ;[
+          [new THREE.Vector3(-10, 4.2, -3), new THREE.Vector3(-7.6, 1.3, -1.5), new THREE.Vector3(-8.2, -2.6, -2)],
+          [new THREE.Vector3(10.2, 4.0, -3.5), new THREE.Vector3(7.6, 1.0, -1.8), new THREE.Vector3(8.4, -2.6, -2.2)],
+        ].forEach((pts) => {
+          scene.add(
+            new THREE.Mesh(
+              track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.085, 6, false)),
+              cableMat,
+            ),
+          )
+        })
 
       crimsonParticles = createParticles(lowEnd || isMobile ? 60 : 160, 0xff2a4b, 0.08, 22, 10, 16)
       blueParticles = createParticles(lowEnd || isMobile ? 45 : 120, 0x00b4ff, 0.06, 24, 10, 18)
@@ -832,15 +832,15 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
       const visibilityObserver =
         typeof IntersectionObserver !== 'undefined'
           ? new IntersectionObserver(
-              (entries) => {
-                isNearViewport = entries.some((entry) => entry.isIntersecting)
-                if (isNearViewport) {
-                  alignStructureToSlot()
-                  startLoop()
-                }
-              },
-              { rootMargin: '240px 0px' },
-            )
+            (entries) => {
+              isNearViewport = entries.some((entry) => entry.isIntersecting)
+              if (isNearViewport) {
+                alignStructureToSlot()
+                startLoop()
+              }
+            },
+            { rootMargin: '240px 0px' },
+          )
           : null
       visibilityObserver?.observe(footerEl)
 
@@ -1255,19 +1255,19 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
                       </svg>
                       <div className="sync-hotline-list">
                         <a
-                          href="tel:+919876543210"
+                          href="tel:+919855387275"
                           className="sync-hotline-link"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <span className="sync-hotline-num">+91 98765 43210</span> &mdash; Aditya mohanty{' '}
+                          <span className="sync-hotline-num">+91 98553 87275</span> &mdash; Srimad Snehasis{' '}
                           <span className="sync-hotline-role">(Event Help)</span>
                         </a>
                         <a
-                          href="tel:+919123456789"
+                          href="tel:+918093909556"
                           className="sync-hotline-link"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <span className="sync-hotline-num">+91 91234 56789</span> &mdash; mohanty aditya{' '}
+                          <span className="sync-hotline-num">+91 80939 09556</span> &mdash; Sadhna Routray{' '}
                           <span className="sync-hotline-role">(General Queries)</span>
                         </a>
                       </div>
@@ -1314,13 +1314,12 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
                       </button>
                     </div>
                     <p
-                      className={`sync-subscribe-feedback ${
-                        subscribeFeedback.tone === 'warn'
+                      className={`sync-subscribe-feedback ${subscribeFeedback.tone === 'warn'
                           ? 'is-warn'
                           : subscribeFeedback.tone === 'ok'
                             ? 'is-ok'
                             : ''
-                      }`}
+                        }`}
                       aria-live="polite"
                     >
                       {subscribeFeedback.text}
@@ -1469,9 +1468,8 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
               onClick={handleScrollToTop}
               aria-label="Scroll to top"
               title="Scroll to top"
-              className={`sync-scroll-top-btn ${scrollTopVisible ? 'is-visible' : ''} ${
-                hasLeftRail ? 'has-mobile-dock' : ''
-              }`}
+              className={`sync-scroll-top-btn ${scrollTopVisible ? 'is-visible' : ''} ${hasLeftRail ? 'has-mobile-dock' : ''
+                }`}
             >
               <svg
                 className="sync-scroll-top-icon"
@@ -1491,9 +1489,8 @@ export default function SiteFooter({ onNavigate, hasLeftRail = true }) {
               id="hud-toast"
               role="status"
               aria-live="polite"
-              className={`sync-hud-toast ${toastVisible ? 'is-visible' : ''} ${
-                scrollTopVisible ? 'with-scroll-top' : ''
-              } ${hasLeftRail ? 'has-mobile-dock' : ''}`}
+              className={`sync-hud-toast ${toastVisible ? 'is-visible' : ''} ${scrollTopVisible ? 'with-scroll-top' : ''
+                } ${hasLeftRail ? 'has-mobile-dock' : ''}`}
             >
               <span className="sync-toast-dot" />
               <span>{toastMessage || 'Signal Locked'}</span>

@@ -78,7 +78,7 @@ let eventsChunkPrefetched = false
 function preloadEventsPageChunk() {
   if (eventsChunkPrefetched) return
   eventsChunkPrefetched = true
-  import('../../pages/EventsPage').catch(() => {})
+  import('../../pages/EventsPage').catch(() => { })
 }
 
 const HERO_QUOTES = [
@@ -305,9 +305,8 @@ const HeroCountdownBox = memo(function HeroCountdownBox({
   return (
     <aside className="hero-countdown-wrap" aria-label="Countdown to Synchronize Season 5">
       <div
-        className={`hero-countdown-box ${isTimerHovered ? 'is-hovered' : ''} ${
-          isDateUndecided && !isTimerHovered && liteAnimations ? 'is-glitching' : ''
-        }`}
+        className={`hero-countdown-box ${isTimerHovered ? 'is-hovered' : ''} ${isDateUndecided && !isTimerHovered && liteAnimations ? 'is-glitching' : ''
+          }`}
         onMouseEnter={() => onHoverChange(true)}
         onMouseLeave={() => onHoverChange(false)}
       >
@@ -504,8 +503,8 @@ export default function HeroSection({
     const tvAudio = tvAudioRef.current
     const autoCycle = liteAnimations
       ? window.setInterval(() => {
-          triggerCrtCycle(true)
-        }, 3800)
+        triggerCrtCycle(true)
+      }, 3800)
       : 0
 
     return () => {
@@ -1624,15 +1623,13 @@ export default function HeroSection({
 
       <section
         ref={stageRef}
-        className={`hero-stage ${isTimerHovered ? 'is-timer-hovered' : ''} ${
-          portalJumpState ? `is-portal-jumping is-jump-${portalJumpState.phase}` : ''
-        } ${jumpscareStage === 'buildup' ? 'is-jumpscare-buildup' : ''} ${
-          jumpscareStage === 'blackout' || jumpscareStage === 'catchup'
+        className={`hero-stage ${isTimerHovered ? 'is-timer-hovered' : ''} ${portalJumpState ? `is-portal-jumping is-jump-${portalJumpState.phase}` : ''
+          } ${jumpscareStage === 'buildup' ? 'is-jumpscare-buildup' : ''} ${jumpscareStage === 'blackout' || jumpscareStage === 'catchup'
             ? 'is-jumpscare-blackout'
             : jumpscareStage === 'monster'
               ? 'is-jumpscare-red-blur'
               : ''
-        }`}
+          }`}
         aria-label="Synchronize Season 5"
       >
         <div ref={bgPhotoRef} className="hero-bg-photo" aria-hidden="true" />
@@ -1678,7 +1675,7 @@ export default function HeroSection({
           <button
             type="button"
             className="hero-register-btn"
-            onClick={onOpenRegister}
+            onClick={() => window.open('#', '_blank')}
           >
             <span className="chamfer-inner">
               <span>REGISTER</span>
@@ -1928,9 +1925,8 @@ export default function HeroSection({
               <button
                 key={id}
                 type="button"
-                className={`floating-brick ${slotClass} brick-side-${side} ${isPulsing ? 'is-pulsing' : ''} ${
-                  isJumpingIn ? 'is-jumping-in' : ''
-                }`}
+                className={`floating-brick ${slotClass} brick-side-${side} ${isPulsing ? 'is-pulsing' : ''} ${isJumpingIn ? 'is-jumping-in' : ''
+                  }`}
                 onMouseEnter={() => {
                   if (isOptimizedMode) return
                   stopRockAudioRef.current?.()
@@ -1990,9 +1986,8 @@ export default function HeroSection({
           return (
             <div
               ref={heroTvWrapRef}
-              className={`hero-tv-wrap ${isHeroTvHovered || isSettingsPanelOpen ? 'is-glowing' : ''} ${
-                heroTvPhase === 'loading' ? 'is-loading' : ''
-              } ${heroTvPhase === 'glitching' ? 'is-glitching' : ''}`}
+              className={`hero-tv-wrap ${isHeroTvHovered || isSettingsPanelOpen ? 'is-glowing' : ''} ${heroTvPhase === 'loading' ? 'is-loading' : ''
+                } ${heroTvPhase === 'glitching' ? 'is-glitching' : ''}`}
               onMouseOver={handleHeroTvPointerOver}
               onMouseLeave={handleHeroTvMouseLeave}
               onClick={handleHeroTvClick}
