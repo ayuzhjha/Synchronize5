@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import GlitchCursor from './components/effects/GlitchCursor'
 import { EVENT_CATEGORY_LABELS, LEGACY_CATEGORY_ALIASES } from './data/eventsPageData'
 import { initIntroSessionTracker } from './utils/heroAudio'
@@ -98,6 +99,7 @@ function App() {
   return (
     <div className="app-container">
       <GlitchCursor />
+      <Analytics />
       {loading && (
         <Suspense fallback={null}>
           <LoadingScreen
