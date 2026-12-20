@@ -50,6 +50,7 @@ import './HeroSection.css'
 
 const PortalJumpscare = lazy(() => import('./PortalJumpscare'))
 const LoadingScreen = lazy(() => import('../../components/effects/LoadingScreen'))
+const HeroSnowfall = lazy(() => import('../../experimental/hero-snowfall/HeroSnowfall'))
 
 // Set an explicit ISO timestamp (e.g. '2026-12-15T18:00:00+05:30') once the fest date is finalized.
 const FEST_TARGET_ISO = null
@@ -2095,6 +2096,15 @@ export default function HeroSection({
           isPaused={Boolean(portalJumpState)}
           onHoverChange={setTimerHoverActive}
         />
+
+        {!isOptimizedMode && !isJumpscareBlocking && (
+          <Suspense fallback={null}>
+            <HeroSnowfall
+              stageRef={stageRef}
+              active={heroReady && !isHeroScrolledOut && !portalJumpState}
+            />
+          </Suspense>
+        )}
       </section>
 
       {isSettingsPanelOpen &&
