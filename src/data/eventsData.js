@@ -1,7 +1,7 @@
 export const EVENTS_LIST = [
   {
     id: '24-hour-hackathon',
-    name: '24-HOUR HACKATHON',
+    name: 'UPSIDE DOWN HACKATHON',
     category: 'TECHNICAL',
     tagline:
       'The flagship technical event of Synchronize 5.0 running in hybrid mode — 24 hours of planning, building, and fine-tuning working solutions to real-world problems.',
@@ -14,7 +14,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'dsa-coding-competition',
-    name: 'DSA-BASED CODING COMPETITION',
+    name: "VECNA'S ALGORITHM",
     category: 'TECHNICAL',
     tagline:
       'A timed contest built around data structures and algorithms, testing clear logic, efficient code, and quick problem-solving under pressure.',
@@ -27,7 +27,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'robo-sumo-war',
-    name: 'ROBO SUMO WAR',
+    name: 'DEMOGORGON SHOWDOWN',
     category: 'ROBOTICS',
     tagline:
       'Two manually controlled robots face off inside a ring to push each other out, judged on build strength, control, strategy, and teamwork.',
@@ -40,7 +40,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'robo-line-follower',
-    name: 'ROBO LINE FOLLOWER',
+    name: "ELEVEN'S TRAIL",
     category: 'ROBOTICS',
     tagline:
       'Autonomous sensor-equipped robots detect a marked track and follow it as accurately and quickly as possible through automation and embedded systems.',
@@ -53,7 +53,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'robo-soccer',
-    name: 'ROBO SOCCER',
+    name: 'HAWKINS ROBO CUP',
     category: 'ROBOTICS',
     tagline:
       'A fast-paced team robotics match where participants steer their custom bots in a game of soccer demanding coordination, mechanical design, and quick decisions.',
@@ -66,7 +66,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'singing',
-    name: 'SINGING',
+    name: 'THE NEVERENDING MIXTAPE',
     category: 'CULTURAL',
     tagline:
       'A stage for students to perform songs from any genre, encouraging self-expression, confidence, and celebrating musical talent across the university.',
@@ -79,7 +79,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'dancing',
-    name: 'DANCING',
+    name: 'HAWKINS GROOVE',
     category: 'CULTURAL',
     tagline:
       'Showcases creativity across diverse dance styles, highlighting stage presence, cultural variety, and vibrant energy across the fest.',
@@ -92,7 +92,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'bgmi-tournament',
-    name: 'BGMI TOURNAMENT',
+    name: 'BATTLE OF HAWKINS',
     category: 'ESPORTS',
     tagline:
       'Competitive esports tournament testing squads on strategy, teamwork, situational awareness, and fair play across structured brackets.',
@@ -105,7 +105,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'free-fire-tournament',
-    name: 'FREE FIRE TOURNAMENT',
+    name: 'DEMOGORGON DROPZONE',
     category: 'ESPORTS',
     tagline:
       'Competitive battle-royale esports event testing squads on quick decisions, teamwork, survival tactics, and good sportsmanship.',
@@ -118,7 +118,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'escape-room',
-    name: 'ESCAPE ROOM',
+    name: 'ESCAPE THE UPSIDE DOWN',
     category: 'NON-TECHNICAL',
     tagline:
       'Team-based, theme-driven challenge where participants are locked into a story setting and must solve puzzles and find clues before time runs out.',
@@ -131,7 +131,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'futsal-tournament',
-    name: 'FUTSAL TOURNAMENT',
+    name: 'HAWKINS KICKOFF',
     category: 'SPORTS',
     tagline:
       'Quick, high-energy football matches played on a small court supporting fitness, teamwork, discipline, fair play, and friendly competition.',
@@ -144,7 +144,7 @@ export const EVENTS_LIST = [
   },
   {
     id: 'ideathon',
-    name: 'IDEATHON',
+    name: 'HAWKINS THINK TANK',
     category: 'ENTREPRENEURSHIP & ACADEMIC',
     tagline:
       'Entrepreneurship-focused pitch event where participants present startup or technical ideas to a panel of judges, sharpening innovation and presentation skills.',

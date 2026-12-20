@@ -33,7 +33,7 @@ export const LOADER_MESSAGES = [
   },
   {
     tag: 'SYNCHRONIZE S5',
-    text: '3 Days · 10+ Event Tracks · 500+ Innovators entering the Season 5 rift.',
+    text: '3 Days · 12+ Events · 4500+ Footfall entering the Season 5 rift.',
   },
   {
     tag: 'HOVER MAGIC',

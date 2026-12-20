@@ -26,7 +26,6 @@ const CORNER_TRANSFORMS = [
 export default function HeroClockOverlay({
   active,
   showDaysText = false,
-  daysRemaining = 12,
 }) {
   const minuteTicks = useMemo(() => {
     return Array.from({ length: 60 }, (_, idx) => {
@@ -78,8 +77,6 @@ export default function HeroClockOverlay({
       }
     })
   }, [])
-
-  const dayLabel = daysRemaining === 1 ? 'DAY' : 'DAYS'
 
   return (
     <div
@@ -416,7 +413,7 @@ export default function HeroClockOverlay({
       <div className="hero-clock-remaining" aria-hidden="true">
         <span className="clock-remaining-rule" />
         <p className="clock-remaining-text">
-          {/* {daysRemaining}  */} Bhot Zyada {dayLabel} REMAINING
+          Date Not Revealed Yet
         </p>
         <span className="clock-remaining-rule" />
       </div>
