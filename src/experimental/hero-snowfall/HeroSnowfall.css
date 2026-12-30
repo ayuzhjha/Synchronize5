@@ -1,0 +1,336 @@
+.hero-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 33;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Compact top-right experimental control pill (clear of Register & Countdown) */
+.hero-snow-hud {
+  position: absolute;
+  top: clamp(66px, 8.6vh, 84px);
+  right: clamp(16px, 2.8vw, 38px);
+  z-index: 36;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+  opacity: clamp(0, calc(1 - var(--sp, 0) / 0.36), 1);
+  transform: translate3d(0, calc(var(--sp, 0) * -24px), 0);
+  transition: opacity 200ms ease;
+}
+
+.hero-snow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px 0 9px;
+  border: 1px solid rgba(188, 224, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(8, 12, 22, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(235, 245, 255, 0.9);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.hero-snow-pill:hover,
+.hero-snow-pill.is-open {
+  border-color: rgba(162, 220, 255, 0.62);
+  background: rgba(12, 20, 36, 0.85);
+  color: #ffffff;
+}
+
+.hero-snow-pill:active {
+  transform: scale(0.97);
+}
+
+.hero-snow-pill-icon {
+  width: 14px;
+  height: 14px;
+  color: #bfe8ff;
+  flex-shrink: 0;
+}
+
+.hero-snow-pill.is-active .hero-snow-pill-icon {
+  animation: hero-snow-spin 12s linear infinite;
+}
+
+.hero-snow-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(155, 168, 188, 0.55);
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.hero-snow-pill.is-active .hero-snow-pill-dot {
+  background: #8be0ff;
+  box-shadow: 0 0 8px rgba(139, 224, 255, 0.9);
+}
+
+.hero-snow-panel {
+  width: 268px;
+  padding: 12px 13px;
+  border: 1px solid rgba(188, 224, 255, 0.24);
+  border-radius: 10px;
+  background: rgba(8, 12, 22, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #edf5ff;
+  font-family: 'Montserrat', sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: hero-snow-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-snow-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.hero-snow-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-snow-badge {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #8be0ff;
+  text-transform: uppercase;
+}
+
+.hero-snow-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.hero-snow-toggle {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(220, 232, 248, 0.75);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.hero-snow-toggle.is-on {
+  border-color: rgba(139, 224, 255, 0.65);
+  background: rgba(139, 224, 255, 0.2);
+  color: #e8f8ff;
+}
+
+.hero-snow-section-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(200, 216, 236, 0.7);
+}
+
+.hero-snow-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.hero-snow-tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(224, 236, 250, 0.76);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.hero-snow-tool-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hero-snow-tool-btn:hover {
+  border-color: rgba(162, 220, 255, 0.42);
+  color: #ffffff;
+}
+
+.hero-snow-tool-btn.is-active {
+  border-color: rgba(139, 224, 255, 0.72);
+  background: rgba(139, 224, 255, 0.18);
+  color: #f0faff;
+  box-shadow: 0 0 12px rgba(139, 224, 255, 0.18);
+}
+
+.hero-snow-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-snow-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(215, 228, 245, 0.8);
+}
+
+.hero-snow-slider-val {
+  color: #a9e7ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-snow-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+
+.hero-snow-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e6f6ff;
+  border: 2px solid #59c8ff;
+  box-shadow: 0 0 8px rgba(139, 224, 255, 0.65);
+  cursor: pointer;
+}
+
+.hero-snow-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e6f6ff;
+  border: 2px solid #59c8ff;
+  box-shadow: 0 0 8px rgba(139, 224, 255, 0.65);
+  cursor: pointer;
+}
+
+.hero-snow-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(224, 236, 250, 0.88);
+  cursor: pointer;
+}
+
+.hero-snow-check-row input {
+  accent-color: #7bd8ff;
+  cursor: pointer;
+}
+
+.hero-snow-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.hero-snow-action-btn {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(188, 224, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(235, 245, 255, 0.88);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.hero-snow-action-btn:hover {
+  border-color: rgba(139, 224, 255, 0.58);
+  background: rgba(139, 224, 255, 0.14);
+  color: #ffffff;
+}
+
+.hero-snow-hint {
+  margin: 0;
+  font-size: 0.56rem;
+  line-height: 1.35;
+  color: rgba(188, 208, 232, 0.64);
+}
+
+@keyframes hero-snow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-snow-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 860px), (hover: none), (pointer: coarse) {
+  .hero-snow-canvas,
+  .hero-snow-hud {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-snow-pill.is-active .hero-snow-pill-icon {
+    animation: none;
+  }
+}

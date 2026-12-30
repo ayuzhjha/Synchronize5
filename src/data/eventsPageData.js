@@ -30,7 +30,7 @@ export const LEGACY_CATEGORY_ALIASES = {
 export const EVENTS_PAGE_LIST = [
   {
     id: '24-hour-hackathon',
-    name: '24-Hour Hackathon',
+    name: 'Upside Down Hackathon',
     category: 'technical',
     tagline:
       'Flagship hybrid-mode event (online or on campus) — 24 hours of planning, building, and fine-tuning a working solution to real-world problems.',
@@ -44,7 +44,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'dsa-coding-competition',
-    name: 'DSA-Based Coding Competition',
+    name: "Vecna's Algorithm",
     category: 'technical',
     tagline:
       'Timed contest built around data structures and algorithms requiring clear logic, efficient code, and quick problem-solving.',
@@ -58,7 +58,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'robo-sumo-war',
-    name: 'Robo Sumo War',
+    name: 'Demogorgon Showdown',
     category: 'robotics',
     tagline:
       'Manually controlled robots face off in a ring to push each other out — judged on build strength, control, strategy, and strict safety.',
@@ -72,7 +72,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'robo-line-follower',
-    name: 'Robo Line Follower',
+    name: "Eleven's Trail",
     category: 'robotics',
     tagline:
       'Autonomous sensor robots detect a marked track and follow it as accurately and quickly as possible using automation and embedded systems.',
@@ -86,7 +86,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'robo-soccer',
-    name: 'Robo Soccer',
+    name: 'Hawkins Robo Cup',
     category: 'robotics',
     tagline:
       'Team robotics match where participants steer their bots in a game of soccer built on coordination, mechanical design, and fast decisions.',
@@ -100,7 +100,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'singing',
-    name: 'Singing',
+    name: 'The NeverEnding Mixtape',
     category: 'cultural',
     tagline:
       'A live stage to perform songs from any genre — encouraging self-expression, confidence, and celebrating university musical talent.',
@@ -114,7 +114,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'dancing',
-    name: 'Dancing',
+    name: 'Hawkins Groove',
     category: 'cultural',
     tagline:
       'Showcase creativity across diverse dance styles, highlighting stage presence, cultural variety, and vibrant festival energy.',
@@ -128,7 +128,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'bgmi-tournament',
-    name: 'BGMI Tournament',
+    name: 'Battle of Hawkins',
     category: 'esports',
     tagline:
       'Competitive esports tournament testing squads on strategy, teamwork, situational awareness, and fair play.',
@@ -142,7 +142,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'free-fire-tournament',
-    name: 'Free Fire Tournament',
+    name: 'Demogorgon Dropzone',
     category: 'esports',
     tagline:
       'Competitive battle-royale esports event testing squads on quick decisions, teamwork, survival tactics, and sportsmanship.',
@@ -156,7 +156,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'escape-room',
-    name: 'Escape Room',
+    name: 'Escape the Upside Down',
     category: 'non-technical',
     tagline:
       'Team-based, theme-driven challenge where participants are locked into a story setting and must solve puzzles and clues before time runs out.',
@@ -170,7 +170,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'futsal-tournament',
-    name: 'Futsal Tournament',
+    name: 'Hawkins Kickoff',
     category: 'sports',
     tagline:
       'Quick, high-energy football matches played on a small court supporting fitness, teamwork, discipline, and fair play.',
@@ -184,7 +184,7 @@ export const EVENTS_PAGE_LIST = [
   },
   {
     id: 'ideathon',
-    name: 'Ideathon',
+    name: 'Hawkins Think Tank',
     category: 'entrepreneurship',
     tagline:
       'Entrepreneurship-focused event where participants pitch startup or technical ideas to judges, building presentation and innovative thinking.',

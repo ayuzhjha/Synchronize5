@@ -159,8 +159,8 @@ const FEATURE_PILLARS = [
 
 const ABOUT_STATS = [
   { id: 'days', value: '3 DAYS', detail: 'OF TECH & INNOVATION', Icon: CalendarStatIcon },
-  { id: 'events', value: '10+', detail: 'EVENTS & TRACKS', Icon: BoltStatIcon },
-  { id: 'participants', value: '500+', detail: 'PARTICIPANTS', Icon: UsersStatIcon },
+  { id: 'events', value: '12+', detail: 'EVENTS', Icon: BoltStatIcon },
+  { id: 'participants', value: '4500+', detail: 'FOOTFALL', Icon: UsersStatIcon },
   { id: 'prizes', value: 'EXCITING', detail: 'PRIZES & GOODIES', Icon: GiftStatIcon },
 ]
 

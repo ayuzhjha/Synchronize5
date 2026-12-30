@@ -4,7 +4,7 @@ const STORAGE_KEY = 'sync5_site_settings'
 const SETTINGS_EVENT = 'sync5:site-settings-change'
 
 export const DEFAULT_SITE_SETTINGS = {
-  customCursor: true,
+  customCursor: false,
   liteMode: false,
   liteAnimations: true,
   lite3d: true,

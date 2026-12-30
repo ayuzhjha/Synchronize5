@@ -45,12 +45,12 @@ import {
   isJumpscareReady,
   startBackgroundJumpscarePreload,
 } from '../../utils/jumpscarePreloader'
-import { isLowEndDevice } from '../../utils/devicePerf'
 import { readSiteSettings, useSiteSettings } from '../../utils/siteSettings'
 import './HeroSection.css'
 
 const PortalJumpscare = lazy(() => import('./PortalJumpscare'))
 const LoadingScreen = lazy(() => import('../../components/effects/LoadingScreen'))
+const HeroSnowfall = lazy(() => import('../../experimental/hero-snowfall/HeroSnowfall'))
 
 // Set an explicit ISO timestamp (e.g. '2026-12-15T18:00:00+05:30') once the fest date is finalized.
 const FEST_TARGET_ISO = null
@@ -93,7 +93,7 @@ const FLOATING_BRICKS = [
     id: 'technical',
     category: 'TECHNICAL',
     title: 'Technical',
-    detail: '24-Hour Hybrid Hackathon & DSA-Based Coding Competition.',
+    detail: "Upside Down Hackathon & Vecna's Algorithm.",
     img: '/images/hero/bricks/brick-4.webp',
     slotClass: 'brick-slot-technical',
     side: 'left',
@@ -103,7 +103,7 @@ const FLOATING_BRICKS = [
     id: 'robotics',
     category: 'ROBOTICS',
     title: 'Robotics',
-    detail: 'Robo Sumo War, Robo Line Follower & Robo Soccer.',
+    detail: "Demogorgon Showdown, Eleven's Trail & Hawkins Robo Cup.",
     img: '/images/hero/bricks/brick-2.webp',
     slotClass: 'brick-slot-robotics',
     side: 'left',
@@ -113,7 +113,7 @@ const FLOATING_BRICKS = [
     id: 'esports',
     category: 'ESPORTS',
     title: 'Esports',
-    detail: 'BGMI Tournament & Free Fire survival squad brackets.',
+    detail: 'Battle of Hawkins & Demogorgon Dropzone squad brackets.',
     img: '/images/hero/bricks/brick-1.webp',
     slotClass: 'brick-slot-esports',
     side: 'left',
@@ -123,7 +123,7 @@ const FLOATING_BRICKS = [
     id: 'cultural',
     category: 'CULTURAL',
     title: 'Cultural',
-    detail: 'Singing & Dancing showcases on the main stage.',
+    detail: 'The NeverEnding Mixtape & Hawkins Groove on the main stage.',
     img: '/images/hero/bricks/brick-3.webp',
     slotClass: 'brick-slot-cultural',
     side: 'right',
@@ -133,7 +133,7 @@ const FLOATING_BRICKS = [
     id: 'sports',
     category: 'SPORTS',
     title: 'Sports',
-    detail: 'Fast-paced Futsal Tournament under the floodlights.',
+    detail: 'Fast-paced Hawkins Kickoff futsal under the floodlights.',
     img: '/images/hero/bricks/brick-5.webp',
     slotClass: 'brick-slot-sports',
     side: 'right',
@@ -143,7 +143,7 @@ const FLOATING_BRICKS = [
     id: 'entrepreneurship',
     category: 'IDEATHON & QUESTS',
     title: 'Ideathon & More',
-    detail: 'Startup Ideathon pitches & themed Escape Room quests.',
+    detail: 'Hawkins Think Tank pitches & Escape the Upside Down quests.',
     img: '/images/hero/bricks/brick-2.webp',
     slotClass: 'brick-slot-nontech',
     side: 'right',
@@ -529,26 +529,11 @@ export default function HeroSection({
     }
   }, [liteAnimations, triggerCrtCycle])
 
-  // Start loading jumpscare contents ONLY in the background once the website is loaded & presented
-  // Skip eager background download in optimize mode or on low-end / data-saver devices
+  // Start loading jumpscare contents in the background as soon as the hero section is showing
   useEffect(() => {
-    if (!heroReady || isOptimizedMode || isLowEndDevice()) return undefined
-    let idleId = 0
-    let timerId = 0
-    const begin = () => {
-      startBackgroundJumpscarePreload()
-    }
-    if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(begin, { timeout: 3000 })
-    } else {
-      timerId = window.setTimeout(begin, 2200)
-    }
-    return () => {
-      if (idleId && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleId)
-      }
-      if (timerId) window.clearTimeout(timerId)
-    }
+    if (!heroReady || isOptimizedMode) return undefined
+    startBackgroundJumpscarePreload()
+    return undefined
   }, [heroReady, isOptimizedMode])
 
   // Rotate random atmospheric quote in the hero sky until portal is clicked
@@ -2111,6 +2096,15 @@ export default function HeroSection({
           isPaused={Boolean(portalJumpState)}
           onHoverChange={setTimerHoverActive}
         />
+
+        {!isOptimizedMode && !isJumpscareBlocking && (
+          <Suspense fallback={null}>
+            <HeroSnowfall
+              stageRef={stageRef}
+              active={heroReady && !isHeroScrolledOut && !portalJumpState}
+            />
+          </Suspense>
+        )}
       </section>
 
       {isSettingsPanelOpen &&
