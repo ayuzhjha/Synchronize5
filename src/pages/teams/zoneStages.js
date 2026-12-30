@@ -352,29 +352,7 @@ export function buildAllZoneStages({
       })
     },
 
-    // 3: Decor (1) — Solo Smoked-Glass Gallery Pavilion
-    decor: (zg, c, P, A, U) => {
-      P(0, poisedPos(0, 0.6, 1.4, 0, 0.55, 28, 0.04, 0.5), 1.94)
-      A(createArchitecturalPlinth(4.4, 5.0, 0.65, 6, c), 0, -4.5, 0.6)
-      const beamTop = createBeam(c, 32, 4.0, 0.16)
-      beamTop.rotation.z = PI
-      A(beamTop, 0, 13, 0.6)
-
-      const haloDial = A(createReticle(8.8, c, { opacity: 0.42, ticks: 60, sweep: true }), 0, 0.7, -3.4)
-      const panes = [-6.2, 6.2].map((px, idx) => {
-        const pane = A(new THREE.Mesh(trackGeom(new THREE.BoxGeometry(2.8, 7.6, 0.08)), warmGlassMat), px, 0.6, -2.4)
-        pane.rotation.y = idx === 0 ? 0.35 : -0.35
-        return pane
-      })
-      U((t) => {
-        haloDial.rotation.z = t * 0.07
-        panes.forEach((p, idx) => {
-          p.position.y = 0.6 + Math.sin(t * 0.6 + idx * PI) * 0.25
-        })
-      })
-    },
-
-    // 4: Hospitality Team (5) — Warm Lantern Atrium
+    // 3: Hospitality Team (5) — Warm Lantern Atrium
     hospitality: (zg, c, P, A, U, Ln) => {
       const slots = [
         [-8.2, 2.55, -2.0],
@@ -427,40 +405,39 @@ export function buildAllZoneStages({
       floorRing.rotation.x = -PI / 2
     },
 
-    // 6: Media & PR (1) — Transmission Stage
-    'media-pr': (zg, c, P, A, U) => {
-      P(0, poisedPos(0, 0.55, 1.4, 0, 0.5, 28, 0.04, 0.3), 1.92)
-      const centerBeam = createBeam(c, 26, 3.6, 0.16)
-      centerBeam.rotation.z = PI
-      A(centerBeam, 0, 10.5, 0.5)
-      A(createArchitecturalPlinth(4.2, 4.8, 0.55, 48, c), 0, -4.4, 0.8)
-
-      ;[-8.8, 8.8].forEach((x, idx) => {
-        const baffle = A(createMonolith(2.4, 10.5, 0.5, c), x, 0.6, -3.6)
-        baffle.rotation.y = idx === 0 ? 0.22 : -0.22
-      })
-
-      const sign = A(createEditorialSign('BROADCAST', '#ff4dd6', 32), 0, 10.2, -11.5)
-      U((t) => {
-        // Subtle realistic AC neon filament breathing instead of jarring random flicker
-        sign.material.opacity = 0.92 + Math.sin(t * 2.8) * 0.06
-      })
-    },
-
-    // 7: Design & GD (3) — Asymmetric Atelier Triad
-    'design-gd': (zg, c, P, A, U) => {
-      const triad = [
-        [0, 2.25, -2.2],
-        [-7.2, -1.1, 1.2],
-        [7.2, -1.1, 1.2],
+    // 5: Media & Design (5) — Combined Atelier & Broadcast Studio
+    'media-design': (zg, c, P, A, U) => {
+      const slots = [
+        [-8.2, 2.35, -2.2],
+        [0, 2.85, -3.4],
+        [8.2, 2.35, -2.2],
+        [-4.6, -1.45, 2.5],
+        [4.6, -1.45, 2.5],
       ]
-      triad.forEach(([x, y, z], j) => {
-        P(j, poisedPos(x, y, z, x * 0.15, y, 28, 0.04, j * 2.1), j === 0 ? 1.58 : 1.48)
-        A(createArchitecturalPlinth(3.1, 3.6, 0.52, 6, c), x, y - 3.15, z)
+      slots.forEach(([x, y, z], j) => {
+        P(j, poisedPos(x, y, z, x * 0.14, y, 28, 0.04, j * 1.15), j === 1 ? 1.46 : 1.38)
+        A(createArchitecturalPlinth(2.9, 3.35, 0.46, 6, c), x, y - 3.35, z)
       })
-      const glassArch = A(createReticle(10.8, c, { opacity: 0.32, ticks: 72, sweep: true }), 0, 1.2, -7.2)
+
+      const centerBeam = createBeam(c, 28, 3.8, 0.14)
+      centerBeam.rotation.z = PI
+      A(centerBeam, 0, 11.5, -2.0)
+
+      const panes = [-11.8, 11.8].map((px, idx) => {
+        const pane = A(new THREE.Mesh(trackGeom(new THREE.BoxGeometry(2.6, 8.2, 0.08)), warmGlassMat), px, 0.8, -3.6)
+        pane.rotation.y = idx === 0 ? 0.28 : -0.28
+        return pane
+      })
+
+      const glassArch = A(createReticle(11.4, c, { opacity: 0.34, ticks: 72, sweep: true }), 0, 1.1, -8.4)
+      const sign = A(createEditorialSign('MEDIA & DESIGN', '#ff4dd6', 34), 0, 10.6, -12.0)
+
       U((t) => {
-        glassArch.rotation.z = t * 0.05
+        glassArch.rotation.z = t * 0.055
+        sign.material.opacity = 0.92 + Math.sin(t * 2.8) * 0.06
+        panes.forEach((p, idx) => {
+          p.position.y = 0.8 + Math.sin(t * 0.6 + idx * PI) * 0.22
+        })
       })
     },
 
